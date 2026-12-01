@@ -1,0 +1,13 @@
+{
+  "name": "Isabelly Frota — Transportes e Locações de Munck",
+  "short_name": "Isabelly Frota",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#c8101a",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

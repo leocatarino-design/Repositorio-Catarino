@@ -1,1 +1,31 @@
-# Repositorio-Catarino
+# Isabelly Frota
+
+Sistema de controle da **Isabelly Transportes e Locações de Munck**: caminhões, serviços, diesel, manutenção, despesas, motoristas, clientes e lucro.
+
+O programa fica na pasta [`isabelly-frota/`](isabelly-frota/). Funciona no computador e no celular, direto no navegador, **sem internet e sem mensalidade**.
+
+## Como abrir
+
+- **No computador:** baixe a pasta `isabelly-frota` e dê dois cliques em `index.html`.
+- **No celular e em qualquer lugar (recomendado):** ative o GitHub Pages do repositório (Settings → Pages → branch principal) e acesse `https://<usuário>.github.io/<repositório>/isabelly-frota/`. No celular, use "Adicionar à tela inicial" para virar um aplicativo.
+
+> ⚠️ Os dados ficam salvos **no aparelho/navegador onde foram lançados**. Use *Configurações → Baixar backup* com frequência (guarde no Drive/WhatsApp) e *Restaurar backup* para passar os dados para outro aparelho.
+
+## O que o sistema faz
+
+| Tela | O que controla |
+|---|---|
+| **Painel** | Faturamento, recebido, a receber, diesel, manutenção, despesas, motoristas, impostos e **lucro líquido** do período; gráfico de 6 meses; resultado e lucro **por caminhão**; alertas; quem está devendo |
+| **Serviços** | Cliente, data, local, caminhão, motorista, cobrança **por hora ou diária**, pedágio, adicionais, desconto, **total automático**, **com ou sem nota fiscal**, pago/pendente, vencimento; recibo para imprimir/PDF |
+| **A receber** | Dívida por cliente, cobranças vencidas, botão **"Cobrar no WhatsApp"** com a mensagem pronta, "Recebi" |
+| **Caminhões** | Cadastro por placa, KM atual, média km/L, quanto cada um faturou, gastou e lucrou, vencimento de seguro e licenciamento, extrato do veículo |
+| **Motoristas** | Cadastro, validade da CNH, forma de pagamento (diária, % ou fixo), dias trabalhados, quanto falta pagar |
+| **Clientes** | Cadastro, valor da hora/diária combinado (preenche sozinho no serviço), total faturado e em aberto |
+| **Diesel** | Abastecimentos (litros × preço), gasto por caminhão, preço médio, % do faturamento |
+| **Manutenção** | Histórico e **agenda "quando fazer"** por data ou KM, com alerta de atrasada / em breve |
+| **Despesas** | Seguro, IPVA, parcelas, multas, ajudante etc., por caminhão ou da frota geral |
+| **Pag. motoristas** | Pagamentos feitos a cada motorista |
+| **Relatórios** | Faturamento e lucro **semanal ou mensal**, por caminhão ou frota, exportar planilha (Excel/CSV) e imprimir |
+| **Configurações** | Dados da empresa, chave Pix, % de imposto sobre nota, alertas, backup |
+
+Para testar, clique em **"Carregar dados de exemplo"** no Painel (ou em Configurações) e depois em **"Apagar todos os dados"** para começar de verdade.
