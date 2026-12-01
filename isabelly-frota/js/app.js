@@ -58,10 +58,106 @@ function load() {
   } catch (e) { console.error(e); }
   return blank();
 }
-let DB = load();
+const IN_ARTIFACT = !!window.claude;
+let DB = IN_ARTIFACT ? blank() : load();
+let CLOUD = null, LOADING = IN_ARTIFACT;
+
+/* Nuvem: cada registro é um documento (ex.: services/<id>); config/settings guarda as configurações.
+   save() compara o estado atual com o último sincronizado e grava só o que mudou. */
+const stable = v => Array.isArray(v) ? '[' + v.map(stable).join(',') + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}' : JSON.stringify(v ?? null);
+const SYNCED = {}, QUEUED = {}, CHAIN = {};
+let inflight = 0, pendingOps = 0, syncErr = '';
+const waitQ = [];
+const slot = () => inflight < 6 ? (inflight++, Promise.resolve()) : new Promise(r => waitQ.push(r));
+const release = () => { const n = waitQ.shift(); if (n) n(); else inflight--; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function setStatus() {
+  const el = $('#syncStatus'); if (!el) return;
+  el.textContent = !IN_ARTIFACT ? 'Dados salvos neste aparelho. Faça backup em Configurações.'
+    : LOADING ? '⏳ Carregando dados…'
+    : !CLOUD ? '⚠️ Sem conexão com a nuvem — os dados ficam só neste aparelho.'
+    : syncErr ? '⚠️ ' + syncErr
+    : pendingOps ? `☁️ Salvando… (${pendingOps})` : '☁️ Tudo salvo na nuvem';
+}
+async function writeDoc(k, data) {
+  await slot();
+  try {
+    for (let i = 0; ; i++) {
+      try { if (data === null) await CLOUD.doc(k).delete(); else await CLOUD.doc(k).set(data); syncErr = ''; return; }
+      catch (e) {
+        const c = e && e.code;
+        if ((c === 'unavailable' || c === 'resource_exhausted') && i < 5) { await sleep(800 * 2 ** i + Math.random() * 400); continue; }
+        delete SYNCED[k];
+        syncErr = c === 'invalid_argument' ? 'Você não tem permissão para alterar os dados.' : c === 'quota_exceeded' ? 'Limite de armazenamento atingido.' : 'Erro ao salvar — confira sua internet.';
+        toast(syncErr); return;
+      }
+    }
+  } finally { release(); }
+}
+function queueWrite(k, data) {
+  QUEUED[k] = data; pendingOps++; setStatus();
+  CHAIN[k] = (CHAIN[k] || Promise.resolve()).then(() => writeDoc(k, data)).then(() => {
+    if (QUEUED[k] === data) delete QUEUED[k];
+    pendingOps--; setStatus();
+  });
+}
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(DB)); }
-  catch (e) { alert('Não foi possível salvar os dados neste aparelho: ' + e.message); }
+  if (!CLOUD) {
+    try { localStorage.setItem(KEY, JSON.stringify(DB)); }
+    catch (e) { toast('Não foi possível salvar neste aparelho: ' + e.message); }
+    return;
+  }
+  const seen = new Set();
+  COLLS.forEach(c => DB[c].forEach(r => {
+    const k = c + '/' + r.id; seen.add(k);
+    const j = stable(r);
+    if (SYNCED[k] !== j) { SYNCED[k] = j; queueWrite(k, JSON.parse(j)); }
+  }));
+  Object.keys(SYNCED).forEach(k => { if (k !== 'config/settings' && !seen.has(k)) { delete SYNCED[k]; queueWrite(k, null); } });
+  const sj = stable(DB.settings);
+  if (SYNCED['config/settings'] !== sj) { SYNCED['config/settings'] = sj; queueWrite('config/settings', JSON.parse(sj)); }
+}
+let renderT;
+function softRender() {
+  clearTimeout(renderT);
+  renderT = setTimeout(() => { if ($('#modal').hidden && $('#ask').hidden) render(); else softRender(); }, 150);
+}
+function startCloud(db) {
+  CLOUD = db;
+  const firsts = new Set();
+  const done = src => { firsts.add(src); if (firsts.size === COLLS.length + 1 && LOADING) { LOADING = false; clearTimeout(lt); setStatus(); render(); } };
+  const lt = setTimeout(() => { if (LOADING) { LOADING = false; syncErr = 'A nuvem está demorando para responder. Confira a internet.'; setStatus(); render(); } }, 10000);
+  const onErr = e => { syncErr = e.code === 'revoked' ? 'Acesso aos dados foi removido.' : 'Conexão com a nuvem interrompida. Recarregue a página.'; setStatus(); };
+  COLLS.forEach(c => {
+    db.collection(c).onSnapshot(snap => {
+      const recs = new Map(snap.docs.map(d => [d.id, { ...d.data(), id: d.id }]));
+      Object.keys(SYNCED).forEach(k => { if (k.startsWith(c + '/') && !(k.slice(c.length + 1) in QUEUED) && !recs.has(k.slice(c.length + 1))) delete SYNCED[k]; });
+      recs.forEach((r, id) => { if (!((c + '/' + id) in QUEUED)) SYNCED[c + '/' + id] = stable(r); });
+      Object.entries(QUEUED).forEach(([k, v]) => { if (k.startsWith(c + '/')) { const id = k.slice(c.length + 1); if (v === null) recs.delete(id); else recs.set(id, v); } });
+      DB[c] = [...recs.values()];
+      if (!snap.metadata.fromCache) done(c);
+      softRender();
+    }, onErr);
+  });
+  db.doc('config/settings').onSnapshot(snap => {
+    if (!('config/settings' in QUEUED)) {
+      if (snap.exists) { DB.settings = { ...blank().settings, ...snap.data() }; SYNCED['config/settings'] = stable(snap.data()); }
+    }
+    if (!snap.metadata.fromCache) done('settings');
+    softRender();
+  }, onErr);
+}
+
+/* Confirmação dentro da página (o confirm() do navegador não funciona em todo lugar). */
+function ask(msg, okLabel = 'Confirmar', danger = true) {
+  return new Promise(res => {
+    const box = $('#ask');
+    $('#askMsg').textContent = msg;
+    const ok = $('#askOk'); ok.textContent = okLabel; ok.className = 'btn ' + (danger ? 'primary' : 'green');
+    box.hidden = false;
+    const finish = v => { box.hidden = true; ok.onclick = $('#askNo').onclick = null; res(v); };
+    ok.onclick = () => finish(true); $('#askNo').onclick = () => finish(false);
+  });
 }
 const byId = (c, id) => id ? DB[c].find(r => r.id === id) : undefined;
 const nameOf = (c, id) => byId(c, id)?.nome || '';
@@ -244,7 +340,7 @@ function cobrancaMsg(d) {
 
 function recibo(s) {
   const c = byId('clients', s.cliente) || {}, S = DB.settings, t = byId('trucks', s.caminhao) || {};
-  const logo = new URL('assets/logo.png', location.href).href;
+  const logo = LOGO_DATA || new URL('assets/logo.png', location.href).href;
   const pago = s.situacao === 'pago';
   const linhas = [
     [s.tipo === 'diaria' ? 'Diária(s) de caminhão munck' : 'Horas de caminhão munck', s.tipo === 'diaria' ? fmtN(s.diarias) : fmtN(s.horas) + ' h', money(s.tipo === 'diaria' ? s.valorDiaria : s.valorHora), money((s.tipo === 'diaria' ? num(s.valorDiaria) * num(s.diarias) : num(s.valorHora) * num(s.horas)))],
@@ -277,10 +373,23 @@ ${pago ? `<p style="margin-top:18px;font-size:14px">Recebemos de <b>${esc(c.nome
 <div class="sig"><div>${esc(S.empresa)}</div></div>
 <div class="p"><button onclick="print()" style="padding:10px 20px;font-size:15px">Imprimir / salvar PDF</button></div>
 </body></html>`;
-  const w = window.open('', '_blank');
-  if (!w) { toast('Permita pop-ups para abrir o recibo'); return; }
-  w.document.write(html); w.document.close();
+  const nomeArq = `${pago ? 'recibo' : 'cobranca'}-${(c.nome || 'cliente').normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase()}-${s.data}.html`;
+  if (!IN_ARTIFACT) {
+    const w = window.open('', '_blank');
+    if (w) { w.document.write(html); w.document.close(); return; }
+  }
+  const txt = `*${pago ? 'RECIBO' : 'SERVIÇO / COBRANÇA'} — ${S.empresa}*\nCliente: ${c.nome || ''}\nData: ${fmtDate(s.data)}\nLocal: ${s.local || '—'}\nCaminhão: ${t.placa || ''}\n${svcCobranca(s)}` +
+    (num(s.pedagio) ? `\nPedágio: ${money(s.pedagio)}` : '') + (num(s.adicionais) ? `\nAdicionais: ${money(s.adicionais)}` : '') + (num(s.desconto) ? `\nDesconto: -${money(s.desconto)}` : '') +
+    `\n*Total: ${money(s.total)}*\n${pago ? 'PAGO' + (s.dataPagamento ? ' em ' + fmtDate(s.dataPagamento) : '') : 'Pendente' + (s.vencimento ? ' — vencimento ' + fmtDate(s.vencimento) : '') + (S.pix ? '\nPix: ' + S.pix : '')}`;
+  showInfo(pago ? 'Recibo' : 'Cobrança', `<p>${esc(c.nome || '')} — ${fmtDate(s.data)} — <b>${money(s.total)}</b></p>
+    <p class="muted">Baixe o recibo com a logo (abre no navegador e dá para imprimir ou salvar em PDF), ou mande o resumo direto no WhatsApp do cliente.</p>
+    <div class="toolbar"><button type="button" class="btn primary" id="recDl">⬇️ Baixar recibo</button>
+    <a class="btn wa" target="_blank" rel="noopener" href="${waLink(c.telefone, txt)}">Enviar no WhatsApp</a></div>
+    <pre style="white-space:pre-wrap;background:#f6f6f6;padding:12px;border-radius:8px;font:13px/1.5 system-ui">${esc(txt)}</pre>`);
+  $('#recDl').onclick = () => download(nomeArq, html, 'text/html');
 }
+let LOGO_DATA = '';
+fetch('assets/icon-192.png').then(r => r.blob()).then(b => { const fr = new FileReader(); fr.onload = () => LOGO_DATA = fr.result; fr.readAsDataURL(b); }).catch(() => { });
 
 /* ================= Cadastros (definição dos formulários) ================= */
 const PAY = ['Pix', 'Dinheiro', 'Transferência', 'Boleto', 'Cartão', 'Cheque'];
@@ -499,8 +608,8 @@ function openForm(c, rec, preset) {
     }
     if (e.target.closest('[data-del]')) {
       const n = countRefs(rec.id);
-      const msg = n ? `Este cadastro está ligado a ${n} lançamento(s). Se excluir, eles ficam sem essa informação.\nDica: você pode marcar como “Inativo”.\n\nExcluir mesmo assim?` : 'Excluir este registro?';
-      if (confirm(msg)) { DB[c] = DB[c].filter(r => r.id !== rec.id); save(); closeModal(); toast('Excluído'); render(); }
+      const msg = n ? `Este cadastro está ligado a ${n} lançamento(s). Se excluir, eles ficam sem essa informação. Dica: você pode marcar como “Inativo”. Excluir mesmo assim?` : 'Excluir este registro?';
+      ask(msg, 'Excluir').then(ok => { if (ok) { DB[c] = DB[c].filter(r => r.id !== rec.id); save(); closeModal(); toast('Excluído'); render(); } });
     }
   };
   form.onsubmit = e => {
@@ -544,11 +653,14 @@ function tableHTML(rows, cols, actions) {
 const editBtn = r => `<button class="btn sm ghost" data-act="edit" data-id="${r.id}">Editar</button>`;
 const optList = (c, label) => DB[c].slice().sort((a, b) => refLabel(c, a).localeCompare(refLabel(c, b))).map(r => `<option value="${r.id}">${esc(label ? label(r) : refLabel(c, r))}</option>`).join('');
 
+let LASTQ = { c: '', q: '' };
 function listView(c, cfg) {
   const E = ENT[c], view = $('#view');
   view.innerHTML = `${cfg.top || ''}<div class="toolbar"><input type="search" id="q" placeholder="Buscar…">${cfg.filters || ''}<span class="grow"></span>${cfg.buttons || ''}<button class="btn primary" id="addBtn">+ ${cfg.addLabel || (E.fem ? 'Nova ' : 'Novo ') + E.one}</button></div>
     <div class="card"><div class="table-wrap" id="tbl"></div></div>${cfg.bottom || ''}`;
+  if (LASTQ.c === c) $('#q').value = LASTQ.q;
   const draw = () => {
+    LASTQ = { c, q: $('#q').value };
     const q = $('#q').value.toLowerCase().trim(), r = range();
     let rows = DB[c].filter(x => !E.dated || inR(x.data, r));
     if (cfg.filter) rows = rows.filter(cfg.filter);
@@ -663,6 +775,7 @@ function pgPainel() {
   if (num(DB.settings.impostoNF)) kp.push(kpi('Impostos (NF)', money(s.imp), `${pct(num(DB.settings.impostoNF))} sobre ${money(s.nf)}`, 'dark'));
   kp.push(kpi('Lucro líquido', money(s.lucro), s.fat ? `margem ${pct(s.margem)}` : '', 'big' + (s.lucro < 0 ? ' neg' : '')));
 
+  if (LOADING) { $('#view').innerHTML = '<div class="card"><div class="empty">⏳ Carregando os dados da nuvem…</div></div>'; return; }
   const noData = !DB.trucks.length && !DB.services.length;
   $('#view').innerHTML = `
   ${noData ? `<div class="card" style="border-left:4px solid var(--red)"><h3>Bem-vindo! 👋</h3>
@@ -940,7 +1053,7 @@ let REP = { mode: 'week', truck: '' };
 function pgRelatorios() {
   $('#view').innerHTML = `<div class="toolbar"><div class="seg" id="repMode"><button data-v="week" class="${REP.mode === 'week' ? 'on' : ''}">Semanal</button><button data-v="month" class="${REP.mode === 'month' ? 'on' : ''}">Mensal</button></div>
     <select id="repTruck"><option value="">Frota inteira</option>${optList('trucks', t => t.placa)}</select><span class="grow"></span>
-    <button class="btn ghost" id="repCsv">Exportar planilha (CSV)</button><button class="btn ghost" id="repPrint">🖨️ Imprimir</button></div>
+    <button class="btn ghost" id="repCsv">Exportar planilha (CSV)</button>${IN_ARTIFACT ? '' : '<button class="btn ghost" id="repPrint">🖨️ Imprimir</button>'}</div>
     <div id="repBody"></div>`;
   $('#repTruck').value = REP.truck;
   const draw = () => {
@@ -975,7 +1088,7 @@ function pgRelatorios() {
   };
   $('#repMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; REP.mode = b.dataset.v; $$('#repMode button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
   $('#repTruck').oninput = e => { REP.truck = e.target.value; draw(); };
-  $('#repPrint').onclick = () => print();
+  $('#repPrint')?.addEventListener('click', () => print());
   $('#repCsv').onclick = () => {
     const keys = ['label', 'servicos', 'horas', 'diarias', 'fat', 'nf', 'snf', 'recebido', 'pendente', 'diesel', 'manut', 'desp', 'mot', 'imp', 'lucro'];
     const head = ['Período', 'Serviços', 'Horas', 'Diárias', 'Faturamento', 'Com NF', 'Sem NF', 'Recebido', 'Pendente', 'Diesel', 'Manutenção', 'Despesas', 'Motoristas', 'Impostos', 'Lucro líquido'];
@@ -988,7 +1101,14 @@ function csvCell(v) {
   if (typeof v === 'number') return String(Math.round(v * 100) / 100).replace('.', ',');
   const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
-function download(name, content, type) {
+async function download(name, content, type) {
+  if (IN_ARTIFACT) {
+    const dl = await window.claude.use('downloads').catch(() => null);
+    if (!dl) { toast('Download indisponível neste aparelho'); return; }
+    try { await dl.save({ filename: name, data: new Blob([content], { type }) }); }
+    catch (e) { if (e?.code !== 'declined') toast(e?.code === 'host_unavailable' ? 'Abra no navegador do computador para baixar' : 'Não foi possível baixar o arquivo'); }
+    return;
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([content], { type }));
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -1028,7 +1148,7 @@ function pgConfig() {
     </div><div class="form-actions"><button class="btn primary">Salvar configurações</button></div></form>
   </div>
   <div class="card"><h3>Backup e planilhas</h3>
-    <p class="muted" style="margin-top:0">Os dados ficam salvos <b>neste aparelho/navegador</b> (${counts} registros). Faça backup com frequência e guarde no Google Drive ou WhatsApp. Para usar em outro aparelho, baixe o backup aqui e restaure lá.</p>
+    <p class="muted" style="margin-top:0">${CLOUD ? `Os dados ficam salvos <b>na nuvem</b> (${counts} registros) e aparecem em qualquer aparelho que abrir este link. Mesmo assim, baixe um backup de vez em quando.` : `Os dados ficam salvos <b>neste aparelho/navegador</b> (${counts} registros). Faça backup com frequência e guarde no Google Drive ou WhatsApp. Para usar em outro aparelho, baixe o backup aqui e restaure lá.`}</p>
     <div class="toolbar" style="margin:0">
       <button class="btn primary" id="bkExport">⬇️ Baixar backup</button>
       <label class="btn ghost">⬆️ Restaurar backup<input type="file" id="bkImport" accept=".json,application/json" hidden></label>
@@ -1057,27 +1177,30 @@ function pgConfig() {
       try {
         const d = JSON.parse(rd.result);
         if (!d || !Array.isArray(d.services) || !Array.isArray(d.trucks)) throw new Error('arquivo não parece um backup deste sistema');
-        if (!confirm('Restaurar este backup? Os dados atuais deste aparelho serão substituídos.')) return;
-        COLLS.forEach(c => { if (!Array.isArray(d[c])) d[c] = []; });
-        d.settings = { ...blank().settings, ...(d.settings || {}) };
-        DB = d; save(); toast('Backup restaurado!'); render();
-      } catch (err) { alert('Não foi possível restaurar: ' + err.message); }
+        ask('Restaurar este backup? Os dados atuais serão substituídos pelos do arquivo.', 'Restaurar').then(ok => {
+          if (!ok) return;
+          COLLS.forEach(c => { if (!Array.isArray(d[c])) d[c] = []; });
+          d.settings = { ...blank().settings, ...(d.settings || {}) };
+          DB = d; save(); toast('Backup restaurado!'); render();
+        });
+      } catch (err) { toast('Não foi possível restaurar: ' + err.message); }
     };
     rd.readAsText(f);
   };
   $('#csvSvc').onclick = exportServicosCSV;
   $('#demoBtn').onclick = loadDemo;
   $('#wipe').onclick = () => {
-    if (confirm('Apagar TODOS os dados deste aparelho? Faça um backup antes.') && confirm('Tem certeza? Não dá para desfazer.')) {
+    ask('Apagar TODOS os lançamentos e cadastros? Não dá para desfazer — baixe um backup antes.', 'Apagar tudo').then(ok => {
+      if (!ok) return;
       const st = DB.settings; DB = blank(); DB.settings = { ...DB.settings, ...st }; save(); toast('Dados apagados'); render();
-    }
+    });
   };
 }
 
 /* ================= Dados de exemplo ================= */
-function loadDemo() {
-  const has = COLLS.some(c => c !== 'settings' && DB[c].length);
-  if (has && !confirm('Isso vai SUBSTITUIR os dados atuais por dados de exemplo. Continuar?')) return;
+async function loadDemo() {
+  const has = COLLS.some(c => DB[c].length);
+  if (has && !(await ask('Isso vai SUBSTITUIR os dados atuais por dados de exemplo. Continuar?', 'Substituir'))) return;
   let seed = 20261201; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const pick = a => a[Math.floor(rnd() * a.length)];
   const D = blank(); D.settings = { ...DB.settings, impostoNF: DB.settings.impostoNF || 6 };
@@ -1176,7 +1299,9 @@ function render() {
   $('#pageTitle').textContent = P.t;
   $('#periodBox').style.visibility = P.p ? 'visible' : 'hidden';
   $('#view').onclick = null;
-  P.f();
+  if (LOADING && key !== 'painel') $('#view').innerHTML = '<div class="card"><div class="empty">⏳ Carregando os dados da nuvem…</div></div>';
+  else P.f();
+  setStatus();
   document.title = `${P.t} · Isabelly Frota`;
 }
 
@@ -1198,10 +1323,16 @@ document.addEventListener('click', e => {
   if (e.target.closest('#menuBtn')) document.body.classList.toggle('menu-open');
   else if (e.target.closest('#nav a') || (!e.target.closest('#sidebar') && document.body.classList.contains('menu-open'))) document.body.classList.remove('menu-open');
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden && $('#ask').hidden) closeModal(); });
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
-window.addEventListener('storage', e => { if (e.key === KEY) { DB = load(); render(); } });
+window.addEventListener('storage', e => { if (!CLOUD && e.key === KEY) { DB = load(); render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ask').hidden) $('#askNo').click(); });
 
 initPeriod();
 render();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+if (IN_ARTIFACT) {
+  window.claude.use('db').then(db => {
+    if (db) startCloud(db);
+    else { LOADING = false; DB = load(); render(); }
+  }).catch(() => { LOADING = false; DB = load(); render(); });
+} else if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });

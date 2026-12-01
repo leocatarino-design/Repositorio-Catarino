@@ -6,6 +6,8 @@ O programa fica na pasta [`isabelly-frota/`](isabelly-frota/). Funciona no compu
 
 ## Como abrir
 
+- **Link online (recomendado):** https://claude.ai/artifact/K25miRd5DTpBaMftbcGvyD — abre no celular e no computador, com os dados salvos na nuvem (os mesmos em todos os aparelhos). Para outras pessoas usarem, compartilhe pelo menu *Compartilhar* da página. O arquivo publicado é `isabelly-frota/artifact.html`.
+
 - **No computador:** baixe a pasta `isabelly-frota` e dê dois cliques em `index.html`.
 - **No celular e em qualquer lugar (recomendado):** ative o GitHub Pages do repositório (Settings → Pages → branch principal) e acesse `https://<usuário>.github.io/<repositório>/isabelly-frota/`. No celular, use "Adicionar à tela inicial" para virar um aplicativo.
 

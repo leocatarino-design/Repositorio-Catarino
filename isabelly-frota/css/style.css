@@ -278,3 +278,8 @@ td.actions .btn { margin-left: 4px; }
 
 [hidden] { display: none !important; }
 .kpi .val { white-space: nowrap; }
+#ask { z-index: 60; align-items: center; }
+.ask-box { max-width: 440px; padding: 20px 20px 16px; }
+.ask-box p { margin: 0; font-size: 16px; line-height: 1.5; }
+:root { color-scheme: light; }
+@media (max-width: 900px) { #view { padding: 16px; } }

@@ -16,7 +16,7 @@
       <img src="assets/logo.png" alt="Isabelly Transportes e Locações de Munck">
     </div>
     <nav id="nav"></nav>
-    <div class="sidebar-foot">Dados salvos neste aparelho.<br>Faça backup em <b>Configurações</b>.</div>
+    <div class="sidebar-foot" id="syncStatus">Dados salvos neste aparelho. Faça backup em Configurações.</div>
   </aside>
 
   <div id="main">
@@ -49,6 +49,13 @@
         <button class="icon-btn" data-close aria-label="Fechar">✕</button>
       </div>
       <form id="modalForm" novalidate></form>
+    </div>
+  </div>
+
+  <div id="ask" class="modal" hidden>
+    <div class="modal-box ask-box">
+      <p id="askMsg"></p>
+      <div class="form-actions"><button type="button" class="btn ghost" id="askNo">Cancelar</button><button type="button" class="btn primary" id="askOk">Confirmar</button></div>
     </div>
   </div>
 
