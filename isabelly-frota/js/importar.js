@@ -30,8 +30,8 @@ const IMP = {
       ['_cidade', 'Cidade', ['cidade', 'municipio']],
       ['_uf', 'UF', ['uf', 'estado']],
       ['_cep', 'CEP', ['cep']],
-      ['valorHoraPadrao', 'Valor da hora (R$)', ['valor hora', 'valor da hora', 'preco hora', 'hora']],
-      ['valorDiariaPadrao', 'Valor da diária (R$)', ['valor diaria', 'valor da diaria', 'preco diaria', 'diaria']],
+      ['valorHoraPadrao', 'Valor da hora combinado (opcional)', ['valor hora (r$)', 'valor da hora (r$)', 'valor hora', 'valor da hora', 'preco hora', 'hora']],
+      ['valorDiariaPadrao', 'Valor da diária combinada (opcional)', ['valor diaria (r$)', 'valor da diaria (r$)', 'valor diaria', 'valor da diaria', 'preco diaria', 'diaria']],
       ['obs', 'Observações', ['observacoes', 'observacao', 'obs']],
     ]
   },
@@ -370,8 +370,24 @@ async function exportExcel(modelo) {
   let XL;
   try { XL = await loadXLSX(); } catch (e) { toast('Não deu para gerar o Excel: ' + e.message); return; }
   const wb = XL.utils.book_new();
+  if (modelo) {
+    const ws = XL.utils.aoa_to_sheet([
+      ['Como usar esta planilha'],
+      [''],
+      ['• Cada aba é um tipo de cadastro. Preencha só as abas que quiser importar.'],
+      ['• Colunas com * são obrigatórias. Todas as outras são opcionais e podem ficar em branco.'],
+      ['• A linha 2 de cada aba é só um exemplo: apague ou escreva por cima.'],
+      ['• Datas no formato dd/mm/aaaa. Valores podem ser 1500 ou R$ 1.500,00.'],
+      ['• Em Serviços, Diesel, Manutenção e Despesas, o cliente, a placa e o motorista são ligados pelo nome/placa; se não existirem, são cadastrados automaticamente.'],
+      ['• Clientes: "Valor da hora/diária combinado" é o preço que você costuma cobrar daquele cliente — serve só para já vir preenchido no serviço.'],
+      ['• No sistema: Configurações → Importar do Excel (ou o botão 📥 Importar Excel em cada tela).'],
+    ]);
+    ws['!cols'] = [{ wch: 120 }];
+    XL.utils.book_append_sheet(wb, ws, 'Como usar');
+  }
   IMP_ORDER.forEach(c => {
-    const heads = IMP[c].cols.filter(([k]) => modelo || !k.startsWith('_')).map(x => x[1]);
+    const reqK = new Set(ENT[c].fields.filter(f => f.req).map(f => f.k));
+    const heads = IMP[c].cols.filter(([k]) => modelo || !k.startsWith('_')).map(([k, l]) => modelo && reqK.has(k) ? l + ' *' : l);
     const rows = modelo ? [] : exportRows(c);
     const ws = rows.length ? XL.utils.json_to_sheet(rows, { header: heads }) : XL.utils.aoa_to_sheet([heads, ...(modelo ? [MODELO_EX[c] || []] : [])]);
     ws['!cols'] = heads.map(h => ({ wch: Math.max(12, h.length + 2) }));
@@ -381,7 +397,7 @@ async function exportExcel(modelo) {
   download(modelo ? 'modelo-importacao-isabelly.xlsx' : `isabelly-frota-${today()}.xlsx`, out, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
 const MODELO_EX = {
-  clients: ['Construtora Exemplo Ltda', '12.345.678/0001-90', '(21) 99999-0000', 'Carlos', 'contato@exemplo.com', 'Av. Brasil, 1000', 'Centro', 'Rio de Janeiro', 'RJ', '20000-000', 280, 2000, ''],
+  clients: ['Construtora Exemplo Ltda', '12.345.678/0001-90', '(21) 99999-0000', 'Carlos', 'contato@exemplo.com', 'Av. Brasil, 1000', 'Centro', 'Rio de Janeiro', 'RJ', '20000-000', '', '', ''],
   trucks: ['ABC1D23', 'VW 24.280', 2019, 'Munck 45 t·m', 180000, '30/06/2027', '31/10/2027', ''],
   drivers: ['João da Silva', '(21) 98888-0000', '123.456.789-00', '01234567890', '15/08/2028', 250, 'ABC1D23', 'joao@pix.com', ''],
   services: ['25/11/2026', 'Construtora Exemplo Ltda', 'ABC1D23', 'João da Silva', 'Duque de Caxias - RJ', 'Içamento de container', 280, 4, '', '', 15.8, '', '', '', 'Sim', '1234', 'Pendente', '10/12/2026', '', 'Pix', ''],
