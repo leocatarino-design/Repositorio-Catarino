@@ -1087,7 +1087,7 @@ footer{padding-bottom:96px}
 
     <section class="view" id="v-livros" hidden>
       <div class="sect"><h2>Os 39 livros do Antigo Testamento</h2></div>
-      <p class="intro">Escolha uma divisão para ver os livros dela. Os Livros Históricos, que vocês estão estudando agora, têm o estudo mais completo.</p>
+      <p class="intro">Escolha uma divisão para ver os livros dela.</p>
       <div class="divisions" id="divisions"></div>
       <div class="sect" id="booksSect"><h2 id="booksTitle">Históricos · 12 livros</h2></div>
       <div class="bkswitch"><button class="btn ghost" data-divup="1">↑ Escolher outra categoria</button></div>
@@ -5059,7 +5059,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-narra]');i
  const avatar=(n,k)=>{const s=slug(base(n)).replace(/-+$/,'');const r=k&&EMB['rei/'+k.toLowerCase()+'-'+s+(n==='Jeroboão II'?'-ii':'')];
   if(r)return `<img src="${r}" alt="">`;if(HOMON.has(n))return '';return AVS.has(s)?`<img src="${imgSrc('av/'+s)}" alt="">`:''};
  const dts=(a,b)=>`c. ${a}${a!==b?'–'+b:''} a.C.`;
- const RS={view:'N',ph:{N:0,S:0},seen:new Set(),game:null};
+ const RS={view:'N',ph:{N:0,S:0},seen:new Set(),game:null};window.reisReset=()=>{RS.view='lado';RS.ph={N:0,S:0};RS.game=null;render()};
  /* as fases de cada reino (como nas imagens da igreja), com versículos */
  const FASES={
   N:[{t:'Formação e instabilidade',d:'c. 930–885 a.C.',ic:'💔',k:['Jeroboão I','Nadabe','Baasa','Elá','Zinri'],p:['Aías','Homem de Deus de Judá','Jeú, filho de Hanani'],
@@ -5888,7 +5888,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   {id:'pme',curto:'Prof. Menores',nome:'Profetas Menores',sub:'12 livros · Oseias a Malaquias',status:'soon',capa:'x/cv-pme'}];
  const DIV=Object.fromEntries(DV.map(d=>[d.id,d]));
  const READY=DV.filter(d=>d.D&&d.D.PARTS);
- const TAGS={done:'✓ Estudado no seminário',now:'● Estudando agora',soon:'Em breve'};
+ const TAGS={done:'',now:'',soon:'Em breve'};
 
  /* ---------- estado (fica neste aparelho) ---------- */
  let ST;try{ST=JSON.parse(localStorage.getItem('sem-estudo')||'null')}catch(e){ST=null}
@@ -5927,7 +5927,8 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  ['estudar','consultar'].forEach(t=>{if(!TABS.includes(t))TABS.push(t)});
  const _show=show;show=function(tab){if(tab==='historicos'){ST.cur='hist';save();tab='estudar'}_show(tab);const cur=CONSULT.includes(tab)?'consultar':tab;
   $a('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(tab==='estudar')renderEstudo();if(tab==='panorama')renderHome();if(tab==='treinar')renderTreinoTab()};
+  if(tab==='estudar')renderEstudo();if(tab==='panorama')renderHome();if(tab==='treinar')renderTreinoTab();
+  if(tab==='reis'&&show._last!=='reis'&&window.reisReset)reisReset();show._last=tab};
  window.show=show;
  addEventListener('hashchange',()=>{if(location.hash==='#historicos'){ST.cur='hist';save();history.replaceState(null,'','#estudar');show('estudar')}});
  /* voltar para Consultar nas ferramentas */
@@ -5949,7 +5950,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  /* Início: quem já estudou vê um quadro pequeno para continuar; quem é novo vê as divisões na ordem da Bíblia */
  function homeBar(){const L=ST.last&&DIV[ST.last.d]&&DIV[ST.last.d].D?ST.last:null;
   if(L){const d=DIV[L.d],P=d.D.PARTS[L.p];return `<div class="es-homebar"><img src="${im(P.img[0][0])}" alt=""><div class="es-hb-t"><small>Continue de onde parou</small><b>${d.nome} · Parte ${L.p+1}</b><span>${P.t}</span></div><div class="es-hb-b"><button class="btn gold" data-eswatch="${d.id}:${L.p}">▶ Assistir</button><button class="btn ghost" data-esread="${d.id}:${L.p}">📖 Ler</button></div></div>`}
-  return `<div class="es-start"><b>📚 Comece a estudar</b><div>${DV.map((x,k)=>`<button type="button" class="es-chip ${x.status}" data-esdiv="${x.id}"><i>${k+1}</i>${x.nome}${x.status==='now'?' <em>estudando agora</em>':x.status==='soon'?' <em>em breve</em>':''}</button>`).join('')}</div></div>`}
+  return `<div class="es-start"><b>📚 Comece a estudar</b><div>${DV.map((x,k)=>`<button type="button" class="es-chip ${x.status}" data-esdiv="${x.id}"><i>${k+1}</i>${x.nome}${x.status==='soon'?' <em>em breve</em>':''}</button>`).join('')}</div></div>`}
  const NB={lei:5,hist:12,poe:5,pma:5,pme:12};
  function renderHome(){const v=document.getElementById('v-panorama');if(!v)return;let h=v.querySelector('.es-home');if(!h){v.insertAdjacentHTML('afterbegin','<div class="es-home"></div>');h=v.querySelector('.es-home')}
   const L=ST.last&&DIV[ST.last.d]&&DIV[ST.last.d].D;
@@ -5961,14 +5962,14 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  /* =================== ESTUDAR =================== */
  const SUBS=[['partes','📖','Partes'],['tempo','🕰️','Linha do tempo'],['mapas','🗺️','Mapas']];
  function divCards(){return `<div class="es-divs">${DV.map(x=>{const r=x.D&&x.D.PARTS,n=r?x.D.PARTS.length:0,dn=r?P_(x.id).done.length:0;
-    return `<button type="button" class="es-div ${x.status}" data-esdiv="${x.id}"><img src="${im(x.capa)}" alt=""><span class="es-dt"><b>${x.nome}</b><small>${x.sub}</small><span><i class="es-tag ${x.status}">${TAGS[x.status]}</i>${r?`<em>${dn} de ${n} partes</em>`:''}</span>${r?`<span class="es-mini"><i style="width:${dn/n*100}%"></i></span>`:''}</span><span class="es-go">›</span></button>`}).join('')}</div>`}
+    return `<button type="button" class="es-div ${x.status==='soon'?'soon':''}" data-esdiv="${x.id}"><img src="${im(x.capa)}" alt=""><span class="es-dt"><b>${x.nome}</b><small>${x.sub}</small><span>${TAGS[x.status]?`<i class="es-tag ${x.status}">${TAGS[x.status]}</i>`:''}${r?`<em>${dn} de ${n} partes</em>`:''}</span>${r?`<span class="es-mini"><i style="width:${dn/n*100}%"></i></span>`:''}</span><span class="es-go">›</span></button>`}).join('')}</div>`}
  function renderEstudo(){const el=document.getElementById('es');
   let d=ST.cur&&DIV[ST.cur]&&DIV[ST.cur].D?DIV[ST.cur]:null;
   if(ST.sub==='treinar')ST.sub='partes';
   if(!d){d=(ST.last&&DIV[ST.last.d]&&DIV[ST.last.d].D?DIV[ST.last.d]:null)||READY.find(x=>x.status==='now')||READY[0];ST.cur=d.id;save()}
   const D=d.D,n=nextPart(d),P=D.PARTS[n],dn=P_(d.id).done.length;
   el.innerHTML=`<div class="es-seg es-divseg" role="group" aria-label="Escolher a divisão">${READY.map(x=>`<button type="button" data-esdiv="${x.id}" aria-pressed="${x.id===d.id}">${x.curto}</button>`).join('')}</div><div id="es-soon"></div>
-   <div class="es-hero"><img src="${im(P.img[0][0])}" alt=""><div><small>${d.nome.toUpperCase()} · ${TAGS[d.status].toUpperCase()}</small><h3>${dn===D.PARTS.length?'Você estudou todas as partes':`Parte ${n+1}: ${P.t}`}</h3>
+   <div class="es-hero"><img src="${im(P.img[0][0])}" alt=""><div><small>${d.nome.toUpperCase()}</small><h3>${dn===D.PARTS.length?'Você estudou todas as partes':`Parte ${n+1}: ${P.t}`}</h3>
     <div class="es-ctab"><button class="btn gold" data-eswatch="${d.id}:${n}">▶ Assistir em tela cheia</button><button class="btn ghost" data-esread="${d.id}:${n}">📖 Ler</button><button class="btn ghost" data-esau="${d.id}:${n}">📽 Modo Aula</button></div>
     <div class="prog"><span>${dn} de ${D.PARTS.length} partes</span><div class="pbar"><i style="width:${dn/D.PARTS.length*100}%"></i></div><span>${mastered(d.id)} de ${D.CARDS.length} cartões</span></div></div></div>
    <div class="es-subs">${SUBS.map(([k,i,t])=>`<button type="button" data-essub="${k}" aria-pressed="${ST.sub===k}"><span>${i}</span>${t}</button>`).join('')}</div>
@@ -6178,7 +6179,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  /* tocar numa frase: ouvir a partir dela */
  document.addEventListener('click',e=>{const s=e.target.closest('#hxr .sx');if(!s||e.target.closest('button'))return;const a=document.getElementById('es-au'),syn=R.d&&R.d.sync&&R.d.sync[R.i];if(!a||!syn)return;
   const k=+String(s.dataset.k).split(',')[0];if(!isFinite(k)||!syn[k])return;R.userScroll=0;const go2=()=>{a.currentTime=syn[k][0]+0.01;a.play().catch(()=>{})};if(a.readyState>=1)go2();else{a.preload='auto';a.addEventListener('loadedmetadata',go2,{once:true});a.load()}});
- function soon(d){const box=document.getElementById('es-soon');if(!box)return;box.innerHTML=`<div class="r3-box es-soonbox"><b>${d.nome}: em breve</b><p>O estudo completo desta divisão, com narração, imagens e treinos, vai aparecer aqui quando ela for estudada no seminário. Enquanto isso, você já pode ler o resumo de cada livro.</p><button type="button" class="btn gold" data-esbooks="${d.id}">📚 Ver os livros de ${d.nome}</button></div>`;scrollToEl(box)}
+ function soon(d){const box=document.getElementById('es-soon');if(!box)return;box.innerHTML=`<div class="r3-box es-soonbox"><b>${d.nome}: em breve</b><p>O estudo completo desta divisão, com narração, imagens e treinos, vai aparecer aqui em breve. Enquanto isso, você já pode ler o resumo de cada livro.</p><button type="button" class="btn gold" data-esbooks="${d.id}">📚 Ver os livros de ${d.nome}</button></div>`;scrollToEl(box)}
  document.addEventListener('click',e=>{const t=e.target.closest('[data-esbooks]');if(!t)return;try{curDiv=t.dataset.esbooks;renderBooks()}catch(err){}goTab('livros');setTimeout(()=>window.scrollTo({top:0}),40)});
  rd.querySelector('.sshade').addEventListener('click',closeReader);
  lb.addEventListener('click',e=>{if(e.target.tagName==='IMG'){lb.classList.toggle('big');return}if(e.target===lb||e.target.classList.contains('lbs'))closeLb()});
@@ -6270,7 +6271,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
 .es-gtabs button b{font-size:.95rem}.es-gtabs button small{color:var(--muted);font-size:.78rem;line-height:1.25}
 .es-gtabs button[aria-selected="true"]{background:#fff;border-color:var(--navy);box-shadow:0 0 0 3px var(--gold)}
 @media (max-width:640px){.es-gtabs button small{display:none}.es-gtabs button b{font-size:.86rem}}
-.backpill{display:none!important}
+.backpill,.backtab,[data-tbup],#v-livros .bkswitch{display:none!important}
 .es-divbar{position:static!important}
 .step{grid-template-columns:minmax(0,1fr)}.step b,.step small,.step span{overflow-wrap:break-word;hyphens:auto}
 .es-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr));gap:4px;padding:4px;margin:4px 0 10px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 2px 8px rgb(40 26 4 / .06)}
