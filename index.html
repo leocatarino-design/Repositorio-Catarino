@@ -5970,7 +5970,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   const D=d.D,n=nextPart(d),P=D.PARTS[n],dn=P_(d.id).done.length;
   el.innerHTML=`<div class="es-backbar"><button type="button" class="es-back" data-esdiv="">‹ Voltar para Estudar</button><span>${d.nome}</span></div>
    <div class="es-hero"><img src="${im(P.img[0][0])}" alt=""><div><small>${d.nome.toUpperCase()} · ${TAGS[d.status].toUpperCase()}</small><h3>${dn===D.PARTS.length?'Você estudou todas as partes':`Parte ${n+1}: ${P.t}`}</h3>
-    <div class="es-ctab"><button class="btn gold" data-eswatch="${d.id}:${n}">▶ Assistir em tela cheia</button><button class="btn ghost" data-esread="${d.id}:${n}">📖 Ler</button></div>
+    <div class="es-ctab"><button class="btn gold" data-eswatch="${d.id}:${n}">▶ Assistir em tela cheia</button><button class="btn ghost" data-esread="${d.id}:${n}">📖 Ler</button><button class="btn ghost" data-esau="${d.id}:${n}">📽 Modo Aula</button></div>
     <div class="prog"><span>${dn} de ${D.PARTS.length} partes</span><div class="pbar"><i style="width:${dn/D.PARTS.length*100}%"></i></div><span>${mastered(d.id)} de ${D.CARDS.length} cartões</span></div></div></div>
    <div class="es-subs">${SUBS.map(([k,i,t])=>`<button type="button" data-essub="${k}" aria-pressed="${ST.sub===k}"><span>${i}</span>${t}</button>`).join('')}</div>
    <div id="es-main">${ST.sub==='tempo'?tempo(d):ST.sub==='mapas'?mapas(d):ST.sub==='treinar'?gameBlock(d.id):partes(d)}</div>`}
@@ -5993,9 +5993,10 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  let G={div:null,host:null};let CS=null,QS=null,OS=null;
  const GAMES=[['cartoes','🧠 Cartões de revisão','Responda de cabeça e vire o cartão','n/c20e4'],['quem','👤 Quem é?','Descubra a pessoa pelo que ela fez','av/elias'],['ordem','🔢 Coloque em ordem','Do mais antigo ao mais recente','n/c11e3']];
  const divsOf=f=>f==='all'?READY:READY.filter(d=>d.id===f);
- function gameBlock(fixed){const f=fixed||ST.gdiv;G.div=f;const g=ST.game;
+ function gameBlock(fixed){const f=fixed||ST.gdiv;G.div=f;const g=ST.game,ds=divsOf(f),nc=ds.reduce((a,d)=>a+d.D.CARDS.length,0);
   return `${fixed?'':`<div class="es-filter" role="group" aria-label="O que treinar"><span>Treinar:</span>${[['all','Tudo'],...READY.map(d=>[d.id,d.nome])].map(([k,t])=>`<button type="button" data-esgdiv="${k}" aria-pressed="${ST.gdiv===k}">${t}</button>`).join('')}</div>`}
-  <div class="kqopts hx-games">${GAMES.map(([k,t,s,img])=>`<button type="button" class="kqo${g===k?' on':''}" data-esgame="${k}"><img src="${im(img)}" alt=""><b>${t}</b><small>${s}</small></button>`).join('')}</div>
+  <div class="es-gnow"><span class="es-gimgs">${ds.map(d=>`<img src="${im(d.capa)}" alt="">`).join('')}</span><span><small>Você está treinando</small><b>${f==='all'?ds.map(d=>d.nome).join(' + '):DIV[f].nome}</b><em>${nc} cartões · ${ds.reduce((a,d)=>a+mastered(d.id),0)} já sabidos</em></span></div>
+  <div class="es-gtabs" role="tablist" aria-label="Escolha o jogo">${GAMES.map(([k,t,s])=>`<button type="button" role="tab" aria-selected="${g===k}" data-esgame="${k}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
   <div class="panel es-game"><div class="pbody">${gameHTML()}</div></div>
   <div class="hx-best">${divsOf(f).map(d=>`<span>${d.nome}: <b>${mastered(d.id)} de ${d.D.CARDS.length}</b> cartões · "Quem é?" <b>${P_(d.id).best.quem!=null?P_(d.id).best.quem+'/10':'—'}</b> · Ordem <b>${P_(d.id).best.ordem!=null?P_(d.id).best.ordem+'/6':'—'}</b></span>`).join('')}</div>`}
  const gameHTML=()=>ST.game==='quem'?quem():ST.game==='ordem'?ordem():cartoes();
@@ -6039,7 +6040,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
 
  /* =================== LEITOR (tela de leitura) com o texto marcado durante a narração =================== */
  document.body.insertAdjacentHTML('beforeend',`<div id="hxr" hidden role="dialog" aria-modal="true" aria-label="Leitura"><div class="sshade"></div><div class="ssheet">
-   <div class="bhead"><h2 id="hxr-t"></h2><button class="xbtn" id="hxr-x" aria-label="Fechar">×</button></div>
+   <div class="bhead"><h2 id="hxr-t"></h2><button class="chip au-open" id="hxr-aula" type="button">📽 Modo Aula</button><button class="xbtn" id="hxr-x" aria-label="Fechar">×</button></div>
    <div class="sdots" id="hxr-dots"></div><div id="hxr-b"></div>
    <div class="snav"><button class="btn ghost" id="hxr-prev">‹ Anterior</button><button class="btn" id="hxr-next">Próxima ›</button></div></div></div>
   <div id="r3lb" hidden><button class="xbtn lbx" aria-label="Fechar">×</button><div class="lbs"><img alt=""></div><p></p></div>`);
@@ -6131,6 +6132,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   if(t.classList.contains('r3-zoom')){lb.querySelector('img').src=ds.src;lb.querySelector('p').textContent=ds.cap||'';lb.hidden=false;document.body.style.overflow='hidden';return}
   if(ds.esgo){goTab(ds.esgo);setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),40);return}
   if(ds.esaula&&aulaBtn){aulaBtn.click();return}
+  if(ds.esau){const[id,i]=ds.esau.split(':');openAulaDv(id,+i);return}
   if(ds.esdiv!=null){const id=ds.esdiv;if(id&&DIV[id]&&!DIV[id].D){soon(DIV[id]);return}ST.cur=id||null;ST.sub='partes';resetGames();save();if(location.hash!=='#estudar')goTab('estudar');else renderEstudo();setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),40);return}
   /* tela cheia */
   if(t.closest('#hxw')){const id=t.id;
@@ -6144,7 +6146,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
    if(ds.hxwp!=null){wload(+ds.hxwp,true);return}return}
   /* leitor */
   if(t.closest('#hxr')){
-   if(t.id==='hxr-x'){closeReader();return}if(t.id==='hxr-prev'){openReader(R.d.id,R.i-1);return}if(t.id==='hxr-next'){openReader(R.d.id,R.i+1);return}
+   if(t.id==='hxr-x'){closeReader();return}if(t.id==='hxr-aula'){const id=R.d.id,i=R.i;closeReader();openAulaDv(id,i);return}if(t.id==='hxr-prev'){openReader(R.d.id,R.i-1);return}if(t.id==='hxr-next'){openReader(R.d.id,R.i+1);return}
    if(ds.ess){const n=R.d.D.PARTS[R.i].img.length;R.si=(R.si+(+ds.ess)+n)%n;const a=document.getElementById('es-au'),tm=a?a.currentTime:0,pl=a&&!a.paused;const sc=$q('#hxr-b').scrollTop;reader();const b=document.getElementById('es-au');if(b&&tm){b.currentTime=tm;if(pl)b.play().catch(()=>{})}$q('#hxr-b').scrollTop=sc;return}
    if(ds.essi!=null){R.si=+ds.essi;const sc=$q('#hxr-b').scrollTop;const a=document.getElementById('es-au'),tm=a?a.currentTime:0,pl=a&&!a.paused;reader();const b=document.getElementById('es-au');if(b&&tm){b.currentTime=tm;if(pl)b.play().catch(()=>{})}$q('#hxr-b').scrollTop=sc;return}
    if(ds.esa!=null){const p=t.nextElementSibling;p.hidden=!p.hidden;t.textContent=p.hidden?'Pensei na resposta · mostrar':'Esconder';return}
@@ -6155,7 +6157,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   if(ds.esroute){go('route',ds.esroute);return}
   if(ds.estribos){goTab('pessoas');setTimeout(()=>scrollToEl(document.getElementById('g-tribos'),true),150);return}
   /* treinos */
-  if(ds.esgdiv){ST.gdiv=ds.esgdiv;resetGames();save();renderTreinoTab();return}
+  if(ds.esgdiv){const y0=t.getBoundingClientRect().top;ST.gdiv=ds.esgdiv;resetGames();save();renderTreinoTab();const nb=$a('[data-esgdiv="'+ds.esgdiv+'"]').find(x=>x.offsetParent);if(nb)window.scrollBy(0,nb.getBoundingClientRect().top-y0);const gn=$a('.es-gnow').find(x=>x.offsetParent);if(gn){gn.classList.remove('es-flash');void gn.offsetWidth;gn.classList.add('es-flash')}return}
   if(ds.esgame){ST.game=ds.esgame;save();const host=t.closest('#es-main,.es-tr');resetGames();if(host&&host.id==='es-main')host.innerHTML=gameBlock(ST.cur);else renderTreinoTab();scrollToEl($a('.es-game').find(x=>x.offsetParent));return}
   if(ds.esc){const c=ds.esc;if(c==='novo'){newCards();regame();return}if(c==='ver'){CS.show=true;regame();return}
    const[id,k]=CS.q[CS.i],bx=P_(id).box;if(c==='sim'){bx[k]=Math.min(3,(bx[k]||0)+1);if(!CS.retry.has(id+k))CS.ok++}else{bx[k]=0;CS.miss++;CS.retry.add(id+k);CS.q.push([id,k])}
@@ -6260,6 +6262,15 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  .es-subs button span{font-size:1.35rem}.es-subs button[aria-pressed="true"]{background:var(--navy);color:var(--gold-2);border-color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--gold)}
  @media (max-width:480px){.es-subs{gap:5px}.es-subs button{font-size:.72rem}}
  #es-main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}#es-main>*,.es-game .pbody>*,.hx-grp>*{min-width:0}.es-game .pbody{grid-template-columns:minmax(0,1fr)}
+.es-gnow{display:flex;align-items:center;gap:12px;margin:12px 0 10px;padding:10px 12px;border-radius:14px;background:var(--navy);color:#fff6e2}
+.es-gimgs{display:flex;flex:none}.es-gimgs img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:2px solid var(--gold)}.es-gimgs img+img{margin-left:-18px}
+.es-gnow>span:last-child{display:grid;min-width:0}.es-gnow small{color:var(--gold-2);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.7rem}.es-gnow b{font-family:var(--f-display);font-size:1.15rem;line-height:1.2}.es-gnow em{font-style:normal;font-size:.85rem;opacity:.85}
+.es-gnow.es-flash{animation:es-flash .7s ease-out}@keyframes es-flash{0%{box-shadow:0 0 0 0 var(--gold)}40%{box-shadow:0 0 0 6px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
+.es-gtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.es-gtabs button{display:grid;gap:2px;text-align:center;padding:9px 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--navy);cursor:pointer;font:inherit;min-width:0}
+.es-gtabs button b{font-size:.95rem}.es-gtabs button small{color:var(--muted);font-size:.78rem;line-height:1.25}
+.es-gtabs button[aria-selected="true"]{background:#fff;border-color:var(--navy);box-shadow:0 0 0 3px var(--gold)}
+@media (max-width:640px){.es-gtabs button small{display:none}.es-gtabs button b{font-size:.86rem}}
  .es-filter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}.es-filter span{font-weight:800;color:var(--navy)}
  .es-filter button{border:1.5px solid var(--line);background:var(--card);color:var(--navy);border-radius:999px;padding:6px 14px;font:700 .9rem var(--f-body);cursor:pointer}.es-filter button[aria-pressed="true"]{background:var(--navy);color:var(--gold-2);border-color:var(--navy)}
  .es-tr{display:grid;gap:14px;margin-bottom:10px}.es-more{margin-top:10px}
@@ -6368,6 +6379,49 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   .kqopts.hx-games{grid-template-columns:1fr}.kqopts.hx-games .kqo{display:grid;grid-template-columns:110px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;align-items:center}.kqopts.hx-games .kqo img{grid-row:1 / span 2;width:110px}.kqopts.hx-games .kqo b,.kqopts.hx-games .kqo small{grid-column:2}
   .hx-fb{flex-direction:column;align-items:flex-start}.hx-fb img{width:100%}
  }
+ </style>`);
+
+
+ /* =================== MODO AULA também para as divisões (Pentateuco, Livros Históricos e as próximas) =================== */
+ const auNoRef=t=>String(t||'').replace(/\s*\{[^}]*\}/g,'').trim();
+ function auParaImgs(d,i){const P=d.D.PARTS[i],ps=d.ps&&d.ps[i],out=[];
+  if(ps&&ps.im&&ps.p&&ps.p.length===P.p.length){let last=0;ps.p.forEach(par=>{const ks=par.map(x=>x[1]).filter(k=>k>=0);
+    const lo=ks.length?Math.min(...ks):-1,hi=ks.length?Math.max(...ks):-1;let pick=ps.im.filter(([s])=>s>=lo&&s<=hi).map(x=>x[1]);
+    if(!pick.length){const prev=ps.im.filter(([s])=>s<lo);pick=[prev.length?prev[prev.length-1][1]:last]}
+    const j=pick.find(x=>x!==last);last=j!=null?j:pick[0];out.push(last)})}
+  else P.p.forEach((_,j)=>out.push(Math.min(P.img.length-1,Math.floor(j*P.img.length/P.p.length))));
+  return out}
+ function auBuildDv(id,i){const d=DIV[id],P=d.D.PARTS[i],N=d.D.PARTS.length,S=[],logo=document.querySelector('.banner.brand .logo img');
+  S.push({k:'Capa',h:`<div class="au-cover" style="--img:url('${im(P.img[0][0])}')"><div class="au-cv"><div class="au-kick">${d.nome} · Aula ${i+1} de ${N}</div><h1>${P.t}</h1><div class="au-range">${P.d||''}</div>${logo?`<img class="au-logo" src="${logo.src}" alt="">`:''}</div></div>`});
+  const refs=(P.ler||'').split(' · ').filter(Boolean),vv=auVerses(P.ler||'');
+  if(refs.length)S.push({k:'Leitura bíblica',verses:vv.length?1:0,h:`<div class="au-pad"><div class="au-kick">Leitura bíblica</div><h2>Abra a Bíblia</h2><div class="au-verses">${refs.map(r=>{const ok=vv.some(v=>v[0]===r)&&/:/.test(r);return `<div class="au-v"><b>${r}</b>${ok?`<p data-vref="${r}">…</p>`:''}</div>`}).join('')}</div><p class="au-note">Texto da Bíblia Livre</p></div>`});
+  const pics=auParaImgs(d,i);
+  P.p.forEach((x,j)=>{const [k,cap]=P.img[pics[j]]||P.img[0];
+   S.push({k:auNoRef(cap)||('Parte '+(j+1)),h:`<div class="au-split"><img src="${im(k)}" alt=""><div class="au-pad"><div class="au-kick">Parte ${j+1} de ${P.p.length}</div><h2>${auNoRef(cap)}</h2><p class="au-body ${fit(x)}">${auTxt(x)}</p></div></div>`})});
+  if(P.box)S.push({k:P.box[0],h:`<div class="au-pad au-ctx"><div class="au-kick">Para entender melhor</div><h2>${P.box[0]}</h2><div class="au-body ${fit(P.box[1].replace(/<[^>]+>/g,''))}">${auTxt(P.box[1])}</div></div>`});
+  (P.q||[]).forEach(([q,a],j,all)=>S.push({k:'Quiz '+(j+1),reveal:1,h:`<div class="au-pad au-quiz"><div class="au-kick">Pergunta ${j+1} de ${all.length} · pense antes de mostrar a resposta</div><h2>${q}</h2><p class="au-ans" data-rv="0"><b>Resposta:</b> ${auTxt(a)}</p></div>`}));
+  const nx=d.D.PARTS[i+1],last=P.img[P.img.length-1][0];
+  S.push({k:'Encerramento',h:`<div class="au-cover end" style="--img:url('${im(last)}')"><div class="au-cv"><div class="au-kick">Para guardar no coração</div><p class="au-mem">${P.v[0]}</p><b class="au-memref">${P.v[1]}</b><div class="au-next">Leitura da semana: ${P.ler||P.d||''}${nx?`<br>Próxima aula: <b>${nx.t}</b> (${nx.d||''})<br><button type="button" class="au-b au-nx" data-audv="${id}:${i+1}">Próxima aula ›</button>`:''}</div></div></div>`});
+  return S}
+ function openAulaDv(id,i){const d=DIV[id];if(!d||!d.D)return;if(!document.getElementById('story').hidden&&typeof closeStory==='function')closeStory();
+  AU.on=true;aula.hidden=false;document.body.style.overflow='hidden';AU.dv=id;AU.ch=Math.max(0,Math.min(d.D.PARTS.length-1,i));AU.slides=auBuildDv(id,AU.ch);AU.i=0;AU.reveal=0;auRender()}
+ const _auRender=auRender;auRender=function(){_auRender();if(AU.dv&&AU.slides.length){const d=DIV[AU.dv];document.getElementById('au-title').textContent=`${d.nome} · Aula ${AU.ch+1}: ${d.D.PARTS[AU.ch].t}`}};
+ const _openAula=openAula;openAula=function(ci){AU.dv=null;_openAula(ci)};
+ const _auMenu=auMenu;auMenu=function(){const was=AU.dv,wasCh=AU.ch;_auMenu();AU.dv=null;const m=document.querySelector('#au-slide .au-menu');if(!m)return;const g=m.querySelector('.au-grid');
+  const secs=READY.map(d=>`<h3 class="au-sec" id="au-s-${d.id}">${d.nome} <small>${d.D.PARTS.length} aulas · ${d.sub}</small></h3><div class="au-grid">${d.D.PARTS.map((P,i)=>`<button type="button" data-audv="${d.id}:${i}" class="${was===d.id&&wasCh===i?'on':''}"><img src="${im(P.img[0][0])}" alt=""><span><i>${i+1}</i>${P.t}<small>${P.d||''}</small></span></button>`).join('')}</div>`).join('');
+  g.insertAdjacentHTML('beforebegin',`<div class="au-jump">${READY.map(d=>`<button type="button" class="au-b" data-aujump="${d.id}">${d.nome}</button>`).join('')}<button type="button" class="au-b" data-aujump="geral">Visão geral: Criação a Jesus</button></div>${secs}<h3 class="au-sec" id="au-s-geral">Visão geral: da Criação a Jesus <small>${STORY.length} aulas</small></h3>`);
+  if(!was)g.querySelectorAll('button.on').forEach(b=>b.classList.add('on'));else g.querySelectorAll('button.on').forEach(b=>b.classList.remove('on'));
+  const tgt=document.getElementById('au-s-'+(was||(ST.cur&&DIV[ST.cur]&&DIV[ST.cur].D?ST.cur:READY.find(x=>x.status==='now')?.id)||'geral'));if(tgt)setTimeout(()=>tgt.scrollIntoView({block:'start'}),30)};
+ aula.addEventListener('click',e=>{const j=e.target.closest('[data-aujump]');if(j){const s=document.getElementById('au-s-'+j.dataset.aujump);if(s)s.scrollIntoView({block:'start',behavior:'smooth'});return}
+  const t=e.target.closest('[data-audv]');if(!t)return;const[id,i]=t.dataset.audv.split(':');openAulaDv(id,+i)});
+ /* "Narrar" dentro do Modo Aula de uma divisão abre a narração dessa parte */
+ aula.addEventListener('click',e=>{if(!AU.dv)return;const t=e.target.closest('[data-narra]');if(!t)return;e.preventDefault();e.stopPropagation();
+  const b=document.createElement('button');b.dataset.eswatch=AU.dv+':'+AU.ch;b.hidden=true;document.body.appendChild(b);b.click();b.remove()},true);
+ document.head.insertAdjacentHTML('beforeend',`<style>
+  #aula .au-sec{margin:22px 0 8px;padding-top:4px;font-family:var(--f-display);color:var(--navy);font-size:1.3rem;scroll-margin-top:8px}#aula .au-sec small{display:block;font:600 .82rem var(--f-body);color:var(--muted)}
+  #aula .au-jump{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}#aula .au-jump .au-b{background:var(--navy);border:1.5px solid var(--gold);color:var(--gold-2);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+  #aula .au-nx{margin-top:14px;background:var(--gold);color:#1c1405;border:0;border-radius:12px;padding:10px 18px;font-weight:800;font-size:1rem;cursor:pointer}
+  #aula .au-ctx .au-body ul{margin:.4em 0;padding-left:1.2em;text-align:left}#aula .au-ctx .au-body li{margin:.35em 0}
  </style>`);
 
  /* começa na tela certa */
