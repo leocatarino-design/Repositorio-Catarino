@@ -6456,6 +6456,35 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
    const v=typeof nrVoices==='function'?nrVoices():[],opts=[...vs.options],cnt={};opts.forEach(o=>{cnt[o.textContent]=(cnt[o.textContent]||0)+1});
    opts.forEach((o,i)=>{if(cnt[o.textContent]>1&&v[i]&&!o.dataset.lb){o.dataset.lb=1;o.textContent+=/BR/i.test(v[i].lang)?' · Brasil':/PT/i.test(v[i].lang)?' · Portugal':' · '+v[i].lang}})};
   new MutationObserver(fix).observe(vs,{attributes:true,attributeFilter:['hidden'],childList:true})})();
+ /* =================== VIAGENS NO MAPA: narração curta de cada parada =================== */
+ (function(){const VG={"abraao":[0.0,10.32,18.06,26.87,34.62,39.58],"jaco":[0.0,8.5,17.05,24.11,33.69,41.47,47.06,52.4,57.7,63.22],"jose":[0.0,8.4,13.9,21.3,27.88,36.91],"exodo":[0.0,8.12,14.82,21.68,27.18,35.01,41.26,47.38,53.62,59.78],"rute":[0.0,8.33,16.35,26.27,30.53],"elias":[0.0,9.36,15.7,22.31,27.4,34.8],"jonas":[0.0,9.12,15.18,21.83,28.44],"exilionorte":[0.0,9.36,16.16,21.16,26.7,32.64],"exilio":[0.0,7.42,15.03,20.39,26.45],"retorno":[0.0,9.92,17.36,23.56,29.94,36.94]};const A=new Audio();A.preload='none';
+  let on=true;try{on=localStorage.getItem('vg-off')!=='1'}catch(e){}
+  const st={rid:null,k:-1,auto:false,end:0,timer:0,mine:false};
+  const V=()=>document.getElementById('v-mapa');
+  const cur=()=>{const v=V();if(!v||v.hidden)return null;const c=v.querySelector('.jcard[aria-pressed="true"]');const dots=[...v.querySelectorAll('.jdot')];if(!c||!dots.length)return null;return {rid:c.dataset.jr,k:dots.findIndex(d=>d.classList.contains('on')),n:dots.length}};
+  function say(rid,k){const s=VG[rid];if(!s||!on||k<0)return;clearTimeout(st.timer);const src='narracao/viagens/'+rid+'.mp3';if(!A.src.endsWith(src))A.src=src;st.end=s[k+1];
+   const go=()=>{try{A.currentTime=s[k]}catch(e){}A.play().catch(()=>{stopAuto()})};if(A.readyState>=1)go();else{A.load();A.addEventListener('loadedmetadata',go,{once:true})}}
+  function stopAuto(){st.auto=false;clearTimeout(st.timer);label()}
+  function hush(){A.pause();st.end=0;stopAuto()}
+  function next(){const c=cur();if(!c||!st.auto)return;if(c.k>=c.n-1){stopAuto();return}const d=V().querySelector(`.jdot[data-jk="${c.k+1}"]`);if(!d){stopAuto();return}st.mine=true;d.click()}
+  A.addEventListener('timeupdate',()=>{if(st.end&&A.currentTime>=st.end-0.05){A.pause();st.end=0;if(st.auto)st.timer=setTimeout(next,600)}});
+  A.addEventListener('ended',()=>{st.end=0;if(st.auto)st.timer=setTimeout(next,600)});
+  function label(){const b=document.getElementById('j-play');if(b&&on){const w=st.auto?'❚❚ Pausar':(/Pausar/.test(b.textContent)?'▶ Ver a viagem':b.textContent);if(b.textContent!==w)b.textContent=w}
+   const p=document.getElementById('j-play');if(p&&!document.getElementById('j-voz'))p.insertAdjacentHTML('afterend',`<button class="jb" id="j-voz" type="button" aria-pressed="${on}" title="Narração">${on?'🔊':'🔇'}</button>`)}
+  window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#j-play,#j-voz');if(!t||!t.closest('#v-mapa'))return;
+   if(t.id==='j-voz'){e.preventDefault();e.stopImmediatePropagation();on=!on;try{localStorage.setItem('vg-off',on?'0':'1')}catch(_){}if(!on)hush();t.setAttribute('aria-pressed',on);t.textContent=on?'🔊':'🔇';return}
+   if(!on)return;                                   /* sem narração: a viagem anda sozinha como antes */
+   e.preventDefault();e.stopImmediatePropagation();const c=cur();if(!c)return;
+   if(st.auto){hush();return}
+   st.auto=true;label();A.play().then(()=>A.pause()).catch(()=>{});  /* libera o áudio no celular */
+   if(c.k>=c.n-1){st.mine=true;V().querySelector('.jdot[data-jk="0"]').click()}else say(c.rid,c.k)},true);
+  let seen=null;
+  new MutationObserver(()=>{const c=cur();label();
+   if(!c){if(seen){hush();seen=null}return}
+   if(!seen||seen.rid!==c.rid){if(seen)hush();seen={rid:c.rid,k:c.k};return}
+   if(seen.k!==c.k){seen.k=c.k;if(st.mine){st.mine=false;say(c.rid,c.k)}else{stopAuto();say(c.rid,c.k)}}}).observe(document.getElementById('v-mapa')||document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-pressed','hidden']});
+ })();
+
  /* começa na tela certa */
  const h=location.hash.slice(1);if(h==='historicos'){ST.cur='hist';save();history.replaceState(null,'','#estudar');show('estudar')}else show(TABS.includes(h)?h:'panorama');
 })();
