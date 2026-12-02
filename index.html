@@ -5938,7 +5938,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  /* tela Consultar */
  const TOOLS=[['cronologia','🕰️','Cronologia','De Abraão a Jesus'],['reis','👑','Reis','Norte × Sul'],['mapa','🗺️','Mapa','Viagens e lugares'],['povos','🏛️','Povos','Civilizações'],['pessoas','👥','Quem é quem','Personagens e tribos'],['temas','⛺','Temas','Tabernáculo, festas, alianças'],['glossario','🔤','Glossário','Palavras-chave'],['livros','📚','Os 39 livros','Resumo de cada livro']];
  const aulaBtn=$a('header button,header a').find(b=>/Modo Aula/i.test(b.textContent));
- document.getElementById('co').innerHTML=`<div class="es-tools">${TOOLS.map(([t,i,n,s])=>`<button type="button" class="es-tool" data-esgo="${t}"><span>${i}</span><b>${n}</b><small>${s}</small></button>`).join('')}${aulaBtn?`<button type="button" class="es-tool" data-esaula="1"><span>⛪</span><b>Modo Aula</b><small>Projetar a lição na igreja</small></button>`:''}</div>`;
+ document.getElementById('co').innerHTML=`<div class="es-tools">${TOOLS.map(([t,i,n,s])=>`<button type="button" class="es-tool" data-esgo="${t}"><span>${i}</span><b>${n}</b><small>${s}</small></button>`).join('')}</div>`;
 
  /* =================== INÍCIO: continue de onde parou =================== */
  function contCard(){const L=ST.last&&DIV[ST.last.d]&&DIV[ST.last.d].D?ST.last:null;
@@ -5955,23 +5955,24 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   const L=ST.last&&DIV[ST.last.d]&&DIV[ST.last.d].D;
   h.innerHTML=`${L?homeBar():''}<p class="es-lbl">As 5 divisões, na ordem da Bíblia</p>${divCards()}
    <div class="sect es-panh"><h2>Visão geral: da Criação a Jesus</h2></div>`;
-  const s0=v.querySelector(':scope > .sect:not(.es-panh)');if(s0)s0.style.display='none'}
+  const s0=v.querySelector(':scope > .sect:not(.es-panh)');if(s0)s0.style.display='none';
+  [...v.querySelectorAll(':scope > .sect')].filter(x=>/Linha do tempo em escala/.test(x.textContent)).forEach(x=>{x.style.display='none';const n=x.nextElementSibling;if(n&&n.classList.contains('scale'))n.style.display='none'})}
 
  /* =================== ESTUDAR =================== */
- const SUBS=[['partes','📖','Partes'],['tempo','🕰️','Linha do tempo'],['mapas','🗺️','Mapas'],['treinar','🎮','Treinar']];
+ const SUBS=[['partes','📖','Partes'],['tempo','🕰️','Linha do tempo'],['mapas','🗺️','Mapas']];
  function divCards(){return `<div class="es-divs">${DV.map(x=>{const r=x.D&&x.D.PARTS,n=r?x.D.PARTS.length:0,dn=r?P_(x.id).done.length:0;
     return `<button type="button" class="es-div ${x.status}" data-esdiv="${x.id}"><img src="${im(x.capa)}" alt=""><span class="es-dt"><b>${x.nome}</b><small>${x.sub}</small><span><i class="es-tag ${x.status}">${TAGS[x.status]}</i>${r?`<em>${dn} de ${n} partes</em>`:''}</span>${r?`<span class="es-mini"><i style="width:${dn/n*100}%"></i></span>`:''}</span><span class="es-go">›</span></button>`}).join('')}</div>`}
- function renderEstudo(){const el=document.getElementById('es');const d=ST.cur&&DIV[ST.cur]&&DIV[ST.cur].D?DIV[ST.cur]:null;
-  if(!d){el.innerHTML=`<div class="sect"><h2>Estudar</h2></div>${ST.last?contCard():''}<p class="es-lbl">As 5 divisões do Antigo Testamento</p>
-   ${divCards()}
-   <div id="es-soon"></div>`;return}
+ function renderEstudo(){const el=document.getElementById('es');
+  let d=ST.cur&&DIV[ST.cur]&&DIV[ST.cur].D?DIV[ST.cur]:null;
+  if(ST.sub==='treinar')ST.sub='partes';
+  if(!d){d=(ST.last&&DIV[ST.last.d]&&DIV[ST.last.d].D?DIV[ST.last.d]:null)||READY.find(x=>x.status==='now')||READY[0];ST.cur=d.id;save()}
   const D=d.D,n=nextPart(d),P=D.PARTS[n],dn=P_(d.id).done.length;
-  el.innerHTML=`<div class="es-backbar"><button type="button" class="es-back" data-esdiv="">‹ Voltar para Estudar</button><span>${d.nome}</span></div>
+  el.innerHTML=`<div class="es-backbar es-divbar" role="group" aria-label="Escolher a divisão">${DV.map(x=>`<button type="button" data-esdiv="${x.id}" aria-pressed="${x.id===d.id}" class="${x.D?'':'soon'}">${x.nome}${x.D?'':' <small>em breve</small>'}</button>`).join('')}</div><div id="es-soon"></div>
    <div class="es-hero"><img src="${im(P.img[0][0])}" alt=""><div><small>${d.nome.toUpperCase()} · ${TAGS[d.status].toUpperCase()}</small><h3>${dn===D.PARTS.length?'Você estudou todas as partes':`Parte ${n+1}: ${P.t}`}</h3>
     <div class="es-ctab"><button class="btn gold" data-eswatch="${d.id}:${n}">▶ Assistir em tela cheia</button><button class="btn ghost" data-esread="${d.id}:${n}">📖 Ler</button><button class="btn ghost" data-esau="${d.id}:${n}">📽 Modo Aula</button></div>
     <div class="prog"><span>${dn} de ${D.PARTS.length} partes</span><div class="pbar"><i style="width:${dn/D.PARTS.length*100}%"></i></div><span>${mastered(d.id)} de ${D.CARDS.length} cartões</span></div></div></div>
    <div class="es-subs">${SUBS.map(([k,i,t])=>`<button type="button" data-essub="${k}" aria-pressed="${ST.sub===k}"><span>${i}</span>${t}</button>`).join('')}</div>
-   <div id="es-main">${ST.sub==='tempo'?tempo(d):ST.sub==='mapas'?mapas(d):ST.sub==='treinar'?gameBlock(d.id):partes(d)}</div>`}
+   <div id="es-main">${ST.sub==='tempo'?tempo(d):ST.sub==='mapas'?mapas(d):partes(d)}</div>`}
  function partes(d){const D=d.D,dn=P_(d.id).done;
   return `<details class="r3-dez"><summary>⭐ Toda a história em ${D.DEZ.length} frases</summary><ol>${D.DEZ.map(x=>`<li>${x}</li>`).join('')}</ol></details>
   ${D.GROUPS.map(([t,a,b])=>`<div class="hx-grp"><h3 class="gt">${t}</h3><div class="poster hx-poster">${D.PARTS.slice(a,b+1).map((P,k)=>{const i=a+k,ok=dn.includes(i);
@@ -6038,7 +6039,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
 
  /* =================== LEITOR (tela de leitura) com o texto marcado durante a narração =================== */
  document.body.insertAdjacentHTML('beforeend',`<div id="hxr" hidden role="dialog" aria-modal="true" aria-label="Leitura"><div class="sshade"></div><div class="ssheet">
-   <div class="bhead"><h2 id="hxr-t"></h2><button class="chip au-open" id="hxr-aula" type="button">📽 Modo Aula</button><button class="xbtn" id="hxr-x" aria-label="Fechar">×</button></div>
+   <div class="bhead"><h2 id="hxr-t"></h2><button class="xbtn" id="hxr-x" aria-label="Fechar">×</button></div>
    <div class="sdots" id="hxr-dots"></div><div id="hxr-b"></div>
    <div class="snav"><button class="btn ghost" id="hxr-prev">‹ Anterior</button><button class="btn" id="hxr-next">Próxima ›</button></div></div></div>
   <div id="r3lb" hidden><button class="xbtn lbx" aria-label="Fechar">×</button><div class="lbs"><img alt=""></div><p></p></div>`);
@@ -6131,7 +6132,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   if(ds.esgo){goTab(ds.esgo);setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),40);return}
   if(ds.esaula&&aulaBtn){aulaBtn.click();return}
   if(ds.esau){const[id,i]=ds.esau.split(':');openAulaDv(id,+i);return}
-  if(ds.esdiv!=null){const id=ds.esdiv;if(id&&DIV[id]&&!DIV[id].D){soon(DIV[id]);return}ST.cur=id||null;ST.sub='partes';resetGames();save();if(location.hash!=='#estudar')goTab('estudar');else renderEstudo();setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),40);return}
+  if(ds.esdiv!=null){const id=ds.esdiv;if(id&&DIV[id]&&!DIV[id].D){if(location.hash!=='#estudar')goTab('estudar');setTimeout(()=>{soon(DIV[id]);const b=document.getElementById('es-soon');if(b)scrollToEl(b)},80);return}ST.cur=id||null;ST.sub='partes';resetGames();save();if(location.hash!=='#estudar')goTab('estudar');else renderEstudo();setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),40);return}
   /* tela cheia */
   if(t.closest('#hxw')){const id=t.id;
    if(id==='hxw-x'){closeWatch();return}if(id==='hxw-fs'){full();return}
@@ -6269,6 +6270,11 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
 .es-gtabs button b{font-size:.95rem}.es-gtabs button small{color:var(--muted);font-size:.78rem;line-height:1.25}
 .es-gtabs button[aria-selected="true"]{background:#fff;border-color:var(--navy);box-shadow:0 0 0 3px var(--gold)}
 @media (max-width:640px){.es-gtabs button small{display:none}.es-gtabs button b{font-size:.86rem}}
+#v-treinar .th-grid [data-mode="ordem"],#v-treinar .th-grid [data-mode="quem"]{display:none}
+.es-divbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.es-divbar::-webkit-scrollbar{display:none}
+.es-divbar button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--navy);border-radius:999px;padding:7px 14px;font:700 .9rem var(--f-body);cursor:pointer;white-space:nowrap}
+.es-divbar button[aria-pressed="true"]{background:var(--navy);color:var(--gold-2);border-color:var(--navy)}
+.es-divbar button.soon{opacity:.6}.es-divbar button small{font-weight:600;font-size:.72rem}
  .es-filter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}.es-filter span{font-weight:800;color:var(--navy)}
  .es-filter button{border:1.5px solid var(--line);background:var(--card);color:var(--navy);border-radius:999px;padding:6px 14px;font:700 .9rem var(--f-body);cursor:pointer}.es-filter button[aria-pressed="true"]{background:var(--navy);color:var(--gold-2);border-color:var(--navy)}
  .es-tr{display:grid;gap:14px;margin-bottom:10px}.es-more{margin-top:10px}
@@ -6407,21 +6413,40 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  const _openAula=openAula;openAula=function(ci){AU.dv=null;_openAula(ci)};
  const _auMenu=auMenu;auMenu=function(){const was=AU.dv,wasCh=AU.ch;_auMenu();AU.dv=null;const m=document.querySelector('#au-slide .au-menu');if(!m)return;const g=m.querySelector('.au-grid');
   const secs=READY.map(d=>`<h3 class="au-sec" id="au-s-${d.id}">${d.nome} <small>${d.D.PARTS.length} aulas · ${d.sub}</small></h3><div class="au-grid">${d.D.PARTS.map((P,i)=>`<button type="button" data-audv="${d.id}:${i}" class="${was===d.id&&wasCh===i?'on':''}"><img src="${im(P.img[0][0])}" alt=""><span><i>${i+1}</i>${P.t}<small>${P.d||''}</small></span></button>`).join('')}</div>`).join('');
-  g.insertAdjacentHTML('beforebegin',`<div class="au-jump">${READY.map(d=>`<button type="button" class="au-b" data-aujump="${d.id}">${d.nome}</button>`).join('')}<button type="button" class="au-b" data-aujump="geral">Visão geral: Criação a Jesus</button></div>${secs}<h3 class="au-sec" id="au-s-geral">Visão geral: da Criação a Jesus <small>${STORY.length} aulas</small></h3>`);
+  g.insertAdjacentHTML('beforebegin',`<div class="au-jump"><button type="button" class="au-b au-top" data-aujump="topo">↑ Topo</button>${READY.map(d=>`<button type="button" class="au-b" data-aujump="${d.id}">${d.nome}</button>`).join('')}<button type="button" class="au-b" data-aujump="geral">Visão geral: Criação a Jesus</button></div>${secs}<h3 class="au-sec" id="au-s-geral">Visão geral: da Criação a Jesus <small>${STORY.length} aulas</small></h3>`);
   if(!was)g.querySelectorAll('button.on').forEach(b=>b.classList.add('on'));else g.querySelectorAll('button.on').forEach(b=>b.classList.remove('on'));
-  const tgt=document.getElementById('au-s-'+(was||(ST.cur&&DIV[ST.cur]&&DIV[ST.cur].D?ST.cur:READY.find(x=>x.status==='now')?.id)||'geral'));if(tgt)setTimeout(()=>tgt.scrollIntoView({block:'start'}),30)};
- aula.addEventListener('click',e=>{const j=e.target.closest('[data-aujump]');if(j){const s=document.getElementById('au-s-'+j.dataset.aujump);if(s)s.scrollIntoView({block:'start',behavior:'smooth'});return}
+  const sl=document.getElementById('au-slide');if(sl)sl.scrollTop=0;m.scrollTop=0};
+ aula.addEventListener('click',e=>{const j=e.target.closest('[data-aujump]');if(j){if(j.dataset.aujump==='topo'){const sl=document.getElementById('au-slide');[sl,sl&&sl.querySelector('.au-menu')].forEach(x=>x&&x.scrollTo({top:0,behavior:'smooth'}));return}const s=document.getElementById('au-s-'+j.dataset.aujump);if(s)s.scrollIntoView({block:'start',behavior:'smooth'});return}
   const t=e.target.closest('[data-audv]');if(!t)return;const[id,i]=t.dataset.audv.split(':');openAulaDv(id,+i)});
  /* "Narrar" dentro do Modo Aula de uma divisão abre a narração dessa parte */
  aula.addEventListener('click',e=>{if(!AU.dv)return;const t=e.target.closest('[data-narra]');if(!t)return;e.preventDefault();e.stopPropagation();
   const b=document.createElement('button');b.dataset.eswatch=AU.dv+':'+AU.ch;b.hidden=true;document.body.appendChild(b);b.click();b.remove()},true);
  document.head.insertAdjacentHTML('beforeend',`<style>
   #aula .au-sec{margin:22px 0 8px;padding-top:4px;font-family:var(--f-display);color:var(--navy);font-size:1.3rem;scroll-margin-top:8px}#aula .au-sec small{display:block;font:600 .82rem var(--f-body);color:var(--muted)}
-  #aula .au-jump{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}#aula .au-jump .au-b{background:var(--navy);border:1.5px solid var(--gold);color:var(--gold-2);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+  #aula .au-jump{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px;position:sticky;top:0;z-index:3;padding:8px 0;background:linear-gradient(#fdf6e6 85%,rgb(253 246 230 / 0))}#aula .au-jump .au-b{background:var(--navy);border:1.5px solid var(--gold);color:var(--gold-2);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
   #aula .au-nx{margin-top:14px;background:var(--gold);color:#1c1405;border:0;border-radius:12px;padding:10px 18px;font-weight:800;font-size:1rem;cursor:pointer}
+  #aula .au-jump .au-top{background:var(--gold);color:#1c1405;border-color:var(--gold)}
+  #aula .au-sec{scroll-margin-top:64px}
+  @media (max-width:420px){#aula .au-top{gap:4px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}#aula .au-top>span{gap:4px}#aula .au-b{padding:5px 6px;font-size:.74rem}#aula{max-width:100vw;overflow-x:hidden}}
+  /* celular em pé: mostrar a imagem inteira, sem cortar */
+  @media (max-aspect-ratio:4/3){
+   #aula .au-split{grid-template-rows:auto 1fr}
+   #aula .au-split>img{height:auto;aspect-ratio:16/9;object-fit:contain;background:#0d1730}
+   #aula .au-cover,#aula .au-cover.end{background:var(--img) center top/100% auto no-repeat,#0d1730;align-items:start;align-content:start}
+   #aula .au-cover .au-cv{padding-top:calc(56.25% + 18px)}
+   #aula .au-cover.end .au-cv{background:none}
+   #aula .au-cover .au-logo{display:none}
+   #aula .au-nav{top:calc(env(safe-area-inset-top,0px) + 60px + 28vw);width:38px;height:52px;font-size:1.8rem;background:rgb(13 23 48 / .55)}
+  }
   #aula .au-ctx .au-body ul{margin:.4em 0;padding-left:1.2em;text-align:left}#aula .au-ctx .au-body li{margin:.35em 0}
  </style>`);
 
+ /* narração: o seletor de voz só aparece quando a narração usa a voz do aparelho (sem gravação) */
+ (function(){const vs=document.getElementById('nr-voice');if(!vs||typeof NR==='undefined')return;
+  const fix=()=>{if(NR.useA&&!vs.hidden)vs.hidden=true;
+   const v=typeof nrVoices==='function'?nrVoices():[],opts=[...vs.options],cnt={};opts.forEach(o=>{cnt[o.textContent]=(cnt[o.textContent]||0)+1});
+   opts.forEach((o,i)=>{if(cnt[o.textContent]>1&&v[i]&&!o.dataset.lb){o.dataset.lb=1;o.textContent+=/BR/i.test(v[i].lang)?' · Brasil':/PT/i.test(v[i].lang)?' · Portugal':' · '+v[i].lang}})};
+  new MutationObserver(fix).observe(vs,{attributes:true,attributeFilter:['hidden'],childList:true})})();
  /* começa na tela certa */
  const h=location.hash.slice(1);if(h==='historicos'){ST.cur='hist';save();history.replaceState(null,'','#estudar');show('estudar')}else show(TABS.includes(h)?h:'panorama');
 })();
