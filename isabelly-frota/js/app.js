@@ -656,7 +656,7 @@ const optList = (c, label) => DB[c].slice().sort((a, b) => refLabel(c, a).locale
 let LASTQ = { c: '', q: '' };
 function listView(c, cfg) {
   const E = ENT[c], view = $('#view');
-  view.innerHTML = `${cfg.top || ''}<div class="toolbar"><input type="search" id="q" placeholder="Buscar…">${cfg.filters || ''}<span class="grow"></span>${cfg.buttons || ''}<button class="btn primary" id="addBtn">+ ${cfg.addLabel || (E.fem ? 'Nova ' : 'Novo ') + E.one}</button></div>
+  view.innerHTML = `${cfg.top || ''}<div class="toolbar"><input type="search" id="q" placeholder="Buscar…">${cfg.filters || ''}<span class="grow"></span>${cfg.buttons || ''}${IMP[c] ? '<button class="btn ghost" id="impBtn">📥 Importar Excel</button>' : ''}<button class="btn primary" id="addBtn">+ ${cfg.addLabel || (E.fem ? 'Nova ' : 'Novo ') + E.one}</button></div>
     <div class="card"><div class="table-wrap" id="tbl"></div></div>${cfg.bottom || ''}`;
   if (LASTQ.c === c) $('#q').value = LASTQ.q;
   const draw = () => {
@@ -671,6 +671,7 @@ function listView(c, cfg) {
   $('#q').oninput = draw;
   $$('.toolbar select', view).forEach(s => s.oninput = draw);
   $('#addBtn').onclick = () => openForm(c, null, cfg.preset ? cfg.preset() : null);
+  $('#impBtn')?.addEventListener('click', () => openImport(c));
   $('#tbl').onclick = e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const rec = byId(c, b.dataset.id);
@@ -1147,12 +1148,22 @@ function pgConfig() {
       <div class="field"><label>Avisar manutenção com quantos KM de antecedência</label><input type="number" name="alertaKm" value="${esc(S.alertaKm)}"></div>
     </div><div class="form-actions"><button class="btn primary">Salvar configurações</button></div></form>
   </div>
+  <div class="card"><h3>Importar do Excel</h3>
+    <p class="muted" style="margin-top:0">Traga clientes, caminhões, motoristas, serviços, abastecimentos, manutenções e despesas de uma planilha (.xlsx, .xls, .csv). O sistema reconhece as colunas pelo nome — você confere numa prévia antes de importar. Quem já existe (mesmo CPF/CNPJ, placa ou nome) é atualizado, não duplicado.</p>
+    <div class="toolbar" style="margin:0">
+      <select id="impTypeCfg">${IMP_ORDER.map(k => `<option value="${k}">${IMP[k].sheet}</option>`).join('')}</select>
+      <button class="btn primary" id="impCfg">📥 Escolher planilha</button>
+      <button class="btn ghost" id="impModelo">Baixar planilha modelo</button>
+    </div>
+    <p class="muted" style="margin-bottom:0">Dica: a planilha modelo tem uma aba para cada cadastro, com uma linha de exemplo. Pode colar seus dados nela e importar.</p>
+  </div>
   <div class="card"><h3>Backup e planilhas</h3>
     <p class="muted" style="margin-top:0">${CLOUD ? `Os dados ficam salvos <b>na nuvem</b> (${counts} registros) e aparecem em qualquer aparelho que abrir este link. Mesmo assim, baixe um backup de vez em quando.` : `Os dados ficam salvos <b>neste aparelho/navegador</b> (${counts} registros). Faça backup com frequência e guarde no Google Drive ou WhatsApp. Para usar em outro aparelho, baixe o backup aqui e restaure lá.`}</p>
     <div class="toolbar" style="margin:0">
       <button class="btn primary" id="bkExport">⬇️ Baixar backup</button>
       <label class="btn ghost">⬆️ Restaurar backup<input type="file" id="bkImport" accept=".json,application/json" hidden></label>
-      <button class="btn ghost" id="csvSvc">Exportar serviços (Excel/CSV)</button>
+      <button class="btn ghost" id="xlsAll">Exportar tudo para Excel</button>
+      <button class="btn ghost" id="csvSvc">Exportar serviços (CSV)</button>
     </div>
     ${S.ultimoBackup ? `<p class="muted">Último backup: ${fmtDate(S.ultimoBackup)}</p>` : ''}
   </div>
@@ -1188,6 +1199,9 @@ function pgConfig() {
     rd.readAsText(f);
   };
   $('#csvSvc').onclick = exportServicosCSV;
+  $('#xlsAll').onclick = () => exportExcel(false);
+  $('#impModelo').onclick = () => exportExcel(true);
+  $('#impCfg').onclick = () => openImport($('#impTypeCfg').value);
   $('#demoBtn').onclick = loadDemo;
   $('#wipe').onclick = () => {
     ask('Apagar TODOS os lançamentos e cadastros? Não dá para desfazer — baixe um backup antes.', 'Apagar tudo').then(ok => {

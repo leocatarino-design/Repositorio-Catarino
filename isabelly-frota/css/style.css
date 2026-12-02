@@ -283,3 +283,7 @@ td.actions .btn { margin-left: 4px; }
 .ask-box p { margin: 0; font-size: 16px; line-height: 1.5; }
 :root { color-scheme: light; }
 @media (max-width: 900px) { #view { padding: 16px; } }
+.imp-sum { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+.imp-map td, .imp-map th { padding: 5px 8px; }
+.imp-map select { width: 100%; min-width: 180px; padding: 5px 8px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }

@@ -30,4 +30,8 @@ O programa fica na pasta [`isabelly-frota/`](isabelly-frota/). Funciona no compu
 | **Relatórios** | Faturamento e lucro **semanal ou mensal**, por caminhão ou frota, exportar planilha (Excel/CSV) e imprimir |
 | **Configurações** | Dados da empresa, chave Pix, % de imposto sobre nota, alertas, backup |
 
+## Importar do Excel
+
+Em qualquer tela de cadastro (Clientes, Caminhões, Motoristas, Serviços, Diesel, Manutenção, Despesas, Pag. motoristas) clique em **📥 Importar Excel**, ou vá em *Configurações → Importar do Excel*. Aceita .xlsx, .xls, .csv e .ods. O sistema reconhece as colunas pelo nome (ex.: "Razão Social", "CNPJ/CPF", "Celular", "Placa", "Valor Total"), mostra uma prévia e deixa trocar qualquer coluna antes de importar. Clientes, caminhões e motoristas já cadastrados (mesmo CPF/CNPJ, placa ou nome) são atualizados, não duplicados; lançamentos repetidos são ignorados. Em *Configurações* há a **planilha modelo** (uma aba por cadastro) e **Exportar tudo para Excel**.
+
 Para testar, clique em **"Carregar dados de exemplo"** no Painel (ou em Configurações) e depois em **"Apagar todos os dados"** para começar de verdade.
