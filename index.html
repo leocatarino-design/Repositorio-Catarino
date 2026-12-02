@@ -6460,6 +6460,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
 .pwa-bar[hidden]{display:none}
 .pwa-bar span{flex:1;min-width:0}
 .pwa-bar button{flex:none;border:0;border-radius:12px;padding:11px 14px;background:#e1ae45;color:#1c1405;font:800 15px/1 "Source Sans 3",system-ui,sans-serif;cursor:pointer}
+.pwa-bar button:disabled{opacity:.7;cursor:default}
 .pwa-bar button.pwa-x{background:transparent;color:#fff6e2;padding:8px;font-size:20px;opacity:.8}
 @keyframes pwa-in{from{transform:translate(-50%,20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 </style>
@@ -6469,24 +6470,26 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
 (function(){
  if(!('serviceWorker' in navigator))return;
  var upd=document.getElementById('pwa-update'),rdy=document.getElementById('pwa-ready'),waiting=null,reloading=false,hadController=!!navigator.serviceWorker.controller;
- function offer(w){waiting=w;upd.hidden=false;rdy.hidden=true}
- document.getElementById('pwa-go').onclick=function(){if(waiting){this.textContent='Atualizando…';waiting.postMessage('SKIP_WAITING')}else location.reload()};
+ var msg=upd.querySelector('span'),go=document.getElementById('pwa-go');
+ function offer(w){waiting=w;msg.textContent='Nova versão disponível';go.disabled=false;go.textContent='Toque para atualizar';upd.hidden=false;rdy.hidden=true}
+ function downloading(){if(waiting)return;msg.textContent='Baixando a nova versão…';go.disabled=true;go.textContent='Aguarde';upd.hidden=false;rdy.hidden=true}
+ function track(w){if(!w||!navigator.serviceWorker.controller)return;if(w.state==='installed')return offer(w);downloading();
+  w.addEventListener('statechange',function(){if(w.state==='installed')offer(w);else if(w.state==='redundant'&&!waiting)upd.hidden=true})}
+ go.onclick=function(){if(waiting){go.textContent='Atualizando…';go.disabled=true;waiting.postMessage('SKIP_WAITING')}};
  rdy.querySelector('button').onclick=function(){rdy.hidden=true};
  navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloading)return;if(hadController){reloading=true;location.reload()}hadController=true});
  navigator.serviceWorker.addEventListener('message',function(e){
   var seen=false;try{seen=!!localStorage.getItem('pwa-ready-shown')}catch(_){}
   if(e.data&&e.data.type==='ready'&&!seen&&upd.hidden){
    try{localStorage.setItem('pwa-ready-shown','1')}catch(_){}rdy.hidden=false;setTimeout(function(){rdy.hidden=true},6000)}});
- window.addEventListener('load',function(){
-  navigator.serviceWorker.register('sw.js').then(function(reg){
-   if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
-   reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;
-    w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
-   var check=function(){if(navigator.onLine)reg.update().catch(function(){})};
-   setInterval(check,30*60*1000);
-   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
-  }).catch(function(){});
- });
+ /* registers right away (not after the whole page loads), so an update the browser finds when the app opens is never missed */
+ navigator.serviceWorker.register('sw.js').then(function(reg){
+  if(reg.waiting)offer(reg.waiting);else if(reg.installing)track(reg.installing);
+  reg.addEventListener('updatefound',function(){track(reg.installing)});
+  var check=function(){if(navigator.onLine)reg.update().catch(function(){})};
+  check();setInterval(check,30*60*1000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
+ }).catch(function(){});
 })();
 </script>
 
