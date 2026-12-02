@@ -5932,7 +5932,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  addEventListener('hashchange',()=>{if(location.hash==='#historicos'){ST.cur='hist';save();history.replaceState(null,'','#estudar');show('estudar')}});
  /* voltar para Consultar nas ferramentas */
  const TNAME={cronologia:'Cronologia',reis:'Reis',livros:'Os 39 livros',povos:'Povos',mapa:'Mapa',pessoas:'Quem é quem',temas:'Temas',glossario:'Glossário'};
- CONSULT.forEach(t=>{const v=document.getElementById('v-'+t);if(v&&!v.querySelector('.es-backbar'))v.insertAdjacentHTML('afterbegin',`<div class="es-backbar"><button type="button" class="es-back" data-esgo="consultar">‹ Voltar para Consultar</button><span>${TNAME[t]}</span></div>`)});
+ /* (sem barra 'Voltar para Consultar': o botão ↑ e as abas do topo já levam de volta) */
  /* altura da barra de cima, para as barras de voltar ficarem presas logo abaixo dela */
  const tb=$q('.tabbar');if(tb){const setH=()=>document.documentElement.style.setProperty('--tbh',tb.getBoundingClientRect().height+'px');setH();if(window.ResizeObserver)new ResizeObserver(setH).observe(tb);addEventListener('resize',setH)}
  /* tela Consultar */
@@ -6270,6 +6270,9 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
 .es-gtabs button b{font-size:.95rem}.es-gtabs button small{color:var(--muted);font-size:.78rem;line-height:1.25}
 .es-gtabs button[aria-selected="true"]{background:#fff;border-color:var(--navy);box-shadow:0 0 0 3px var(--gold)}
 @media (max-width:640px){.es-gtabs button small{display:none}.es-gtabs button b{font-size:.86rem}}
+.backpill{display:none!important}
+.es-divbar{position:static!important}
+.step{grid-template-columns:minmax(0,1fr)}.step b,.step small,.step span{overflow-wrap:break-word;hyphens:auto}
 #v-treinar .th-grid [data-mode="ordem"],#v-treinar .th-grid [data-mode="quem"]{display:none}
 .es-divbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.es-divbar::-webkit-scrollbar{display:none}
 .es-divbar button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--navy);border-radius:999px;padding:7px 14px;font:700 .9rem var(--f-body);cursor:pointer;white-space:nowrap}
