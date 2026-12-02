@@ -5953,9 +5953,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  const NB={lei:5,hist:12,poe:5,pma:5,pme:12};
  function renderHome(){const v=document.getElementById('v-panorama');if(!v)return;let h=v.querySelector('.es-home');if(!h){v.insertAdjacentHTML('afterbegin','<div class="es-home"></div>');h=v.querySelector('.es-home')}
   const L=ST.last&&DIV[ST.last.d]&&DIV[ST.last.d].D;
-  h.innerHTML=`<div class="es-ot"><small>IESF · Seminário</small><h2>O Antigo Testamento</h2><p>39 livros, em 5 divisões. Escolha uma divisão para estudar: cada uma tem a história narrada, imagens, mapas e treino.</p>
-   <div class="es-otbar" aria-hidden="true">${DV.map(x=>`<i class="${x.status}" style="flex:${NB[x.id]}"><b>${NB[x.id]}</b></i>`).join('')}</div></div>
-   ${L?homeBar():''}<p class="es-lbl">As 5 divisões, na ordem da Bíblia</p>${divCards()}
+  h.innerHTML=`${L?homeBar():''}<p class="es-lbl">As 5 divisões, na ordem da Bíblia</p>${divCards()}
    <div class="sect es-panh"><h2>Visão geral: da Criação a Jesus</h2></div>`;
   const s0=v.querySelector(':scope > .sect:not(.es-panh)');if(s0)s0.style.display='none'}
 
