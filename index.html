@@ -5059,7 +5059,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-narra]');i
  const avatar=(n,k)=>{const s=slug(base(n)).replace(/-+$/,'');const r=k&&EMB['rei/'+k.toLowerCase()+'-'+s+(n==='Jeroboão II'?'-ii':'')];
   if(r)return `<img src="${r}" alt="">`;if(HOMON.has(n))return '';return AVS.has(s)?`<img src="${imgSrc('av/'+s)}" alt="">`:''};
  const dts=(a,b)=>`c. ${a}${a!==b?'–'+b:''} a.C.`;
- const RS={view:'N',ph:{N:0,S:0},seen:new Set(),game:null};window.reisReset=()=>{RS.view='lado';RS.ph={N:0,S:0};RS.game=null;render()};
+ const RS={view:'N',ph:{N:0,S:0},seen:new Set(),game:null};window.reisReset=()=>{RS.view=null;RS.ph={N:0,S:0};RS.game=null;render()};
  /* as fases de cada reino (como nas imagens da igreja), com versículos */
  const FASES={
   N:[{t:'Formação e instabilidade',d:'c. 930–885 a.C.',ic:'💔',k:['Jeroboão I','Nadabe','Baasa','Elá','Zinri'],p:['Aías','Homem de Deus de Judá','Jeú, filho de Hanani'],
@@ -5165,7 +5165,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-narra]');i
  function render(){const V=RS.view;
   el.innerHTML=`<div class="rk-pick" role="group" aria-label="O que estudar">${[['N','👑','Reino do Norte','Israel · '+KN.length+' reis'],['S','👑','Reino do Sul','Judá · '+KS.length+' governantes'],['lado','⚖️','Lado a lado','os dois reinos juntos'],['jogo','🎯','Jogo','Norte ou Sul?']].map(([v,ic,t,s])=>`<button class="rk-pk k${v}" data-rkv="${v}" aria-pressed="${V===v}"><span>${ic}</span><b>${t}</b><small>${s}</small></button>`).join('')}</div>
    <div class="rk-before"><span>Antes da divisão, o reino unido:</span>${KU.map(k=>`<button class="chip" data-kb="${k[0]}">👑 ${k[0]} <small>${dts(k[1],k[2])}</small></button>`).join('')}</div>
-   <div class="rk-body">${V==='N'||V==='S'?reino(V):V==='lado'?ladoTop()+lado():jogo()}</div>
+   <div class="rk-body">${V==='N'||V==='S'?reino(V):V==='lado'?ladoTop()+lado():V==='jogo'?jogo():'<p class=rk-start>👆 Toque numa opção acima: Reino do Norte, Reino do Sul, os dois lado a lado ou o jogo.</p>'}</div>
    <p class="small rk-note">Datas aproximadas, pela cronologia de Edwin R. Thiele (<i>The Mysterious Numbers of the Hebrew Kings</i>), a mais usada em Bíblias de estudo; alguns reis governaram junto com o pai por um tempo. As datas de 722 e 586 a.C. são as aceitas pela Encyclopaedia Britannica (verbetes "Samaria" e "Jerusalem"). Tudo o mais vem do texto bíblico citado.</p>`}
  function ladoTop(){
   const NB=KN.length,SB=KS.length,bons=KS.filter(k=>k[3]==='bom').length;
@@ -6271,6 +6271,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
 .es-gtabs button b{font-size:.95rem}.es-gtabs button small{color:var(--muted);font-size:.78rem;line-height:1.25}
 .es-gtabs button[aria-selected="true"]{background:#fff;border-color:var(--navy);box-shadow:0 0 0 3px var(--gold)}
 @media (max-width:640px){.es-gtabs button small{display:none}.es-gtabs button b{font-size:.86rem}}
+.rk-start{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--card);border:1.5px dashed var(--line);color:var(--navy);font-weight:700;text-align:center}
 .backpill,.backtab,[data-tbup],#v-livros .bkswitch{display:none!important}
 .es-divbar{position:static!important}
 .step{grid-template-columns:minmax(0,1fr)}.step b,.step small,.step span{overflow-wrap:break-word;hyphens:auto}
@@ -6462,12 +6463,14 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
    opts.forEach((o,i)=>{if(cnt[o.textContent]>1&&v[i]&&!o.dataset.lb){o.dataset.lb=1;o.textContent+=/BR/i.test(v[i].lang)?' · Brasil':/PT/i.test(v[i].lang)?' · Portugal':' · '+v[i].lang}})};
   new MutationObserver(fix).observe(vs,{attributes:true,attributeFilter:['hidden'],childList:true})})();
  /* =================== VIAGENS NO MAPA: narração curta de cada parada =================== */
- (function(){const VG={"abraao":[0.0,10.32,18.06,26.87,34.62,39.58],"jaco":[0.0,8.5,17.05,24.11,33.69,41.47,47.06,52.4,57.7,63.22],"jose":[0.0,8.4,13.9,21.3,27.88,36.91],"exodo":[0.0,8.12,14.82,21.68,27.18,35.01,41.26,47.38,53.62,59.78],"rute":[0.0,8.33,16.35,26.27,30.53],"elias":[0.0,9.36,15.7,22.31,27.4,34.8],"jonas":[0.0,9.12,15.18,21.83,28.44],"exilionorte":[0.0,9.36,16.16,21.16,26.7,32.64],"exilio":[0.0,7.42,15.03,20.39,26.45],"retorno":[0.0,9.92,17.36,23.56,29.94,36.94]};const A=new Audio();A.preload='none';
+ (function(){const VGB={"abraao":[0.0,10.32,18.06,26.87,34.62,39.58],"jaco":[0.0,8.5,17.05,24.11,33.69,41.47,47.06,52.4,57.7,63.22],"jose":[0.0,8.4,13.9,21.3,27.88,36.91],"exodo":[0.0,8.12,14.82,21.68,27.18,35.01,41.26,47.38,53.62,59.78],"rute":[0.0,8.33,16.35,26.27,30.53],"elias":[0.0,9.36,15.7,22.31,27.4,34.8],"jonas":[0.0,9.12,15.18,21.83,28.44],"exilionorte":[0.0,9.36,16.16,21.16,26.7,32.64],"exilio":[0.0,7.42,15.03,20.39,26.45],"retorno":[0.0,9.92,17.36,23.56,29.94,36.94]},VGH={"abraao":[0.0,12.03,21.01,28.6,38.1,42.62],"jaco":[0.0,10.35,18.61,25.43,35.06,42.98,50.52,55.92,62.43,69.14],"jose":[0.0,10.9,16.4,25.02,32.42,41.45],"exodo":[0.0,9.96,19.38,27.16,34.17,42.36,50.28,56.96,65.5,72.89],"rute":[0.0,11.24,21.15,31.67,35.93],"elias":[0.0,12.99,19.47,26.17,31.96,40.97],"jonas":[0.0,11.21,17.89,27.11,36.7],"exilionorte":[0.0,12.72,20.34,25.74,30.98,36.91],"exilio":[0.0,8.96,17.65,26.58,32.28],"retorno":[0.0,12.27,19.76,25.96,32.34,40.49]};const A=new Audio();A.preload='none';
   let on=true;try{on=localStorage.getItem('vg-off')!=='1'}catch(e){}
+  /* com o mapa em "Hoje", a narração fala os nomes atuais dos lugares */
+  const hoje=()=>{const b=document.getElementById('m-hoje');return !!b&&b.getAttribute('aria-pressed')==='true'};
   const st={rid:null,k:-1,auto:false,end:0,timer:0,mine:false};
   const V=()=>document.getElementById('v-mapa');
   const cur=()=>{const v=V();if(!v||v.hidden)return null;const c=v.querySelector('.jcard[aria-pressed="true"]');const dots=[...v.querySelectorAll('.jdot')];if(!c||!dots.length)return null;return {rid:c.dataset.jr,k:dots.findIndex(d=>d.classList.contains('on')),n:dots.length}};
-  function say(rid,k){const s=VG[rid];if(!s||!on||k<0)return;clearTimeout(st.timer);const src='narracao/viagens/'+rid+'.mp3';st.end=s[k+1];
+  function say(rid,k){const H=hoje(),s=(H?VGH:VGB)[rid];if(!s||!on||k<0)return;clearTimeout(st.timer);st.mode=H;const src='narracao/viagens/'+rid+(H?'-hoje':'')+'.mp3';st.end=s[k+1];
    const seek=()=>{try{A.currentTime=s[k]}catch(e){}};
    if(!A.src.endsWith(src)){A.src=src;A.addEventListener('loadedmetadata',seek,{once:true})}else seek();
    A.play().catch(()=>stopAuto())}
@@ -6489,6 +6492,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   new MutationObserver(()=>{const c=cur();label();
    if(!c){if(seen){hush();seen=null}return}
    if(!seen||seen.rid!==c.rid){if(seen)hush();seen={rid:c.rid,k:c.k};return}
+   if(st.mode!=null&&st.mode!==hoje()&&(st.auto||!A.paused)){say(c.rid,c.k);return}
    if(seen.k!==c.k){seen.k=c.k;if(st.mine){st.mine=false;say(c.rid,c.k)}else{stopAuto();say(c.rid,c.k)}}}).observe(document.getElementById('v-mapa')||document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-pressed','hidden']});
  })();
 
