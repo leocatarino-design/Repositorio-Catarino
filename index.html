@@ -5875,17 +5875,17 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
 
  /* ---------- AS DIVISÕES (para incluir um novo estudo, basta mudar o status e acrescentar os dados) ---------- */
  const DV=[
-  {id:'lei',nome:'Pentateuco',sub:'5 livros · Gênesis a Deuteronômio',status:'done',capa:'x/l10c',D:window.PDATA,dir:'narracao/pentateuco/',sync:window.PSYNC,ps:window.PPS,
+  {id:'lei',curto:'Pentateuco',nome:'Pentateuco',sub:'5 livros · Gênesis a Deuteronômio',status:'done',capa:'x/l10c',D:window.PDATA,dir:'narracao/pentateuco/',sync:window.PSYNC,ps:window.PPS,
    maps:[],routes:[['abraao','🧭 O caminho de Abraão'],['jaco','🧭 As viagens de Jacó'],['jose','🧭 José vai para o Egito'],['exodo','🧭 O Êxodo: do Egito a Canaã']],tribos:true,
    book:{gn:0,ex:8,lv:11,nm:12,dt:13},story:{0:0,1:1,2:2,3:3,4:3,5:4,6:6,7:7,8:8,9:10,10:12}},
-  {id:'hist',nome:'Livros Históricos',sub:'12 livros · Josué a Ester',status:'now',capa:'b-1rs',D:window.HDATA&&Object.assign(window.HDATA,HX),dir:'narracao/historicos/',sync:window.HSYNC,ps:window.HPS,
+  {id:'hist',curto:'Históricos',nome:'Livros Históricos',sub:'12 livros · Josué a Ester',status:'now',capa:'b-1rs',D:window.HDATA&&Object.assign(window.HDATA,HX),dir:'narracao/historicos/',sync:window.HSYNC,ps:window.HPS,
    maps:[['art/rk/mapa-reinos.webp','Os reinos divididos','Israel ao norte, capital Samaria; Judá ao sul, capital Jerusalém. Os círculos dourados mostram Dã e Betel, onde ficaram os bezerros de ouro {1 Rs 12:28-29}.'],['art/rk/mapa-imperios.webp','Impérios, deportações e volta','Vermelho: Israel levado pela Assíria {2 Rs 17:6}. Roxo: Judá levado para a Babilônia {2 Rs 25:11}. Verde: a volta com Ciro {Ed 1:1-3}.']],
    routes:[['rute','🧭 A viagem de Rute'],['elias','🧭 As viagens de Elias'],['exilionorte','🧭 Israel levado para a Assíria'],['exilio','🧭 Judá levado para a Babilônia'],['retorno','🧭 A volta a Jerusalém']],tribos:true,
    book:{js:0,jz:2,rt:4,'1sm':5,'2sm':6,'1rs':7,'2rs':9,'1cr':6,'2cr':11,ed:15,ne:16,et:17},story:{11:1,12:2,13:5,14:7,16:9,17:12,19:14,20:15},
    gal:{11:[['rk/gibeao','"Sol, detém-te em Gibeão" {Js 10:12-13}']],12:[['rk/gideao-velo','Gideão e o velo {Jz 6:38}']],16:[['rk/elias-horebe','Elias no Horebe {1 Rs 19:12-13}'],['rk/nabote','A vinha de Nabote {1 Rs 21:3}'],['rk/josafa','Os cantores de Josafá {2 Cr 20:21}'],['rk/joas','Joás coroado no templo {2 Rs 11:12}'],['rk/uzias','Uzias fica leproso {2 Cr 26:19}']],17:[['rk/isaias-acaz','Isaías e Acaz {Is 7:3}'],['rk/jeoaquim-rolo','Jeoaquim queima o rolo {Jr 36:23}'],['rk/jeremias-cisterna','Jeremias tirado da cisterna {Jr 38:13}']],19:[['rk/ossos-secos','Ezequiel e os ossos secos {Ez 37:10}']],20:[['rk/neemias-muros','Neemias: trabalho e espada {Ne 4:17}'],['rk/ester-hama','Ester denuncia Hamã {Et 7:6}']]}},
-  {id:'poe',nome:'Livros Poéticos',sub:'5 livros · Jó a Cânticos',status:'soon',capa:'b-2sm'},
-  {id:'pma',nome:'Profetas Maiores',sub:'5 livros · Isaías a Daniel',status:'soon',capa:'x/cv-pma'},
-  {id:'pme',nome:'Profetas Menores',sub:'12 livros · Oseias a Malaquias',status:'soon',capa:'x/cv-pme'}];
+  {id:'poe',curto:'Poéticos',nome:'Livros Poéticos',sub:'5 livros · Jó a Cânticos',status:'soon',capa:'b-2sm'},
+  {id:'pma',curto:'Prof. Maiores',nome:'Profetas Maiores',sub:'5 livros · Isaías a Daniel',status:'soon',capa:'x/cv-pma'},
+  {id:'pme',curto:'Prof. Menores',nome:'Profetas Menores',sub:'12 livros · Oseias a Malaquias',status:'soon',capa:'x/cv-pme'}];
  const DIV=Object.fromEntries(DV.map(d=>[d.id,d]));
  const READY=DV.filter(d=>d.D&&d.D.PARTS);
  const TAGS={done:'✓ Estudado no seminário',now:'● Estudando agora',soon:'Em breve'};
@@ -5967,7 +5967,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   if(ST.sub==='treinar')ST.sub='partes';
   if(!d){d=(ST.last&&DIV[ST.last.d]&&DIV[ST.last.d].D?DIV[ST.last.d]:null)||READY.find(x=>x.status==='now')||READY[0];ST.cur=d.id;save()}
   const D=d.D,n=nextPart(d),P=D.PARTS[n],dn=P_(d.id).done.length;
-  el.innerHTML=`<div class="es-backbar es-divbar" role="group" aria-label="Escolher a divisão">${DV.map(x=>`<button type="button" data-esdiv="${x.id}" aria-pressed="${x.id===d.id}" class="${x.D?'':'soon'}">${x.nome}${x.D?'':' <small>em breve</small>'}</button>`).join('')}</div><div id="es-soon"></div>
+  el.innerHTML=`<div class="es-seg es-divseg" role="group" aria-label="Escolher a divisão">${READY.map(x=>`<button type="button" data-esdiv="${x.id}" aria-pressed="${x.id===d.id}">${x.curto}</button>`).join('')}</div><div id="es-soon"></div>
    <div class="es-hero"><img src="${im(P.img[0][0])}" alt=""><div><small>${d.nome.toUpperCase()} · ${TAGS[d.status].toUpperCase()}</small><h3>${dn===D.PARTS.length?'Você estudou todas as partes':`Parte ${n+1}: ${P.t}`}</h3>
     <div class="es-ctab"><button class="btn gold" data-eswatch="${d.id}:${n}">▶ Assistir em tela cheia</button><button class="btn ghost" data-esread="${d.id}:${n}">📖 Ler</button><button class="btn ghost" data-esau="${d.id}:${n}">📽 Modo Aula</button></div>
     <div class="prog"><span>${dn} de ${D.PARTS.length} partes</span><div class="pbar"><i style="width:${dn/D.PARTS.length*100}%"></i></div><span>${mastered(d.id)} de ${D.CARDS.length} cartões</span></div></div></div>
@@ -5993,7 +5993,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  const GAMES=[['cartoes','🧠 Cartões de revisão','Responda de cabeça e vire o cartão','n/c20e4'],['quem','👤 Quem é?','Descubra a pessoa pelo que ela fez','av/elias'],['ordem','🔢 Coloque em ordem','Do mais antigo ao mais recente','n/c11e3']];
  const divsOf=f=>f==='all'?READY:READY.filter(d=>d.id===f);
  function gameBlock(fixed){const f=fixed||ST.gdiv;G.div=f;const g=ST.game,ds=divsOf(f),nc=ds.reduce((a,d)=>a+d.D.CARDS.length,0);
-  return `${fixed?'':`<div class="es-filter" role="group" aria-label="O que treinar"><span>Treinar:</span>${[['all','Tudo'],...READY.map(d=>[d.id,d.nome])].map(([k,t])=>`<button type="button" data-esgdiv="${k}" aria-pressed="${ST.gdiv===k}">${t}</button>`).join('')}</div>`}
+  return `${fixed?'':`<div class="es-seg" role="group" aria-label="O que treinar">${[['all','Tudo'],...READY.map(d=>[d.id,d.curto])].map(([k,t])=>`<button type="button" data-esgdiv="${k}" aria-pressed="${ST.gdiv===k}">${t}</button>`).join('')}</div>`}
   <div class="es-gnow"><span class="es-gimgs">${ds.map(d=>`<img src="${im(d.capa)}" alt="">`).join('')}</span><span><small>Você está treinando</small><b>${f==='all'?ds.map(d=>d.nome).join(' + '):DIV[f].nome}</b><em>${nc} cartões · ${ds.reduce((a,d)=>a+mastered(d.id),0)} já sabidos</em></span></div>
   <div class="es-gtabs" role="tablist" aria-label="Escolha o jogo">${GAMES.map(([k,t,s])=>`<button type="button" role="tab" aria-selected="${g===k}" data-esgame="${k}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
   <div class="panel es-game"><div class="pbody">${gameHTML()}</div></div>
@@ -6256,7 +6256,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
  .es-hero img{width:100%;height:100%;min-height:170px;object-fit:cover}.es-hero>div{padding:14px 16px}
  .es-hero small{color:var(--gold-2);font-size:.72rem;font-weight:800;letter-spacing:.05em}.es-hero h3{font-family:var(--f-display);color:var(--gold-2);font-size:clamp(1.15rem,3vw,1.5rem);margin:4px 0 10px}
  @media (max-width:640px){.es-hero{grid-template-columns:1fr}.es-hero img{height:150px;min-height:0}.es-cont{grid-template-columns:1fr}.es-div{grid-template-columns:86px minmax(0,1fr) 14px}.es-div img{width:86px}.es-divs{grid-template-columns:1fr}}
- .es-subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .es-subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  .es-subs button{display:grid;justify-items:center;gap:2px;padding:9px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--navy);font:800 .86rem var(--f-body);cursor:pointer}
  .es-subs button span{font-size:1.35rem}.es-subs button[aria-pressed="true"]{background:var(--navy);color:var(--gold-2);border-color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--gold)}
  @media (max-width:480px){.es-subs{gap:5px}.es-subs button{font-size:.72rem}}
@@ -6273,6 +6273,10 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
 .backpill{display:none!important}
 .es-divbar{position:static!important}
 .step{grid-template-columns:minmax(0,1fr)}.step b,.step small,.step span{overflow-wrap:break-word;hyphens:auto}
+.es-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr));gap:4px;padding:4px;margin:4px 0 10px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 2px 8px rgb(40 26 4 / .06)}
+.es-seg button{border:0;border-radius:10px;padding:10px 6px;background:transparent;color:var(--navy);font:800 .95rem var(--f-body);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.es-seg button[aria-pressed="true"]{background:var(--navy);color:var(--gold-2);box-shadow:0 2px 6px rgb(28 51 102 / .3)}
+@media (max-width:360px){.es-seg button{font-size:.86rem;padding:9px 4px}}
 #v-treinar .th-grid [data-mode="ordem"],#v-treinar .th-grid [data-mode="quem"]{display:none}
 .es-divbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.es-divbar::-webkit-scrollbar{display:none}
 .es-divbar button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--navy);border-radius:999px;padding:7px 14px;font:700 .9rem var(--f-body);cursor:pointer;white-space:nowrap}
