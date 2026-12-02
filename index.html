@@ -6462,8 +6462,10 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   const st={rid:null,k:-1,auto:false,end:0,timer:0,mine:false};
   const V=()=>document.getElementById('v-mapa');
   const cur=()=>{const v=V();if(!v||v.hidden)return null;const c=v.querySelector('.jcard[aria-pressed="true"]');const dots=[...v.querySelectorAll('.jdot')];if(!c||!dots.length)return null;return {rid:c.dataset.jr,k:dots.findIndex(d=>d.classList.contains('on')),n:dots.length}};
-  function say(rid,k){const s=VG[rid];if(!s||!on||k<0)return;clearTimeout(st.timer);const src='narracao/viagens/'+rid+'.mp3';if(!A.src.endsWith(src))A.src=src;st.end=s[k+1];
-   const go=()=>{try{A.currentTime=s[k]}catch(e){}A.play().catch(()=>{stopAuto()})};if(A.readyState>=1)go();else{A.load();A.addEventListener('loadedmetadata',go,{once:true})}}
+  function say(rid,k){const s=VG[rid];if(!s||!on||k<0)return;clearTimeout(st.timer);const src='narracao/viagens/'+rid+'.mp3';st.end=s[k+1];
+   const seek=()=>{try{A.currentTime=s[k]}catch(e){}};
+   if(!A.src.endsWith(src)){A.src=src;A.addEventListener('loadedmetadata',seek,{once:true})}else seek();
+   A.play().catch(()=>stopAuto())}
   function stopAuto(){st.auto=false;clearTimeout(st.timer);label()}
   function hush(){A.pause();st.end=0;stopAuto()}
   function next(){const c=cur();if(!c||!st.auto)return;if(c.k>=c.n-1){stopAuto();return}const d=V().querySelector(`.jdot[data-jk="${c.k+1}"]`);if(!d){stopAuto();return}st.mine=true;d.click()}
@@ -6476,7 +6478,7 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
    if(!on)return;                                   /* sem narração: a viagem anda sozinha como antes */
    e.preventDefault();e.stopImmediatePropagation();const c=cur();if(!c)return;
    if(st.auto){hush();return}
-   st.auto=true;label();A.play().then(()=>A.pause()).catch(()=>{});  /* libera o áudio no celular */
+   st.auto=true;label();
    if(c.k>=c.n-1){st.mine=true;V().querySelector('.jdot[data-jk="0"]').click()}else say(c.rid,c.k)},true);
   let seen=null;
   new MutationObserver(()=>{const c=cur();label();
