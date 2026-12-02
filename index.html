@@ -6409,13 +6409,17 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   return S}
  function openAulaDv(id,i){const d=DIV[id];if(!d||!d.D)return;if(!document.getElementById('story').hidden&&typeof closeStory==='function')closeStory();
   AU.on=true;aula.hidden=false;document.body.style.overflow='hidden';AU.dv=id;AU.ch=Math.max(0,Math.min(d.D.PARTS.length-1,i));AU.slides=auBuildDv(id,AU.ch);AU.i=0;AU.reveal=0;auRender()}
- const _auRender=auRender;auRender=function(){_auRender();if(AU.dv&&AU.slides.length){const d=DIV[AU.dv];document.getElementById('au-title').textContent=`${d.nome} · Aula ${AU.ch+1}: ${d.D.PARTS[AU.ch].t}`}};
+ const _auRender=auRender;auRender=function(){aula.classList.remove('au-inmenu');const tb=document.getElementById('au-totop');if(tb)tb.hidden=true;_auRender();if(AU.dv&&AU.slides.length){const d=DIV[AU.dv];document.getElementById('au-title').textContent=`${d.nome} · Aula ${AU.ch+1}: ${d.D.PARTS[AU.ch].t}`}};
  const _openAula=openAula;openAula=function(ci){AU.dv=null;_openAula(ci)};
  const _auMenu=auMenu;auMenu=function(){const was=AU.dv,wasCh=AU.ch;_auMenu();AU.dv=null;const m=document.querySelector('#au-slide .au-menu');if(!m)return;const g=m.querySelector('.au-grid');
   const secs=READY.map(d=>`<h3 class="au-sec" id="au-s-${d.id}">${d.nome} <small>${d.D.PARTS.length} aulas · ${d.sub}</small></h3><div class="au-grid">${d.D.PARTS.map((P,i)=>`<button type="button" data-audv="${d.id}:${i}" class="${was===d.id&&wasCh===i?'on':''}"><img src="${im(P.img[0][0])}" alt=""><span><i>${i+1}</i>${P.t}<small>${P.d||''}</small></span></button>`).join('')}</div>`).join('');
-  g.insertAdjacentHTML('beforebegin',`<div class="au-jump"><button type="button" class="au-b au-top" data-aujump="topo">↑ Topo</button>${READY.map(d=>`<button type="button" class="au-b" data-aujump="${d.id}">${d.nome}</button>`).join('')}<button type="button" class="au-b" data-aujump="geral">Visão geral: Criação a Jesus</button></div>${secs}<h3 class="au-sec" id="au-s-geral">Visão geral: da Criação a Jesus <small>${STORY.length} aulas</small></h3>`);
+  g.insertAdjacentHTML('beforebegin',`<div class="au-jump">${READY.map(d=>`<button type="button" class="au-b" data-aujump="${d.id}">${d.nome}</button>`).join('')}<button type="button" class="au-b" data-aujump="geral">Visão geral: Criação a Jesus</button></div>${secs}<h3 class="au-sec" id="au-s-geral">Visão geral: da Criação a Jesus <small>${STORY.length} aulas</small></h3>`);
   if(!was)g.querySelectorAll('button.on').forEach(b=>b.classList.add('on'));else g.querySelectorAll('button.on').forEach(b=>b.classList.remove('on'));
-  const sl=document.getElementById('au-slide');if(sl)sl.scrollTop=0;m.scrollTop=0};
+  const sl=document.getElementById('au-slide');if(sl)sl.scrollTop=0;m.scrollTop=0;aula.classList.add('au-inmenu');auTopBtn()};
+ function auTopBtn(){let b=document.getElementById('au-totop');const sl=document.getElementById('au-slide');if(!sl)return;
+  if(!b){aula.insertAdjacentHTML('beforeend','<button type="button" id="au-totop" aria-label="Voltar ao topo" hidden>↑</button>');b=document.getElementById('au-totop');b.onclick=()=>sl.scrollTo({top:0,behavior:'smooth'});
+   sl.addEventListener('scroll',()=>{b.hidden=!aula.classList.contains('au-inmenu')||sl.scrollTop<300},{passive:true})}
+  b.hidden=true}
  aula.addEventListener('click',e=>{const j=e.target.closest('[data-aujump]');if(j){if(j.dataset.aujump==='topo'){const sl=document.getElementById('au-slide');[sl,sl&&sl.querySelector('.au-menu')].forEach(x=>x&&x.scrollTo({top:0,behavior:'smooth'}));return}const s=document.getElementById('au-s-'+j.dataset.aujump);if(s)s.scrollIntoView({block:'start',behavior:'smooth'});return}
   const t=e.target.closest('[data-audv]');if(!t)return;const[id,i]=t.dataset.audv.split(':');openAulaDv(id,+i)});
  /* "Narrar" dentro do Modo Aula de uma divisão abre a narração dessa parte */
@@ -6423,10 +6427,12 @@ EMB["av/jose"]="data:image/webp;base64,UklGRoYwAABXRUJQVlA4IHowAABQsQCdASoEAQQBP
   const b=document.createElement('button');b.dataset.eswatch=AU.dv+':'+AU.ch;b.hidden=true;document.body.appendChild(b);b.click();b.remove()},true);
  document.head.insertAdjacentHTML('beforeend',`<style>
   #aula .au-sec{margin:22px 0 8px;padding-top:4px;font-family:var(--f-display);color:var(--navy);font-size:1.3rem;scroll-margin-top:8px}#aula .au-sec small{display:block;font:600 .82rem var(--f-body);color:var(--muted)}
-  #aula .au-jump{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px;position:sticky;top:0;z-index:3;padding:8px 0;background:linear-gradient(#fdf6e6 85%,rgb(253 246 230 / 0))}#aula .au-jump .au-b{background:var(--navy);border:1.5px solid var(--gold);color:var(--gold-2);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+  #aula .au-jump{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}#aula .au-jump .au-b{background:var(--navy);border:1.5px solid var(--gold);color:var(--gold-2);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
   #aula .au-nx{margin-top:14px;background:var(--gold);color:#1c1405;border:0;border-radius:12px;padding:10px 18px;font-weight:800;font-size:1rem;cursor:pointer}
-  #aula .au-jump .au-top{background:var(--gold);color:#1c1405;border-color:var(--gold)}
-  #aula .au-sec{scroll-margin-top:64px}
+  #aula.au-inmenu .au-nav{display:none}
+  #au-totop{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:5;width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:var(--navy);color:var(--gold-2);font-size:1.3rem;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgb(0 0 0 / .35)}
+  #au-totop[hidden]{display:none}
+  #aula .au-sec{scroll-margin-top:8px}
   @media (max-width:420px){#aula .au-top{gap:4px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}#aula .au-top>span{gap:4px}#aula .au-b{padding:5px 6px;font-size:.74rem}#aula{max-width:100vw;overflow-x:hidden}}
   /* celular em pé: mostrar a imagem inteira, sem cortar */
   @media (max-aspect-ratio:4/3){
