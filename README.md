@@ -30,6 +30,21 @@ O programa fica na pasta [`isabelly-frota/`](isabelly-frota/). Funciona no compu
 | **Relatórios** | Faturamento e lucro **semanal ou mensal**, por caminhão ou frota, exportar planilha (Excel/CSV) e imprimir |
 | **Configurações** | Dados da empresa, chave Pix, % de imposto sobre nota, alertas, backup |
 
+## Novidades
+
+| Módulo | O que faz |
+|---|---|
+| **Orçamentos** | Orçamento numerado em PDF com a logo, enviado pelo WhatsApp. Quando o cliente aprova, vira agendamento ou serviço com um clique. Cliente novo pode ser cadastrado no próprio orçamento. |
+| **Agenda** | Grade semanal por caminhão. Avisa conflito de caminhão, motorista ou caminhão locado. Manda a ordem de serviço ao motorista e a confirmação ao cliente pelo WhatsApp. "Concluir" lança o serviço já preenchido. |
+| **Contratos mensais** | Locação de caminhão com valor fixo, dia de vencimento, franquia de horas e valor da hora excedente. Gera a cobrança do mês (com proporcional no primeiro e no último mês), que entra em A receber. |
+| **Contas fixas** | Despesas que se repetem todo mês (parcelas, seguro, rastreador, aluguel), com número de parcelas opcional. "Paguei" lança a despesa. Avisa contas vencidas ou perto de vencer. |
+| **Documentos** | Laudo do munck, ART, NR-12, CRLV, seguro, tacógrafo, ANTT; CNH, NR-11, toxicológico e ASO dos operadores. Quadro de vencimentos por caminhão e motorista, alertas e arquivo anexado (PDF ou foto). |
+| **Recibo em PDF** | Recibo ou cobrança em PDF com a logo. |
+| **Anexos** | Nota, comprovante e fotos em serviços, manutenções, despesas, contratos e documentos (na versão online). |
+| **Marca da empresa** | Logo, CNPJ, endereço, e-mail, frase e condições do orçamento em Configurações. Dá para usar o sistema para qualquer empresa de munck ou transporte. |
+
+O Painel também mostra a agenda dos próximos 7 dias e a previsão de caixa do mês.
+
 ## Importar do Excel
 
 Em qualquer tela de cadastro (Clientes, Caminhões, Motoristas, Serviços, Diesel, Manutenção, Despesas, Pag. motoristas) clique em **📥 Importar Excel**, ou vá em *Configurações → Importar do Excel*. Aceita .xlsx, .xls, .csv e .ods. O sistema reconhece as colunas pelo nome (ex.: "Razão Social", "CNPJ/CPF", "Celular", "Placa", "Valor Total"), mostra uma prévia e deixa trocar qualquer coluna antes de importar. Clientes, caminhões e motoristas já cadastrados (mesmo CPF/CNPJ, placa ou nome) são atualizados, não duplicados; lançamentos repetidos são ignorados. Em *Configurações* há a **planilha modelo** (uma aba por cadastro) e **Exportar tudo para Excel**.

@@ -35,12 +35,14 @@ function toast(msg) {
 }
 
 /* ================= Dados ================= */
-const COLLS = ['trucks', 'drivers', 'clients', 'services', 'fuel', 'maint', 'expenses', 'dpay'];
+const COLLS = ['trucks', 'drivers', 'clients', 'services', 'fuel', 'maint', 'expenses', 'dpay', 'quotes', 'agenda', 'contracts', 'recurring', 'docs'];
 function blank() {
   const s = {
     settings: {
       empresa: 'Isabelly Transportes e Locações de Munck', telefone: '(21) 96439-5590', pix: '', cidade: 'Rio de Janeiro - RJ',
-      impostoNF: 0, alertaDias: 15, alertaKm: 1000, valorHora: 0, valorDiaria: 0
+      impostoNF: 0, alertaDias: 15, alertaKm: 1000, valorHora: 0, valorDiaria: 0,
+      cnpj: '', endereco: '', email: '', slogan: 'Força, segurança e confiança em cada elevação!', logo: '',
+      validadeOrcamento: 15, condicoesOrcamento: 'Pagamento: 50% na aprovação e 50% na conclusão do serviço, via Pix ou transferência.\nHora mínima de 4 horas. A hora é contada da saída à volta do equipamento.\nAcesso ao local, nivelamento do solo e autorizações por conta do contratante.'
     }
   };
   COLLS.forEach(c => s[c] = []);
@@ -193,10 +195,11 @@ function periodText() {
 
 /* ================= Cálculos ================= */
 function svcTotal(s) {
-  const base = s.tipo === 'diaria' ? num(s.valorDiaria) * num(s.diarias) : num(s.valorHora) * num(s.horas);
+  const base = s.tipo === 'mensal' ? num(s.valorMensal) : s.tipo === 'diaria' ? num(s.valorDiaria) * num(s.diarias) : num(s.valorHora) * num(s.horas);
   return Math.max(0, base + num(s.pedagio) + num(s.adicionais) - num(s.desconto));
 }
 function svcCobranca(s) {
+  if (s.tipo === 'mensal') return `Mensal ${s.competencia ? mesLabel(s.competencia) : ''} · ${money(s.valorMensal)}`;
   return s.tipo === 'diaria'
     ? `${fmtN(s.diarias)} diária(s) × ${money(s.valorDiaria)}`
     : `${fmtN(s.horas)} h × ${money(s.valorHora)}`;
@@ -293,6 +296,7 @@ function alerts() {
   });
   const venc = DB.services.filter(s => s.situacao !== 'pago' && s.vencimento && s.vencimento < today());
   if (venc.length) out.push({ lvl: 'red', txt: `💰 ${venc.length} cobrança(s) vencida(s)`, sub: `${money(sum(venc, 'total'))} em atraso`, go: 'receber' });
+  out.push(...extraAlerts());
   const ord = { red: 0, amber: 1 };
   return out.sort((a, b) => ord[a.lvl] - ord[b.lvl]);
 }
@@ -338,58 +342,20 @@ function cobrancaMsg(d) {
     (S.pix ? `\n\nChave Pix: ${S.pix}` : '') + `\n\nQualquer dúvida estamos à disposição. Obrigado!`;
 }
 
-function recibo(s) {
-  const c = byId('clients', s.cliente) || {}, S = DB.settings, t = byId('trucks', s.caminhao) || {};
-  const logo = LOGO_DATA || new URL('assets/logo.png', location.href).href;
-  const pago = s.situacao === 'pago';
-  const linhas = [
-    [s.tipo === 'diaria' ? 'Diária(s) de caminhão munck' : 'Horas de caminhão munck', s.tipo === 'diaria' ? fmtN(s.diarias) : fmtN(s.horas) + ' h', money(s.tipo === 'diaria' ? s.valorDiaria : s.valorHora), money((s.tipo === 'diaria' ? num(s.valorDiaria) * num(s.diarias) : num(s.valorHora) * num(s.horas)))],
-    num(s.pedagio) ? ['Pedágio', '', '', money(s.pedagio)] : null,
-    num(s.adicionais) ? ['Adicionais' + (s.descAdicionais ? ' — ' + s.descAdicionais : ''), '', '', money(s.adicionais)] : null,
-    num(s.desconto) ? ['Desconto', '', '', '- ' + money(s.desconto)] : null,
-  ].filter(Boolean);
-  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${pago ? 'Recibo' : 'Cobrança'} — ${esc(c.nome || '')}</title>
-<style>body{font-family:system-ui,Arial,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 20px}
-.h{display:flex;gap:18px;align-items:center;border-bottom:4px solid #c8101a;padding-bottom:12px}.h img{width:110px}
-.h h1{margin:0;font-size:20px}.h p{margin:2px 0;color:#555;font-size:13px}
-h2{text-align:center;letter-spacing:.08em;margin:22px 0 4px}.n{text-align:center;color:#777;font-size:13px;margin:0 0 18px}
-.box{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;font-size:14px;background:#f6f6f6;padding:12px 14px;border-radius:8px}
-table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
-th{background:#c8101a;color:#fff}td.r,th.r{text-align:right}.tot td{font-size:18px;font-weight:700;border-top:2px solid #111}
-.st{margin-top:16px;padding:10px 14px;border-radius:8px;font-weight:700;${pago ? 'background:#e4f5ec;color:#1f8a4c' : 'background:#fde8e9;color:#c8101a'}}
-.sig{margin-top:60px;text-align:center}.sig div{border-top:1px solid #111;width:300px;margin:0 auto;padding-top:6px;font-size:13px}
-.p{text-align:center;margin-top:20px}@media print{.p{display:none}}</style></head><body>
-<div class="h"><img src="${logo}" alt=""><div><h1>${esc(S.empresa)}</h1><p>WhatsApp: ${esc(S.telefone)}</p>${S.cidade ? `<p>${esc(S.cidade)}</p>` : ''}${S.pix ? `<p>Pix: ${esc(S.pix)}</p>` : ''}</div></div>
-<h2>${pago ? 'RECIBO DE PAGAMENTO' : 'DEMONSTRATIVO DE SERVIÇO'}</h2><p class="n">Emitido em ${fmtDate(today())}</p>
-<div class="box"><div><b>Cliente:</b> ${esc(c.nome || '')}</div><div><b>CPF/CNPJ:</b> ${esc(c.documento || '—')}</div>
-<div><b>Data do serviço:</b> ${fmtDate(s.data)}</div><div><b>Caminhão:</b> ${esc(t.placa || '')} ${esc(t.munck || '')}</div>
-<div style="grid-column:1/-1"><b>Local:</b> ${esc(s.local || '—')}</div>${s.descricao ? `<div style="grid-column:1/-1"><b>Serviço:</b> ${esc(s.descricao)}</div>` : ''}
-${s.nf === 'com' ? `<div><b>Nota fiscal:</b> ${esc(s.nfNumero || 'sim')}</div>` : ''}</div>
-<table><tr><th>Descrição</th><th class="r">Qtd.</th><th class="r">Valor unit.</th><th class="r">Subtotal</th></tr>
-${linhas.map(l => `<tr><td>${esc(l[0])}</td><td class="r">${l[1]}</td><td class="r">${l[2]}</td><td class="r">${l[3]}</td></tr>`).join('')}
-<tr class="tot"><td colspan="3">TOTAL</td><td class="r">${money(s.total)}</td></tr></table>
-<div class="st">${pago ? `PAGO${s.dataPagamento ? ' em ' + fmtDate(s.dataPagamento) : ''}${s.formaPagamento ? ' — ' + esc(s.formaPagamento) : ''}` : `PENDENTE${s.vencimento ? ' — vencimento ' + fmtDate(s.vencimento) : ''}`}</div>
-${pago ? `<p style="margin-top:18px;font-size:14px">Recebemos de <b>${esc(c.nome || '')}</b> a importância de <b>${money(s.total)}</b> referente ao serviço acima descrito.</p>` : ''}
-<div class="sig"><div>${esc(S.empresa)}</div></div>
-<div class="p"><button onclick="print()" style="padding:10px 20px;font-size:15px">Imprimir / salvar PDF</button></div>
-</body></html>`;
-  const nomeArq = `${pago ? 'recibo' : 'cobranca'}-${(c.nome || 'cliente').normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase()}-${s.data}.html`;
-  if (!IN_ARTIFACT) {
-    const w = window.open('', '_blank');
-    if (w) { w.document.write(html); w.document.close(); return; }
-  }
-  const txt = `*${pago ? 'RECIBO' : 'SERVIÇO / COBRANÇA'} — ${S.empresa}*\nCliente: ${c.nome || ''}\nData: ${fmtDate(s.data)}\nLocal: ${s.local || '—'}\nCaminhão: ${t.placa || ''}\n${svcCobranca(s)}` +
+function reciboTexto(s) {
+  const c = byId('clients', s.cliente) || {}, S = DB.settings, t = byId('trucks', s.caminhao) || {}, pago = s.situacao === 'pago';
+  return `*${pago ? 'RECIBO' : 'SERVIÇO / COBRANÇA'} — ${S.empresa}*\nCliente: ${c.nome || ''}\nData: ${fmtDate(s.data)}\nLocal: ${s.local || '—'}\nCaminhão: ${t.placa || ''}\n${svcCobranca(s)}` +
     (num(s.pedagio) ? `\nPedágio: ${money(s.pedagio)}` : '') + (num(s.adicionais) ? `\nAdicionais: ${money(s.adicionais)}` : '') + (num(s.desconto) ? `\nDesconto: -${money(s.desconto)}` : '') +
     `\n*Total: ${money(s.total)}*\n${pago ? 'PAGO' + (s.dataPagamento ? ' em ' + fmtDate(s.dataPagamento) : '') : 'Pendente' + (s.vencimento ? ' — vencimento ' + fmtDate(s.vencimento) : '') + (S.pix ? '\nPix: ' + S.pix : '')}`;
-  showInfo(pago ? 'Recibo' : 'Cobrança', `<p>${esc(c.nome || '')} — ${fmtDate(s.data)} — <b>${money(s.total)}</b></p>
-    <p class="muted">Baixe o recibo com a logo (abre no navegador e dá para imprimir ou salvar em PDF), ou mande o resumo direto no WhatsApp do cliente.</p>
-    <div class="toolbar"><button type="button" class="btn primary" id="recDl">⬇️ Baixar recibo</button>
-    <a class="btn wa" target="_blank" rel="noopener" href="${waLink(c.telefone, txt)}">Enviar no WhatsApp</a></div>
-    <pre style="white-space:pre-wrap;background:#f6f6f6;padding:12px;border-radius:8px;font:13px/1.5 system-ui">${esc(txt)}</pre>`);
-  $('#recDl').onclick = () => download(nomeArq, html, 'text/html');
 }
-let LOGO_DATA = '';
-fetch('assets/icon-192.png').then(r => r.blob()).then(b => { const fr = new FileReader(); fr.onload = () => LOGO_DATA = fr.result; fr.readAsDataURL(b); }).catch(() => { });
+function recibo(s) {
+  const c = byId('clients', s.cliente) || {}, pago = s.situacao === 'pago', txt = reciboTexto(s);
+  showInfo(pago ? 'Recibo' : 'Cobrança', `<div class="send-box"><div><b>${esc(c.nome || '')}</b><br><span class="muted">${fmtDate(s.data)} · ${esc(s.local || '')}</span></div><div class="send-total">${money(s.total)}</div></div>
+    <ol class="steps"><li><b>Baixe o ${pago ? 'recibo' : 'demonstrativo de cobrança'} em PDF</b> com a logo da empresa.<br><button type="button" class="btn primary" id="recDl">⬇️ Baixar PDF</button></li>
+    <li><b>Mande no WhatsApp do cliente</b> e anexe o PDF (📎 → Documento).<br><a class="btn wa" target="_blank" rel="noopener" href="${waLink(c.telefone, txt)}">Enviar no WhatsApp</a></li></ol>
+    <pre class="msg-prev">${esc(txt)}</pre>`);
+  $('#recDl').onclick = () => savePDF(pdfServico, s, `${pago ? 'recibo' : 'cobranca'}-${fileSlug(c.nome || 'cliente')}-${s.data}.pdf`);
+}
 
 /* ================= Cadastros (definição dos formulários) ================= */
 const PAY = ['Pix', 'Dinheiro', 'Transferência', 'Boleto', 'Cartão', 'Cheque'];
@@ -450,9 +416,10 @@ const ENT = {
       { k: 'local', l: 'Local do atendimento', full: true, ph: 'Endereço, bairro, cidade' },
       { k: 'descricao', l: 'Descrição do serviço', t: 'textarea', full: true, ph: 'Ex.: içamento de container, descarga de vigas…' },
       { t: 'section', l: 'Cobrança' },
-      { k: 'tipo', l: 'Cobrar por', t: 'seg', opts: [['hora', 'Por hora'], ['diaria', 'Por diária']], def: 'hora', full: true },
-      { k: 'valorHora', l: 'Valor da hora (R$)', t: 'money', show: d => d.tipo !== 'diaria' },
-      { k: 'horas', l: 'Horas trabalhadas', t: 'number', step: 0.5, show: d => d.tipo !== 'diaria' },
+      { k: 'tipo', l: 'Cobrar por', t: 'seg', opts: [['hora', 'Por hora'], ['diaria', 'Por diária'], ['mensal', 'Mensal (locação)']], def: 'hora', full: true },
+      { k: 'valorHora', l: 'Valor da hora (R$)', t: 'money', show: d => (d.tipo || 'hora') === 'hora' },
+      { k: 'horas', l: 'Horas trabalhadas', t: 'number', step: 0.5, show: d => (d.tipo || 'hora') === 'hora' },
+      { k: 'valorMensal', l: 'Valor mensal (R$)', t: 'money', show: d => d.tipo === 'mensal' },
       { k: 'valorDiaria', l: 'Valor da diária (R$)', t: 'money', show: d => d.tipo === 'diaria' },
       { k: 'diarias', l: 'Quantidade de diárias', t: 'number', step: 0.5, def: 1, show: d => d.tipo === 'diaria' },
       { k: 'pedagio', l: 'Pedágio (R$)', t: 'money' },
@@ -468,8 +435,13 @@ const ENT = {
       { k: 'dataPagamento', l: 'Data do pagamento', t: 'date', show: d => d.situacao === 'pago' },
       { k: 'formaPagamento', l: 'Forma de pagamento', t: 'select', opts: PAY, empty: '—' },
       { k: 'obs', l: 'Observações', t: 'textarea', full: true },
+      { k: 'anexos', l: 'Arquivos (nota fiscal, fotos, ordem de serviço assinada)', t: 'anexos', full: true },
     ],
     compute: d => ({ total: svcTotal(d) }),
+    afterSave(o) {
+      const a = byId('agenda', o.agendaId); if (a) { a.status = 'concluido'; a.servicoId = o.id; }
+      const q = byId('quotes', o.orcamentoId); if (q) { q.status = 'aprovado'; q.servicoId = o.id; }
+    },
     onChange(k, d, set) {
       if (k === 'cliente') {
         const c = byId('clients', d.cliente);
@@ -512,6 +484,7 @@ const ENT = {
       { t: 'section', l: 'Próxima manutenção (para o alerta)' },
       { k: 'proxData', l: 'Próxima em (data)', t: 'date' },
       { k: 'proxKm', l: 'Próxima em (KM)', t: 'number', step: 1, hint: 'Ex.: KM atual + 15.000' },
+      { k: 'anexos', l: 'Nota / orçamento da oficina, fotos', t: 'anexos', full: true },
     ],
   },
   expenses: {
@@ -522,6 +495,7 @@ const ENT = {
       { k: 'valor', l: 'Valor (R$)', t: 'money', req: true },
       { k: 'descricao', l: 'Descrição', full: true },
       { k: 'formaPagamento', l: 'Forma de pagamento', t: 'select', opts: PAY, empty: '—' },
+      { k: 'anexos', l: 'Comprovante / boleto', t: 'anexos', full: true },
     ],
   },
   dpay: {
@@ -541,13 +515,15 @@ const ENT = {
   },
 };
 
+Object.assign(ENT, extraEntities());
+
 /* ================= Modal e formulários ================= */
 function showModal(title) { $('#modalTitle').textContent = title; $('#modal').hidden = false; document.body.style.overflow = 'hidden'; }
 function closeModal() { $('#modal').hidden = true; document.body.style.overflow = ''; }
 
 function fieldHTML(f, d) {
   if (f.t === 'section') return `<div class="form-section">${esc(f.l)}</div>`;
-  if (f.t === 'total') return `<div class="total-box"><span>Total cobrado</span><b data-total>R$ 0,00</b></div>`;
+  if (f.t === 'total') return `<div class="total-box"><span>${esc(f.l || 'Total cobrado')}</span><b data-total>R$ 0,00</b></div>`;
   const v = d[f.k] ?? '', id = 'f_' + f.k, ph = f.ph ? ` placeholder="${esc(f.ph)}"` : '';
   let inp, hint = f.hint || '';
   switch (f.t) {
@@ -563,6 +539,7 @@ function fieldHTML(f, d) {
       break;
     }
     case 'seg': inp = `<div class="seg" data-seg="${f.k}">${f.opts.map(([ov, ol]) => `<button type="button" data-v="${ov}" class="${v === ov ? 'on' : ''}">${esc(ol)}</button>`).join('')}</div>`; break;
+    case 'anexos': inp = anexosFieldHTML(f, v); break;
     case 'money': inp = `<input type="number" inputmode="decimal" step="0.01" min="0" name="${f.k}" id="${id}" value="${esc(v)}" placeholder="0,00">`; break;
     case 'number': inp = `<input type="number" inputmode="decimal" step="${f.step || 'any'}" min="0" name="${f.k}" id="${id}" value="${esc(v)}"${ph}>`; break;
     default: inp = `<input type="${f.t || 'text'}" name="${f.k}" id="${id}" value="${esc(v)}"${ph}${f.upper ? ' style="text-transform:uppercase"' : ''}>`;
@@ -587,6 +564,7 @@ function openForm(c, rec, preset) {
     E.fields.forEach(f => {
       if (!f.k) return;
       if (f.t === 'seg') o[f.k] = form.querySelector(`[data-seg="${f.k}"] .on`)?.dataset.v ?? '';
+      else if (f.t === 'anexos') { try { o[f.k] = JSON.parse(form.elements[f.k]?.value || '[]'); } catch (e) { o[f.k] = []; } }
       else { const el = form.elements[f.k]; if (el) o[f.k] = el.value.trim(); }
     });
     return o;
@@ -606,14 +584,18 @@ function openForm(c, rec, preset) {
       if (E.onChange) E.onChange(b.parentNode.dataset.seg, read(), set);
       refresh();
     }
+    if (e.target.closest('[data-anxrm]')) anexoRemove(form, e.target.closest('[data-anxrm]'));
     if (e.target.closest('[data-del]')) {
       const n = countRefs(rec.id);
       const msg = n ? `Este cadastro está ligado a ${n} lançamento(s). Se excluir, eles ficam sem essa informação. Dica: você pode marcar como “Inativo”. Excluir mesmo assim?` : 'Excluir este registro?';
       ask(msg, 'Excluir').then(ok => { if (ok) { DB[c] = DB[c].filter(r => r.id !== rec.id); save(); closeModal(); toast('Excluído'); render(); } });
     }
   };
-  form.onsubmit = e => {
+  form.onchange = e => anexoUpload(form, e);
+  let busy = false;
+  form.onsubmit = async e => {
     e.preventDefault();
+    if (busy) return;
     const o = read(); let ok = true;
     E.fields.forEach(f => {
       if (!f.req) return;
@@ -626,8 +608,12 @@ function openForm(c, rec, preset) {
     if (E.compute) Object.assign(o, E.compute(o));
     const err = E.validate && E.validate(o, rec);
     if (err) { toast(err); return; }
+    const warn = E.confirmMsg && E.confirmMsg(o, rec);
+    if (warn) { busy = true; const go = await ask(warn, 'Salvar assim mesmo', false); busy = false; if (!go) return; }
+    if (E.beforeSave) E.beforeSave(o, rec);
     if (isNew) { o.id = uid(); o.criado = Date.now(); DB[c].push(o); }
     else DB[c][DB[c].findIndex(r => r.id === rec.id)] = o;
+    if (E.afterSave) E.afterSave(o, isNew);
     save(); closeModal(); toast('Salvo!'); render();
   };
   showModal((isNew ? (E.fem ? 'Nova ' : 'Novo ') : 'Editar ') + E.one);
@@ -637,7 +623,7 @@ function openForm(c, rec, preset) {
 
 function showInfo(title, html) {
   const form = $('#modalForm');
-  form.oninput = null; form.onclick = null; form.onsubmit = e => e.preventDefault();
+  form.oninput = null; form.onclick = null; form.onchange = null; form.onsubmit = e => e.preventDefault();
   form.innerHTML = html + `<div class="form-actions"><button type="button" class="btn ghost" data-close>Fechar</button></div>`;
   showModal(title);
 }
@@ -786,10 +772,11 @@ function pgPainel() {
   <div class="grid two">
     <div class="card"><h3>Faturamento × custos <span class="sub">últimos 6 meses</span></h3>${barChart(lastMonths(6))}</div>
     <div class="card"><h3>Alertas <span class="sub">${al.length ? al.length + ' item(ns)' : ''}</span></h3>
-      ${al.length ? `<ul class="alerts">${al.slice(0, 9).map(a => `<li><span class="dot ${a.lvl}"></span><span class="txt"><a href="#${a.go}" style="color:inherit;text-decoration:none"><b>${esc(a.txt)}</b></a><small>${esc(a.sub)}</small></span></li>`).join('')}</ul>${al.length > 9 ? `<p class="muted">+ ${al.length - 9} alerta(s)</p>` : ''}`
+      ${al.length ? `<ul class="alerts">${al.slice(0, 7).map(a => `<li><span class="dot ${a.lvl}"></span><span class="txt"><a href="#${a.go}" style="color:inherit;text-decoration:none"><b>${esc(a.txt)}</b></a><small>${esc(a.sub)}</small></span></li>`).join('')}</ul>${al.length > 7 ? `<p class="muted">+ ${al.length - 7} alerta(s)</p>` : ''}`
       : '<div class="empty">Tudo em dia ✅<br><small>Manutenções, documentos e cobranças sem pendências.</small></div>'}
     </div>
   </div>
+  <div class="grid two">${painelAgendaHTML()}${painelPrevisaoHTML()}</div>
   <div class="card" style="margin-top:18px"><h3>Resultado por caminhão <span class="sub">${periodText()}</span></h3><div class="table-wrap">${truckResultTable(r)}</div></div>
   <div class="grid two">
     <div class="card"><h3>Quem está devendo <span class="sub"><a href="#receber">ver tudo</a></span></h3>
@@ -802,6 +789,7 @@ function pgPainel() {
     </div>
   </div>`;
   $('#demoBtn')?.addEventListener('click', loadDemo);
+  $('#view').onclick = e => { const g = e.target.closest('[data-ag]'); if (g) agendaAcoes(byId('agenda', g.dataset.ag)); };
 }
 
 function pgServicos() {
@@ -812,7 +800,7 @@ function pgServicos() {
     filter: s => (!$('#fSit').value || (s.situacao || 'pendente') === $('#fSit').value) && (!$('#fNF').value || s.nf === $('#fNF').value) && (!$('#fTruck').value || s.caminhao === $('#fTruck').value),
     cols: [
       { l: 'Data', v: s => fmtDate(s.data) },
-      { l: 'Cliente', v: s => esc(nameOf('clients', s.cliente)) },
+      { l: 'Cliente', v: s => esc(nameOf('clients', s.cliente)) + (s.contratoId ? ' <span class="tag nf">contrato</span>' : '') },
       { l: 'Caminhão', v: s => plateHTML(s.caminhao, '—') },
       { l: 'Motorista', v: s => esc(nameOf('drivers', s.motorista)) },
       { l: 'Local', wrap: true, v: s => esc(s.local) },
@@ -822,7 +810,7 @@ function pgServicos() {
       { l: 'NF', v: s => s.nf === 'com' ? `<span class="tag nf">NF ${esc(s.nfNumero || '')}</span>` : '<span class="tag snf">sem NF</span>' },
       { l: 'Situação', v: s => s.situacao === 'pago' ? '<span class="tag paid">Pago</span>' : (s.vencimento && s.vencimento < today() ? '<span class="tag pend">Vencido</span>' : '<span class="tag warn">Pendente</span>') },
     ],
-    actions: s => (s.situacao !== 'pago' ? `<button class="btn sm green" data-act="pay" data-id="${s.id}">Recebi</button>` : '') + `<button class="btn sm ghost" data-act="rec" data-id="${s.id}" title="Recibo / cobrança para imprimir">🖨️</button>`,
+    actions: s => (s.situacao !== 'pago' ? `<button class="btn sm green" data-act="pay" data-id="${s.id}">Recebi</button>` : '') + `<button class="btn sm ghost" data-act="rec" data-id="${s.id}" title="Recibo / cobrança em PDF">📄</button>` + anexosCount(s),
     onAct: (a, s) => {
       if (a === 'rec') recibo(s);
       if (a === 'pay') marcarPago([s]);
@@ -1024,7 +1012,7 @@ function pgDespesas() {
       { l: 'Data', v: x => fmtDate(x.data) },
       { l: 'Caminhão', v: x => plateHTML(x.caminhao) },
       { l: 'Categoria', v: x => esc(x.categoria) },
-      { l: 'Descrição', wrap: true, v: x => esc(x.descricao) },
+      { l: 'Descrição', wrap: true, v: x => esc(x.descricao) + (x.recorrenteId ? ' <span class="tag nf">conta fixa</span>' : '') + (x.anexos?.length ? ' ' + anexosCount(x) : '') },
       { l: 'Pagamento', v: x => esc(x.formaPagamento) },
       { l: 'Valor', num: true, v: x => `<b>${money(x.valor)}</b>`, sum: 'valor' },
     ],
@@ -1137,7 +1125,20 @@ function pgConfig() {
       <div class="field full"><label>Nome da empresa</label><input name="empresa" value="${esc(S.empresa)}"></div>
       <div class="field"><label>Telefone / WhatsApp</label><input name="telefone" value="${esc(S.telefone)}"></div>
       <div class="field"><label>Cidade</label><input name="cidade" value="${esc(S.cidade)}"></div>
+      <div class="field"><label>CNPJ / CPF</label><input name="cnpj" value="${esc(S.cnpj || '')}"></div>
+      <div class="field"><label>E-mail</label><input name="email" type="email" value="${esc(S.email || '')}"></div>
+      <div class="field full"><label>Endereço</label><input name="endereco" value="${esc(S.endereco || '')}"></div>
       <div class="field full"><label>Chave Pix (aparece na cobrança e no recibo)</label><input name="pix" value="${esc(S.pix)}"></div>
+      <div class="field full"><label>Frase da empresa (rodapé dos PDFs)</label><input name="slogan" value="${esc(S.slogan || '')}"></div>
+      <div class="form-section">Logo (aparece no menu, nos orçamentos e recibos)</div>
+      <div class="field full logo-field"><img src="${esc(S.logo || 'assets/logo.png')}" alt="Logo atual" id="logoPrev">
+        <span><label class="btn ghost sm">Trocar logo<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden></label>
+        ${S.logo ? '<button type="button" class="btn ghost sm" id="logoRm">Voltar para a logo padrão</button>' : ''}
+        <span class="hint">PNG com fundo transparente fica melhor.</span></span></div>
+      <div class="form-section">Orçamentos</div>
+      <div class="field"><label>Validade padrão do orçamento (dias)</label><input type="number" name="validadeOrcamento" value="${esc(S.validadeOrcamento || 15)}"></div>
+      <div class="field"><label>Próximo número de orçamento</label><input type="number" name="numeroOrcamentoInicial" value="${esc(nextQuoteNumber())}"><span class="hint">Use se já tinha uma numeração antes.</span></div>
+      <div class="field full"><label>Condições padrão (saem no PDF do orçamento)</label><textarea name="condicoesOrcamento">${esc(S.condicoesOrcamento || '')}</textarea></div>
       <div class="form-section">Valores e cálculos</div>
       <div class="field"><label>Valor da hora padrão (R$)</label><input type="number" step="0.01" name="valorHora" value="${esc(S.valorHora || '')}"></div>
       <div class="field"><label>Valor da diária padrão (R$)</label><input type="number" step="0.01" name="valorDiaria" value="${esc(S.valorDiaria || '')}"></div>
@@ -1173,9 +1174,14 @@ function pgConfig() {
   $('#cfgForm').onsubmit = e => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    for (const [k, v] of fd) S[k] = ['valorHora', 'valorDiaria', 'impostoNF', 'alertaDias', 'alertaKm'].includes(k) ? num(v) : String(v).trim();
+    for (const [k, v] of fd) S[k] = ['valorHora', 'valorDiaria', 'impostoNF', 'alertaDias', 'alertaKm', 'validadeOrcamento', 'numeroOrcamentoInicial'].includes(k) ? num(v) : String(v).trim();
     save(); toast('Configurações salvas'); render();
   };
+  $('#logoFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { S.logo = await logoFromFile(f); save(); toast('Logo atualizada'); render(); } catch (err) { toast('Não foi possível ler a imagem'); }
+  };
+  $('#logoRm')?.addEventListener('click', () => { S.logo = ''; save(); render(); });
   $('#bkExport').onclick = () => {
     DB.settings.ultimoBackup = today(); save();
     download(`backup-isabelly-frota-${today()}.json`, JSON.stringify(DB, null, 1), 'application/json');
@@ -1285,38 +1291,49 @@ async function loadDemo() {
     });
   });
   trucks.forEach((t, i) => { delete t.p; t.km = km[i] - 12000; });
+  demoExtras(D, add, rnd);
   DB = D; save(); toast('Dados de exemplo carregados'); location.hash = '#painel'; render();
 }
 
 /* ================= Navegação ================= */
 const PAGES = {
-  painel: { t: 'Painel', i: '📊', f: pgPainel, p: true },
-  servicos: { t: 'Serviços', i: '🏗️', f: pgServicos, p: true },
-  receber: { t: 'A receber', i: '💰', f: pgReceber },
-  caminhoes: { t: 'Caminhões', i: '🚛', f: pgCaminhoes, p: true },
-  motoristas: { t: 'Motoristas', i: '👷', f: pgMotoristas, p: true },
-  clientes: { t: 'Clientes', i: '🤝', f: pgClientes },
-  diesel: { t: 'Diesel', i: '⛽', f: pgDiesel, p: true },
-  manutencao: { t: 'Manutenção', i: '🔧', f: pgManutencao, p: true },
-  despesas: { t: 'Despesas', i: '🧾', f: pgDespesas, p: true },
-  pagmot: { t: 'Pag. motoristas', i: '💵', f: pgPagMot, p: true },
-  relatorios: { t: 'Relatórios', i: '📈', f: pgRelatorios, p: true },
-  config: { t: 'Configurações', i: '⚙️', f: pgConfig },
+  painel: { t: 'Painel', i: '📊', f: pgPainel, p: true, g: 'Operação' },
+  agenda: { t: 'Agenda', i: '📅', f: pgAgenda, g: 'Operação' },
+  orcamentos: { t: 'Orçamentos', i: '📝', f: pgOrcamentos, g: 'Operação' },
+  servicos: { t: 'Serviços', i: '🏗️', f: pgServicos, p: true, g: 'Operação' },
+  contratos: { t: 'Contratos mensais', i: '📑', f: pgContratos, g: 'Operação' },
+  receber: { t: 'A receber', i: '💰', f: pgReceber, g: 'Operação' },
+  caminhoes: { t: 'Caminhões', i: '🚛', f: pgCaminhoes, p: true, g: 'Frota' },
+  motoristas: { t: 'Motoristas', i: '👷', f: pgMotoristas, p: true, g: 'Frota' },
+  documentos: { t: 'Documentos', i: '🗂️', f: pgDocumentos, g: 'Frota' },
+  diesel: { t: 'Diesel', i: '⛽', f: pgDiesel, p: true, g: 'Frota' },
+  manutencao: { t: 'Manutenção', i: '🔧', f: pgManutencao, p: true, g: 'Frota' },
+  despesas: { t: 'Despesas', i: '🧾', f: pgDespesas, p: true, g: 'Financeiro' },
+  contas: { t: 'Contas fixas', i: '🔁', f: pgContas, g: 'Financeiro' },
+  pagmot: { t: 'Pag. motoristas', i: '💵', f: pgPagMot, p: true, g: 'Financeiro' },
+  relatorios: { t: 'Relatórios', i: '📈', f: pgRelatorios, p: true, g: 'Financeiro' },
+  clientes: { t: 'Clientes', i: '🤝', f: pgClientes, g: 'Cadastros' },
+  config: { t: 'Configurações', i: '⚙️', f: pgConfig, g: 'Cadastros' },
 };
 
 function render() {
   const key = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'painel';
   const P = PAGES[key];
-  const deb = debtors().length, man = maintSchedule().filter(x => x.lvl !== 'green').length;
-  const badge = { receber: deb, manutencao: man };
-  $('#nav').innerHTML = Object.entries(PAGES).map(([k, p]) => `<a href="#${k}" class="${k === key ? 'active' : ''}"><span class="ico">${p.i}</span>${p.t}${badge[k] ? `<span class="badge">${badge[k]}</span>` : ''}</a>`).join('');
+  const badge = LOADING ? {} : { receber: debtors().length, manutencao: maintSchedule().filter(x => x.lvl !== 'green').length, ...extraBadges() };
+  let lastG = '';
+  $('#nav').innerHTML = Object.entries(PAGES).map(([k, p]) => {
+    const head = p.g !== lastG ? `<div class="nav-group">${p.g}</div>` : ''; lastG = p.g;
+    return `${head}<a href="#${k}" class="${k === key ? 'active' : ''}"><span class="ico">${p.i}</span>${p.t}${badge[k] ? `<span class="badge">${badge[k]}</span>` : ''}</a>`;
+  }).join('');
+  const lg = DB.settings.logo || 'assets/logo.png', im = $('.brand img');
+  if (im && im.getAttribute('src') !== lg) im.setAttribute('src', lg);
   $('#pageTitle').textContent = P.t;
   $('#periodBox').style.visibility = P.p ? 'visible' : 'hidden';
   $('#view').onclick = null;
   if (LOADING && key !== 'painel') $('#view').innerHTML = '<div class="card"><div class="empty">⏳ Carregando os dados da nuvem…</div></div>';
   else P.f();
   setStatus();
-  document.title = `${P.t} · Isabelly Frota`;
+  document.title = `${P.t} · ${(DB.settings.empresa || 'Frota').split(' ')[0]} Frota`;
 }
 
 function initPeriod() {
@@ -1345,6 +1362,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ask')
 initPeriod();
 render();
 if (IN_ARTIFACT) {
+  window.claude.use('assets').then(a => { ASSETS = a || null; }).catch(() => { });
   window.claude.use('db').then(db => {
     if (db) startCloud(db);
     else { LOADING = false; DB = load(); render(); }
