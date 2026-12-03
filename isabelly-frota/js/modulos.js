@@ -668,12 +668,15 @@ function painelPrevisaoHTML() {
 
 /* ================= Logo da empresa ================= */
 async function logoFromFile(file) {
-  const bmp = await createImageBitmap(file), s = Math.min(1, 420 / Math.max(bmp.width, bmp.height));
-  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
-  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
-  let url = cv.toDataURL('image/png');
-  if (url.length > 180e3) url = cv.toDataURL('image/jpeg', 0.88);
-  return url;
+  const bmp = await createImageBitmap(file);
+  // PNG mantém o fundo transparente; diminui até caber (a logo fica salva junto com as configurações)
+  for (const max of [600, 480, 380, 300]) {
+    const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+    const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, cv.width, cv.height);
+    const url = cv.toDataURL('image/png');
+    if (url.length < 300e3 || max === 300) return url;
+  }
 }
 
 /* ================= Dados de exemplo dos módulos novos ================= */

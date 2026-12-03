@@ -353,7 +353,7 @@ td.actions .btn { margin-left: 4px; }
 
 /* ---------- Config: logo ---------- */
 .logo-field { flex-direction: row !important; align-items: center; gap: 16px; }
-.logo-field img { width: 150px; max-height: 90px; object-fit: contain; background: var(--side); border-radius: 8px; padding: 8px; }
+.logo-field img { width: 150px; max-height: 120px; object-fit: contain; background: #f1f1f1; border-radius: 8px; padding: 8px; }
 .logo-field > span { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 @media (max-width: 700px) {
   .ag-row { flex-wrap: wrap; gap: 6px 10px; }

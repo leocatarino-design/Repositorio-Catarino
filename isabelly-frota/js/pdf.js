@@ -33,8 +33,13 @@ async function pdfStart(titulo, linha1, linha2) {
   const S = DB.settings;
   let logo = null;
   try { logo = await logoData(); } catch (e) { }
-  if (logo) { try { doc.addImage(logo, /image\/jpe?g/.test(logo) ? 'JPEG' : 'PNG', 15, 11, 30, 30); } catch (e) { logo = null; } }
-  const x0 = logo ? 50 : 15;
+  if (logo) {
+    try {
+      const pr = doc.getImageProperties(logo), k = Math.min(32 / pr.width, 30 / pr.height), w = pr.width * k, h = pr.height * k;
+      doc.addImage(logo, /image\/jpe?g/.test(logo) ? 'JPEG' : 'PNG', 15 + (32 - w) / 2, 10 + (30 - h) / 2, w, h, 'logo', 'SLOW');
+    } catch (e) { logo = null; }
+  }
+  const x0 = logo ? 52 : 15;
   doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(25);
   const nome = doc.splitTextToSize(pdfTxt(S.empresa), 92);
   doc.text(nome, x0, 18);
