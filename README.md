@@ -41,6 +41,10 @@ O programa fica na pasta [`isabelly-frota/`](isabelly-frota/). Funciona no compu
 | **Documentos** | Laudo do munck, ART, NR-12, CRLV, seguro, tacógrafo, ANTT; CNH, NR-11, toxicológico e ASO dos operadores. Quadro de vencimentos por caminhão e motorista, alertas e arquivo anexado (PDF ou foto). |
 | **Recibo em PDF** | Recibo ou cobrança em PDF com a logo. |
 | **Anexos** | Nota, comprovante e fotos em serviços, manutenções, despesas, contratos e documentos (na versão online). |
+| **PDFs profissionais** | Orçamento, cobrança e recibo com a fonte Poppins, cartões de cliente e serviço, tabela de itens, quadro de totais e campo de aceite. O recibo traz o valor por extenso. |
+| **Pix com QR Code** | A cobrança em PDF traz o QR Code Pix já com o valor, e o WhatsApp leva o "Pix copia e cola". |
+| **Relatório gerencial em PDF** | Em Relatórios: faturamento, custos, lucro por caminhão, para onde foi o dinheiro, principais clientes e contas a receber. |
+| **Primeiro acesso** | Assistente para a empresa nova configurar nome, CNPJ, Pix, logo e cor da marca. A cor muda o sistema e os PDFs. |
 | **Marca da empresa** | Logo, CNPJ, endereço, e-mail, frase e condições do orçamento em Configurações. Dá para usar o sistema para qualquer empresa de munck ou transporte. |
 
 O Painel também mostra a agenda dos próximos 7 dias e a previsão de caixa do mês.

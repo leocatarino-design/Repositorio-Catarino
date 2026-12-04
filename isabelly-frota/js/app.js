@@ -41,6 +41,7 @@ function blank() {
     settings: {
       empresa: 'Isabelly Transportes e Locações de Munck', telefone: '(21) 96439-5590', pix: '', cidade: 'Rio de Janeiro - RJ',
       impostoNF: 0, alertaDias: 15, alertaKm: 1000, valorHora: 0, valorDiaria: 0,
+      cor: '#c8101a', pixTipo: '', pixNome: '', pixCidade: '',
       cnpj: '', endereco: '', email: '', slogan: 'Força, segurança e confiança em cada elevação!', logo: '',
       validadeOrcamento: 15, condicoesOrcamento: 'Pagamento: 50% na aprovação e 50% na conclusão do serviço, via Pix ou transferência.\nHora mínima de 4 horas. A hora é contada da saída à volta do equipamento.\nAcesso ao local, nivelamento do solo e autorizações por conta do contratante.'
     }
@@ -339,19 +340,19 @@ function cobrancaMsg(d) {
   const lines = d.list.slice().sort((a, b) => a.data.localeCompare(b.data))
     .map(s => `• ${fmtDate(s.data)}${s.local ? ' – ' + s.local : ''}: ${money(s.total)}${s.nf === 'com' && s.nfNumero ? ' (NF ' + s.nfNumero + ')' : ''}`);
   return `Olá, ${c.nome}! Aqui é da ${S.empresa}.\n\nSegue o resumo dos serviços de munck em aberto:\n${lines.join('\n')}\n\n*Total: ${money(d.total)}*` +
-    (S.pix ? `\n\nChave Pix: ${S.pix}` : '') + `\n\nQualquer dúvida estamos à disposição. Obrigado!`;
+    (S.pix ? `\n\nChave Pix: ${S.pix}\nPix copia e cola (já com o valor):\n${pixPayload(d.total, 'C' + String(d.cliente).slice(0, 20))}` : '') + `\n\nQualquer dúvida estamos à disposição. Obrigado!`;
 }
 
 function reciboTexto(s) {
   const c = byId('clients', s.cliente) || {}, S = DB.settings, t = byId('trucks', s.caminhao) || {}, pago = s.situacao === 'pago';
   return `*${pago ? 'RECIBO' : 'SERVIÇO / COBRANÇA'} — ${S.empresa}*\nCliente: ${c.nome || ''}\nData: ${fmtDate(s.data)}\nLocal: ${s.local || '—'}\nCaminhão: ${t.placa || ''}\n${svcCobranca(s)}` +
     (num(s.pedagio) ? `\nPedágio: ${money(s.pedagio)}` : '') + (num(s.adicionais) ? `\nAdicionais: ${money(s.adicionais)}` : '') + (num(s.desconto) ? `\nDesconto: -${money(s.desconto)}` : '') +
-    `\n*Total: ${money(s.total)}*\n${pago ? 'PAGO' + (s.dataPagamento ? ' em ' + fmtDate(s.dataPagamento) : '') : 'Pendente' + (s.vencimento ? ' — vencimento ' + fmtDate(s.vencimento) : '') + (S.pix ? '\nPix: ' + S.pix : '')}`;
+    `\n*Total: ${money(s.total)}*\n${pago ? 'PAGO' + (s.dataPagamento ? ' em ' + fmtDate(s.dataPagamento) : '') : 'Pendente' + (s.vencimento ? ' — vencimento ' + fmtDate(s.vencimento) : '') + (S.pix ? '\n\nPix: ' + S.pix + '\nPix copia e cola:\n' + pixPayload(s.total, 'S' + s.id) : '')}`;
 }
 function recibo(s) {
   const c = byId('clients', s.cliente) || {}, pago = s.situacao === 'pago', txt = reciboTexto(s);
   showInfo(pago ? 'Recibo' : 'Cobrança', `<div class="send-box"><div><b>${esc(c.nome || '')}</b><br><span class="muted">${fmtDate(s.data)} · ${esc(s.local || '')}</span></div><div class="send-total">${money(s.total)}</div></div>
-    <ol class="steps"><li><b>Baixe o ${pago ? 'recibo' : 'demonstrativo de cobrança'} em PDF</b> com a logo da empresa.<br><button type="button" class="btn primary" id="recDl">⬇️ Baixar PDF</button></li>
+    <ol class="steps"><li><b>Baixe o ${pago ? 'recibo' : 'demonstrativo de cobrança'} em PDF</b> com a logo da empresa${!pago && DB.settings.pix ? ' e o QR Code Pix para o cliente pagar' : ''}.<br><button type="button" class="btn primary" id="recDl">⬇️ Baixar PDF</button></li>
     <li><b>Mande no WhatsApp do cliente</b> e anexe o PDF (📎 → Documento).<br><a class="btn wa" target="_blank" rel="noopener" href="${waLink(c.telefone, txt)}">Enviar no WhatsApp</a></li></ol>
     <pre class="msg-prev">${esc(txt)}</pre>`);
   $('#recDl').onclick = () => savePDF(pdfServico, s, `${pago ? 'recibo' : 'cobranca'}-${fileSlug(c.nome || 'cliente')}-${s.data}.pdf`);
@@ -669,7 +670,7 @@ function listView(c, cfg) {
 
 /* ================= Gráfico ================= */
 function barChart(data) {
-  if (!data.length) return '<div class="empty">Sem dados</div>';
+  if (!data.length || data.every(d => !d.fat && !d.custos)) return '<div class="empty" style="padding:60px 0">O gráfico aparece quando houver serviços e despesas lançados.</div>';
   const W = 760, H = 270, L = 58, R = 12, T = 14, B = 34, w = W - L - R, h = H - T - B;
   const hi = Math.max(1, ...data.map(d => Math.max(d.fat, d.custos, d.lucro)));
   const lo = Math.min(0, ...data.map(d => d.lucro));
@@ -686,15 +687,15 @@ function barChart(data) {
   const pts = [];
   data.forEach((d, i) => {
     const cx = L + gw * i + gw / 2;
-    const bar = (v, x, col, lbl) => { const y0 = y(0), y1 = y(Math.max(0, v)); return `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(0, y0 - y1)}" rx="3" fill="${col}"><title>${lbl}: ${money(v)}</title></rect>`; };
-    g += bar(d.fat, cx - bw - 1, '#c8101a', d.label + ' — Faturamento') + bar(d.custos, cx + 1, '#3a3a3a', d.label + ' — Custos');
+    const bar = (v, x, col, lbl) => { const y0 = y(0), y1 = y(Math.max(0, v)); return `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(0, y0 - y1)}" rx="3" style="fill:${col}"><title>${lbl}: ${money(v)}</title></rect>`; };
+    g += bar(d.fat, cx - bw - 1, 'var(--red)', d.label + ' — Faturamento') + bar(d.custos, cx + 1, '#3a3a3a', d.label + ' — Custos');
     g += `<text x="${cx}" y="${H - 12}" font-size="13" fill="#555" text-anchor="middle">${esc(d.label)}</text>`;
     pts.push([cx, y(d.lucro), d]);
   });
   g += `<polyline points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}" fill="none" stroke="#1f8a4c" stroke-width="2.5"/>`;
   g += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#fff" stroke="#1f8a4c" stroke-width="2.5"><title>${p[2].label} — Lucro: ${money(p[2].lucro)}</title></circle>`).join('');
   return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de faturamento, custos e lucro">${g}</svg>
-  <div class="legend"><span><i style="background:#c8101a"></i>Faturamento</span><span><i style="background:#3a3a3a"></i>Custos</span><span><i style="background:#1f8a4c;height:4px;vertical-align:3px"></i>Lucro líquido</span></div></div>`;
+  <div class="legend"><span><i style="background:var(--red)"></i>Faturamento</span><span><i style="background:#3a3a3a"></i>Custos</span><span><i style="background:#1f8a4c;height:4px;vertical-align:3px"></i>Lucro líquido</span></div></div>`;
 }
 
 function buckets(mode, from, to) {
@@ -716,7 +717,7 @@ function lastMonths(n, tid) {
   return buckets('month', from, today()).map(b => ({ ...stats(b, tid), label: b.label }));
 }
 
-function bars(items, color = '#c8101a') {
+function bars(items, color = 'var(--red)') {
   const max = Math.max(1, ...items.map(i => Math.abs(i.v)));
   return items.map(i => `<div class="bar-row"><span class="name">${i.name}</span><span class="track"><span class="fill" style="width:${Math.abs(i.v) / max * 100}%;background:${i.color || color}"></span></span><span class="v">${i.fmt ? i.fmt(i.v) : money(i.v)}</span></div>`).join('');
 }
@@ -765,9 +766,7 @@ function pgPainel() {
   if (LOADING) { $('#view').innerHTML = '<div class="card"><div class="empty">⏳ Carregando os dados da nuvem…</div></div>'; return; }
   const noData = !DB.trucks.length && !DB.services.length;
   $('#view').innerHTML = `
-  ${noData ? `<div class="card" style="border-left:4px solid var(--red)"><h3>Bem-vindo! 👋</h3>
-    <p style="margin:0 0 10px">Para começar: <b>1)</b> cadastre os <a href="#caminhoes">caminhões</a>, <b>2)</b> os <a href="#motoristas">motoristas</a> e <a href="#clientes">clientes</a>, <b>3)</b> lance os <a href="#servicos">serviços</a>, abastecimentos e despesas.</p>
-    <button class="btn ghost" id="demoBtn">Carregar dados de exemplo para testar</button></div>` : ''}
+  ${noData ? onboardingHTML() : ''}
   <div class="kpis">${kp.join('')}</div>
   <div class="grid two">
     <div class="card"><h3>Faturamento × custos <span class="sub">últimos 6 meses</span></h3>${barChart(lastMonths(6))}</div>
@@ -789,6 +788,7 @@ function pgPainel() {
     </div>
   </div>`;
   $('#demoBtn')?.addEventListener('click', loadDemo);
+  if (noData) wireOnboarding();
   $('#view').onclick = e => { const g = e.target.closest('[data-ag]'); if (g) agendaAcoes(byId('agenda', g.dataset.ag)); };
 }
 
@@ -1042,7 +1042,7 @@ let REP = { mode: 'week', truck: '' };
 function pgRelatorios() {
   $('#view').innerHTML = `<div class="toolbar"><div class="seg" id="repMode"><button data-v="week" class="${REP.mode === 'week' ? 'on' : ''}">Semanal</button><button data-v="month" class="${REP.mode === 'month' ? 'on' : ''}">Mensal</button></div>
     <select id="repTruck"><option value="">Frota inteira</option>${optList('trucks', t => t.placa)}</select><span class="grow"></span>
-    <button class="btn ghost" id="repCsv">Exportar planilha (CSV)</button>${IN_ARTIFACT ? '' : '<button class="btn ghost" id="repPrint">🖨️ Imprimir</button>'}</div>
+    <button class="btn primary" id="repPdf">📄 Relatório em PDF</button><button class="btn ghost" id="repCsv">Planilha (CSV)</button></div>
     <div id="repBody"></div>`;
   $('#repTruck').value = REP.truck;
   const draw = () => {
@@ -1077,7 +1077,11 @@ function pgRelatorios() {
   };
   $('#repMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; REP.mode = b.dataset.v; $$('#repMode button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
   $('#repTruck').oninput = e => { REP.truck = e.target.value; draw(); };
-  $('#repPrint')?.addEventListener('click', () => print());
+  $('#repPdf').onclick = () => {
+    const r = range(), all = DB.services.map(x => x.data).sort();
+    const rr = { from: r.from === '0000-01-01' ? (all[0] || today()) : r.from, to: r.to > today() ? today() : r.to };
+    savePDF(pdfRelatorio, rr, `relatorio-${fileSlug(periodText())}-${today()}.pdf`, periodText());
+  };
   $('#repCsv').onclick = () => {
     const keys = ['label', 'servicos', 'horas', 'diarias', 'fat', 'nf', 'snf', 'recebido', 'pendente', 'diesel', 'manut', 'desp', 'mot', 'imp', 'lucro'];
     const head = ['Período', 'Serviços', 'Horas', 'Diárias', 'Faturamento', 'Com NF', 'Sem NF', 'Recebido', 'Pendente', 'Diesel', 'Manutenção', 'Despesas', 'Motoristas', 'Impostos', 'Lucro líquido'];
@@ -1129,7 +1133,10 @@ function pgConfig() {
       <div class="field"><label>E-mail</label><input name="email" type="email" value="${esc(S.email || '')}"></div>
       <div class="field full"><label>Endereço</label><input name="endereco" value="${esc(S.endereco || '')}"></div>
       <div class="field full"><label>Chave Pix (aparece na cobrança e no recibo)</label><input name="pix" value="${esc(S.pix)}"></div>
+      <div class="field"><label>Tipo da chave Pix</label><select name="pixTipo">${[['', 'Descobrir sozinho'], ['cpf', 'CPF / CNPJ'], ['celular', 'Celular'], ['email', 'E-mail'], ['aleatoria', 'Chave aleatória']].map(([v, l]) => `<option value="${v}"${(S.pixTipo || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select><span class="hint">Usado no QR Code Pix da cobrança.</span></div>
+      <div class="field"><label>Nome do titular do Pix (opcional)</label><input name="pixNome" value="${esc(S.pixNome || '')}" placeholder="${esc(S.empresa)}"></div>
       <div class="field full"><label>Frase da empresa (rodapé dos PDFs)</label><input name="slogan" value="${esc(S.slogan || '')}"></div>
+      <div class="field"><label>Cor da marca</label><span class="color-pick"><input type="color" name="cor" value="${esc(S.cor || '#c8101a')}"><span class="hint">Usada no sistema e nos PDFs.</span></span></div>
       <div class="form-section">Logo (aparece no menu, nos orçamentos e recibos)</div>
       <div class="field full logo-field"><img src="${esc(S.logo || 'assets/logo.png')}" alt="Logo atual" id="logoPrev">
         <span><label class="btn ghost sm">Trocar logo<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden></label>
@@ -1184,7 +1191,7 @@ function pgConfig() {
   $('#logoRm')?.addEventListener('click', () => { S.logo = ''; save(); render(); });
   $('#bkExport').onclick = () => {
     DB.settings.ultimoBackup = today(); save();
-    download(`backup-isabelly-frota-${today()}.json`, JSON.stringify(DB, null, 1), 'application/json');
+    download(`backup-${fileSlug(DB.settings.empresa) || 'frota'}-${today()}.json`, JSON.stringify(DB, null, 1), 'application/json');
     render();
   };
   $('#bkImport').onchange = e => {
@@ -1316,7 +1323,50 @@ const PAGES = {
   config: { t: 'Configurações', i: '⚙️', f: pgConfig, g: 'Cadastros' },
 };
 
+function applyBrand() {
+  const c = hexRGB(DB.settings.cor), st = document.documentElement.style;
+  if (!c) { ['--red', '--red-dark', '--red-soft'].forEach(v => st.removeProperty(v)); return; }
+  st.setProperty('--red', `rgb(${c})`); st.setProperty('--red-dark', `rgb(${mix(c, 0, 0.3)})`); st.setProperty('--red-soft', `rgb(${mix(c, 255, 0.9)})`);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', DB.settings.cor);
+}
+function onboardingHTML() {
+  const S = DB.settings, done = S.setupOk;
+  return `<div class="card onboard">
+    <div class="onb-head"><div><h3>${done ? 'Tudo pronto para começar' : 'Bem-vindo! Vamos deixar o sistema com a cara da sua empresa'}</h3>
+      <p class="muted">${done ? 'Cadastre os caminhões, motoristas e clientes — ou importe tudo de uma planilha Excel.' : 'Esses dados aparecem nos orçamentos, recibos e cobranças em PDF. Dá para mudar depois em Configurações.'}</p></div>
+      <span class="onb-step">${done ? 'Passo 2 de 2' : 'Passo 1 de 2'}</span></div>
+    ${done ? `<div class="onb-next">
+      <a class="onb-tile" href="#caminhoes"><b>🚛 Caminhões</b><span>placa, modelo, munck</span></a>
+      <a class="onb-tile" href="#motoristas"><b>👷 Motoristas</b><span>contato e forma de pagamento</span></a>
+      <a class="onb-tile" href="#clientes"><b>🤝 Clientes</b><span>ou importe do Excel</span></a>
+      <a class="onb-tile" href="#orcamentos"><b>📝 Primeiro orçamento</b><span>PDF com a sua logo</span></a></div>
+      <div class="toolbar" style="margin:14px 0 0"><button class="btn ghost" id="demoBtn">Ver o sistema com dados de exemplo</button></div>`
+    : `<form id="onbForm"><div class="form-grid">
+      <div class="field full req"><label>Nome da empresa</label><input name="empresa" value="${esc(S.empresa)}" required></div>
+      <div class="field"><label>CNPJ / CPF</label><input name="cnpj" value="${esc(S.cnpj || '')}"></div>
+      <div class="field"><label>Telefone / WhatsApp</label><input name="telefone" value="${esc(S.telefone || '')}"></div>
+      <div class="field"><label>Cidade</label><input name="cidade" value="${esc(S.cidade || '')}"></div>
+      <div class="field"><label>Chave Pix</label><input name="pix" value="${esc(S.pix || '')}" placeholder="para o QR Code da cobrança"></div>
+      <div class="field full logo-field"><img src="${esc(S.logo || 'assets/logo.png')}" alt="Logo" id="onbLogoPrev"><span><label class="btn ghost sm">Enviar a logo<input type="file" id="onbLogo" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <label class="color-pick">Cor da marca <input type="color" name="cor" value="${esc(S.cor || '#c8101a')}"></label><span class="hint">PNG sem fundo fica melhor.</span></span></div>
+    </div><div class="form-actions"><button type="button" class="btn ghost" id="demoBtn">Só quero ver com dados de exemplo</button><button class="btn primary">Salvar e continuar</button></div></form>`}
+  </div>`;
+}
+function wireOnboarding() {
+  const f = $('#onbForm'); if (!f) return;
+  f.onsubmit = e => {
+    e.preventDefault();
+    for (const [k, v] of new FormData(f)) DB.settings[k] = String(v).trim();
+    DB.settings.setupOk = true; save(); toast('Dados da empresa salvos'); render();
+  };
+  $('#onbLogo').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try { DB.settings.logo = await logoFromFile(file); $('#onbLogoPrev').src = DB.settings.logo; save(); toast('Logo enviada'); } catch (err) { toast('Não foi possível ler a imagem'); }
+  };
+}
+
 function render() {
+  applyBrand();
   const key = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'painel';
   const P = PAGES[key];
   const badge = LOADING ? {} : { receber: debtors().length, manutencao: maintSchedule().filter(x => x.lvl !== 'green').length, ...extraBadges() };

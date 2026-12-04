@@ -361,3 +361,16 @@ td.actions .btn { margin-left: 4px; }
   .ag-row .tag { margin-left: auto; }
   .logo-field { flex-direction: column !important; align-items: flex-start; }
 }
+
+/* ---------- Primeiro acesso ---------- */
+.onboard { border-top: 4px solid var(--red); }
+.onb-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.onb-head h3 { margin: 0 0 4px; font-size: 18px; }
+.onb-head p { margin: 0 0 14px; }
+.onb-step { background: var(--red-soft); color: var(--red); font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+.onb-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.onb-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none; }
+.onb-tile:hover { border-color: var(--red); background: var(--red-soft); }
+.onb-tile span { color: var(--muted); font-size: 13px; }
+.color-pick { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.color-pick input[type=color] { width: 44px; height: 32px; padding: 2px; border-radius: 6px; cursor: pointer; }
