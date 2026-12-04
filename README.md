@@ -34,6 +34,7 @@ O programa fica na pasta [`isabelly-frota/`](isabelly-frota/). Funciona no compu
 
 | Módulo | O que faz |
 |---|---|
+| **Recibo automático por e-mail** | Ao clicar em “Recebi”, o recibo em PDF (com a logo) vai sozinho para o e-mail do cliente pelo Gmail conectado ao claude.ai, e aparece o WhatsApp com o recibo pronto. Cobranças também podem ser enviadas por e-mail com o Pix copia e cola. Liga/desliga em Configurações → Automação. |
 | **Orçamentos** | Orçamento numerado em PDF com a logo, enviado pelo WhatsApp. Quando o cliente aprova, vira agendamento ou serviço com um clique. Cliente novo pode ser cadastrado no próprio orçamento. |
 | **Agenda** | Grade semanal por caminhão. Avisa conflito de caminhão, motorista ou caminhão locado. Manda a ordem de serviço ao motorista e a confirmação ao cliente pelo WhatsApp. "Concluir" lança o serviço já preenchido. |
 | **Contratos mensais** | Locação de caminhão com valor fixo, dia de vencimento, franquia de horas e valor da hora excedente. Gera a cobrança do mês (com proporcional no primeiro e no último mês), que entra em A receber. |

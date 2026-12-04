@@ -42,7 +42,7 @@ function blank() {
       empresa: 'Isabelly Transportes e Locações de Munck', telefone: '(21) 96439-5590', pix: '', cidade: 'Rio de Janeiro - RJ',
       impostoNF: 0, alertaDias: 15, alertaKm: 1000, valorHora: 0, valorDiaria: 0,
       cor: '#c8101a', pixTipo: '', pixNome: '', pixCidade: '',
-      cnpj: '', endereco: '', email: '', slogan: 'Força, segurança e confiança em cada elevação!', logo: '',
+      cnpj: '', endereco: '', email: '', slogan: 'Força, segurança e confiança em cada elevação!', logo: '', reciboEmail: 'auto',
       validadeOrcamento: 15, condicoesOrcamento: 'Pagamento: 50% na aprovação e 50% na conclusão do serviço, via Pix ou transferência.\nHora mínima de 4 horas. A hora é contada da saída à volta do equipamento.\nAcesso ao local, nivelamento do solo e autorizações por conta do contratante.'
     }
   };
@@ -353,9 +353,15 @@ function recibo(s) {
   const c = byId('clients', s.cliente) || {}, pago = s.situacao === 'pago', txt = reciboTexto(s);
   showInfo(pago ? 'Recibo' : 'Cobrança', `<div class="send-box"><div><b>${esc(c.nome || '')}</b><br><span class="muted">${fmtDate(s.data)} · ${esc(s.local || '')}</span></div><div class="send-total">${money(s.total)}</div></div>
     <ol class="steps"><li><b>Baixe o ${pago ? 'recibo' : 'demonstrativo de cobrança'} em PDF</b> com a logo da empresa${!pago && DB.settings.pix ? ' e o QR Code Pix para o cliente pagar' : ''}.<br><button type="button" class="btn primary" id="recDl">⬇️ Baixar PDF</button></li>
-    <li><b>Mande no WhatsApp do cliente</b> e anexe o PDF (📎 → Documento).<br><a class="btn wa" target="_blank" rel="noopener" href="${waLink(c.telefone, txt)}">Enviar no WhatsApp</a></li></ol>
+    <li><b>Mande no WhatsApp do cliente</b> e anexe o PDF (📎 → Documento).<br><a class="btn wa" target="_blank" rel="noopener" href="${waLink(c.telefone, txt)}">Enviar no WhatsApp</a></li>
+    ${mailOn() ? `<li><b>Ou mande por e-mail</b>, já com o PDF anexado${s.emailEnviado ? ` <span class="muted">(último envio ${fmtDate(s.emailEnviado)})</span>` : ''}.<br><span class="inline-mail"><input type="email" id="recMail" placeholder="e-mail do cliente" value="${esc(c.email || '')}"><button type="button" class="btn primary" id="recSend">📧 Enviar por e-mail</button></span></li>` : ''}</ol>
     <pre class="msg-prev">${esc(txt)}</pre>`);
   $('#recDl').onclick = () => savePDF(pdfServico, s, `${pago ? 'recibo' : 'cobranca'}-${fileSlug(c.nome || 'cliente')}-${s.data}.pdf`);
+  $('#recSend')?.addEventListener('click', e => {
+    const para = $('#recMail').value.trim();
+    if (!validEmail(para)) { toast('Digite um e-mail válido'); $('#recMail').focus(); return; }
+    enviarComBotao(e.target, [s], para, byId('clients', s.cliente));
+  });
 }
 
 /* ================= Cadastros (definição dos formulários) ================= */
@@ -823,12 +829,13 @@ function marcarPago(list) {
   const tot = sum(list, 'total');
   showInfo('Registrar pagamento', `<p>${list.length} serviço(s) — <b>${money(tot)}</b></p>
     <div class="form-grid"><div class="field"><label>Data do pagamento</label><input type="date" id="pgData" value="${today()}"></div>
-    <div class="field"><label>Forma de pagamento</label><select id="pgForma">${PAY.map(p => `<option>${p}</option>`).join('')}</select></div></div>`);
+    <div class="field"><label>Forma de pagamento</label><select id="pgForma">${PAY.map(p => `<option>${p}</option>`).join('')}</select></div></div>
+    ${mailAuto() ? (() => { const ems = [...new Set(list.map(x => (byId('clients', x.cliente) || {}).email).filter(validEmail))]; return ems.length ? `<p class="auto-status ok">📧 O recibo em PDF vai sozinho por e-mail para <b>${esc(ems.join(', '))}</b>.</p>` : '<p class="auto-status warn">📧 Cliente sem e-mail no cadastro — depois de confirmar você pode digitar o e-mail ou mandar no WhatsApp.</p>'; })() : ''}`);
   $('.form-actions', form).insertAdjacentHTML('beforeend', '<button type="button" class="btn green" id="pgOk">Confirmar pagamento</button>');
   $('#pgOk').onclick = () => {
     const dt = $('#pgData').value || today(), fm = $('#pgForma').value;
     list.forEach(s => { s.situacao = 'pago'; s.dataPagamento = dt; s.formaPagamento = fm; });
-    save(); closeModal(); toast('Pagamento registrado!'); render();
+    save(); closeModal(); render(); aposPagamento(list);
   };
 }
 
@@ -1156,6 +1163,7 @@ function pgConfig() {
       <div class="field"><label>Avisar manutenção com quantos KM de antecedência</label><input type="number" name="alertaKm" value="${esc(S.alertaKm)}"></div>
     </div><div class="form-actions"><button class="btn primary">Salvar configurações</button></div></form>
   </div>
+  ${mailStatusHTML()}
   <div class="card"><h3>Importar do Excel</h3>
     <p class="muted" style="margin-top:0">Traga clientes, caminhões, motoristas, serviços, abastecimentos, manutenções e despesas de uma planilha (.xlsx, .xls, .csv). O sistema reconhece as colunas pelo nome — você confere numa prévia antes de importar. Quem já existe (mesmo CPF/CNPJ, placa ou nome) é atualizado, não duplicado.</p>
     <div class="toolbar" style="margin:0">
@@ -1188,6 +1196,7 @@ function pgConfig() {
     const f = e.target.files[0]; if (!f) return;
     try { S.logo = await logoFromFile(f); save(); toast('Logo atualizada'); render(); } catch (err) { toast('Não foi possível ler a imagem'); }
   };
+  wireMailConfig();
   $('#logoRm')?.addEventListener('click', () => { S.logo = ''; save(); render(); });
   $('#bkExport').onclick = () => {
     DB.settings.ultimoBackup = today(); save();
@@ -1413,6 +1422,7 @@ initPeriod();
 render();
 if (IN_ARTIFACT) {
   window.claude.use('assets').then(a => { ASSETS = a || null; }).catch(() => { });
+  initMail();
   window.claude.use('db').then(db => {
     if (db) startCloud(db);
     else { LOADING = false; DB = load(); render(); }
