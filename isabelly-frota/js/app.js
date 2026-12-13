@@ -755,6 +755,7 @@ function truckResultTable(r) {
 }
 
 function pgPainel() {
+  if (!isAdmin()) return pgPainelPerfil();
   const r = range(), s = stats(r), deb = debtors(), totPend = sum(deb, 'total'), al = alerts();
   const venc = sum(deb, 'vencido');
   const kp = [
@@ -1164,15 +1165,7 @@ function pgConfig() {
     </div><div class="form-actions"><button class="btn primary">Salvar configurações</button></div></form>
   </div>
   ${mailStatusHTML()}
-  <div class="card"><h3>Importar do Excel</h3>
-    <p class="muted" style="margin-top:0">Traga clientes, caminhões, motoristas, serviços, abastecimentos, manutenções e despesas de uma planilha (.xlsx, .xls, .csv). O sistema reconhece as colunas pelo nome — você confere numa prévia antes de importar. Quem já existe (mesmo CPF/CNPJ, placa ou nome) é atualizado, não duplicado.</p>
-    <div class="toolbar" style="margin:0">
-      <select id="impTypeCfg">${IMP_ORDER.map(k => `<option value="${k}">${IMP[k].sheet}</option>`).join('')}</select>
-      <button class="btn primary" id="impCfg">📥 Escolher planilha</button>
-      <button class="btn ghost" id="impModelo">Baixar planilha modelo</button>
-    </div>
-    <p class="muted" style="margin-bottom:0">Dica: a planilha modelo tem uma aba para cada cadastro, com uma linha de exemplo. Pode colar seus dados nela e importar.</p>
-  </div>
+  ${acessoHTML()}
   <div class="card"><h3>Backup e planilhas</h3>
     <p class="muted" style="margin-top:0">${CLOUD ? `Os dados ficam salvos <b>na nuvem</b> (${counts} registros) e aparecem em qualquer aparelho que abrir este link. Mesmo assim, baixe um backup de vez em quando.` : `Os dados ficam salvos <b>neste aparelho/navegador</b> (${counts} registros). Faça backup com frequência e guarde no Google Drive ou WhatsApp. Para usar em outro aparelho, baixe o backup aqui e restaure lá.`}</p>
     <div class="toolbar" style="margin:0">
@@ -1183,9 +1176,18 @@ function pgConfig() {
     </div>
     ${S.ultimoBackup ? `<p class="muted">Último backup: ${fmtDate(S.ultimoBackup)}</p>` : ''}
   </div>
-  <div class="card"><h3>Outros</h3><div class="toolbar" style="margin:0">
+  <details class="card advanced"><summary>Avançado <span class="sub">importar planilhas, dados de exemplo, apagar tudo</span></summary>
+    <h3 style="margin-top:14px">Importar do Excel</h3>
+    <p class="muted" style="margin-top:0">Traga clientes, caminhões, motoristas, serviços, abastecimentos, manutenções e despesas de uma planilha (.xlsx, .xls, .csv). O sistema reconhece as colunas pelo nome — você confere numa prévia antes de importar. Quem já existe (mesmo CPF/CNPJ, placa ou nome) é atualizado, não duplicado.</p>
+    <div class="toolbar" style="margin:0">
+      <select id="impTypeCfg">${IMP_ORDER.map(k => `<option value="${k}">${IMP[k].sheet}</option>`).join('')}</select>
+      <button class="btn primary" id="impCfg">📥 Escolher planilha</button>
+      <button class="btn ghost" id="impModelo">Baixar planilha modelo</button>
+    </div>
+    <p class="muted" style="margin-bottom:0">Dica: a planilha modelo tem uma aba para cada cadastro, com uma linha de exemplo. Pode colar seus dados nela e importar.</p>
+    <h3 style="margin-top:18px">Outros</h3><div class="toolbar" style="margin:0">
     <button class="btn ghost" id="demoBtn">Carregar dados de exemplo</button>
-    <button class="btn danger" id="wipe">Apagar todos os dados</button></div></div>`;
+    <button class="btn danger" id="wipe">Apagar todos os dados</button></div></details>`;
   $('#cfgForm').onsubmit = e => {
     e.preventDefault();
     const fd = new FormData(e.target);
@@ -1197,6 +1199,7 @@ function pgConfig() {
     try { S.logo = await logoFromFile(f); save(); toast('Logo atualizada'); render(); } catch (err) { toast('Não foi possível ler a imagem'); }
   };
   wireMailConfig();
+  wireAcesso();
   $('#logoRm')?.addEventListener('click', () => { S.logo = ''; save(); render(); });
   $('#bkExport').onclick = () => {
     DB.settings.ultimoBackup = today(); save();
@@ -1376,18 +1379,19 @@ function wireOnboarding() {
 
 function render() {
   applyBrand();
-  const key = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'painel';
+  let key = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'painel';
+  if (!podeVer(key)) key = 'painel';
   const P = PAGES[key];
   const badge = LOADING ? {} : { receber: debtors().length, manutencao: maintSchedule().filter(x => x.lvl !== 'green').length, ...extraBadges() };
-  let lastG = '';
-  $('#nav').innerHTML = Object.entries(PAGES).map(([k, p]) => {
-    const head = p.g !== lastG ? `<div class="nav-group">${p.g}</div>` : ''; lastG = p.g;
-    return `${head}<a href="#${k}" class="${k === key ? 'active' : ''}"><span class="ico">${p.i}</span>${p.t}${badge[k] ? `<span class="badge">${badge[k]}</span>` : ''}</a>`;
-  }).join('');
+  $('#nav').innerHTML = navHTML(key, badge);
+  const st = subtabsHTML(key, badge), sb = $('#subtabs');
+  sb.innerHTML = st; sb.hidden = !st;
+  $('#perfilFoot').innerHTML = perfilFootHTML();
+  initBusca();
   const lg = DB.settings.logo || 'assets/logo.png', im = $('.brand img');
   if (im && im.getAttribute('src') !== lg) im.setAttribute('src', lg);
-  $('#pageTitle').textContent = P.t;
-  $('#periodBox').style.visibility = P.p ? 'visible' : 'hidden';
+  $('#pageTitle').textContent = secaoDe(key) ? SECOES[secaoDe(key)].t : P.t;
+  $('#periodBox').style.visibility = P.p && (isAdmin() || key !== 'painel') ? 'visible' : 'hidden';
   $('#view').onclick = null;
   if (LOADING && key !== 'painel') $('#view').innerHTML = '<div class="card"><div class="empty">⏳ Carregando os dados da nuvem…</div></div>';
   else P.f();
@@ -1410,6 +1414,7 @@ function initPeriod() {
 
 document.addEventListener('click', e => {
   if (e.target.closest('[data-close]') || e.target.id === 'modal') closeModal();
+  if (e.target.closest('#perfilBtn')) trocarPerfil();
   if (e.target.closest('#menuBtn')) document.body.classList.toggle('menu-open');
   else if (e.target.closest('#nav a') || (!e.target.closest('#sidebar') && document.body.classList.contains('menu-open'))) document.body.classList.remove('menu-open');
 });

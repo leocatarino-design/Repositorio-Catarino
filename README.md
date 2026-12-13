@@ -34,6 +34,9 @@ O programa fica na pasta [`isabelly-frota/`](isabelly-frota/). Funciona no compu
 
 | Módulo | O que faz |
 |---|---|
+| **Menu enxuto** | 10 entradas: Frota (caminhões, motoristas, documentos, diesel, manutenção) e Financeiro (despesas, contas fixas, pagamento de motoristas, relatórios) viraram abas. |
+| **Perfis de uso** | Administrador (vê tudo), Escritório (sem lucro, relatórios e configurações) e Operador/motorista (agenda do dia com mapa, frota, diesel, manutenção). Cada aparelho escolhe o seu no rodapé do menu; voltar para Administrador pede a senha. |
+| **Busca global** | Campo no topo (atalho “/”) que acha cliente, placa, motorista, serviço, orçamento e agendamento. |
 | **Recibo automático por e-mail** | Ao clicar em “Recebi”, o recibo em PDF (com a logo) vai sozinho para o e-mail do cliente pelo Gmail conectado ao claude.ai, e aparece o WhatsApp com o recibo pronto. Cobranças também podem ser enviadas por e-mail com o Pix copia e cola. Liga/desliga em Configurações → Automação. |
 | **Orçamentos** | Orçamento numerado em PDF com a logo, enviado pelo WhatsApp. Quando o cliente aprova, vira agendamento ou serviço com um clique. Cliente novo pode ser cadastrado no próprio orçamento. |
 | **Agenda** | Grade semanal por caminhão. Avisa conflito de caminhão, motorista ou caminhão locado. Manda a ordem de serviço ao motorista e a confirmação ao cliente pelo WhatsApp. "Concluir" lança o serviço já preenchido. |

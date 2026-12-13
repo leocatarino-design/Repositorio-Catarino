@@ -385,3 +385,57 @@ td.actions .btn { margin-left: 4px; }
 .auto-list li.warn { background: #fff5e0; border-color: #f2d9a6; }
 .inline-mail { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .inline-mail input { flex: 1 1 200px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line, #d1d5db); border-radius: 8px; font: inherit; }
+
+/* Abas de seção (Frota / Financeiro) */
+#subtabs { display: flex; gap: 6px; padding: 12px 22px 0; overflow-x: auto; scrollbar-width: none; max-width: 1400px; }
+#subtabs[hidden] { display: none; }
+#subtabs a { white-space: nowrap; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid #e3e3e3; color: #333; text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+#subtabs a:hover { border-color: var(--red); }
+#subtabs a.active { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+#subtabs .badge { background: var(--red); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 0 6px; }
+#subtabs a.active .badge { background: #fff; color: var(--red-dark); }
+
+/* Perfil no rodapé do menu */
+#perfilFoot { padding: 0 12px; margin-top: auto; }
+#perfilFoot + .sidebar-foot { margin-top: 0; }
+.perfil-btn { width: 100%; text-align: left; background: #1c1c1c; color: #eee; border: 1px solid #333; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.perfil-btn span { margin-left: auto; font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: .04em; }
+.perfil-btn:hover { border-color: var(--red); }
+.perfis { display: grid; gap: 10px; margin-bottom: 14px; }
+.perfil-opt { text-align: left; background: #fff; border: 2px solid #e5e5e5; border-radius: 12px; padding: 12px 14px; font: inherit; cursor: pointer; display: grid; gap: 3px; }
+.perfil-opt span { color: #666; font-size: 13px; }
+.perfil-opt:hover { border-color: #bbb; }
+.perfil-opt.on { border-color: var(--red); background: var(--red-soft); }
+
+/* Busca global */
+.gsearch { position: relative; flex: 0 1 340px; min-width: 180px; }
+.gsearch input { width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 10px; font: inherit; font-size: 14px; background: #f7f7f7; }
+.gsearch input:focus { outline: none; border-color: var(--red); background: #fff; }
+#gresults { position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: 300px; background: #fff; border: 1px solid #e3e3e3; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.15); max-height: 420px; overflow-y: auto; z-index: 30; padding: 6px; }
+.gres { display: flex; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 8px; font: inherit; cursor: pointer; align-items: center; }
+.gres b { display: block; font-size: 14px; }
+.gres small { color: #777; font-size: 12px; }
+.gres.on, .gres:hover { background: var(--red-soft); }
+.gico { font-size: 18px; width: 24px; text-align: center; }
+.gnone { padding: 12px; color: #888; font-size: 14px; }
+
+/* Painel simplificado (Escritório / Operador) */
+.dia-item { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; cursor: pointer; }
+.dia-item:last-child { border-bottom: 0; }
+.dia-quando { display: grid; min-width: 64px; }
+.dia-quando span { color: #777; font-size: 13px; }
+.dia-txt { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.dia-txt span, .dia-txt small { color: #666; font-size: 13px; }
+.atalhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+
+/* Configurações: área avançada recolhida */
+details.advanced > summary { cursor: pointer; font-weight: 700; font-size: 16px; list-style: none; display: flex; align-items: center; gap: 8px; }
+details.advanced > summary::before { content: '▸'; color: var(--red); transition: transform .15s; }
+details.advanced[open] > summary::before { transform: rotate(90deg); }
+details.advanced > summary::-webkit-details-marker { display: none; }
+details.advanced .sub { font-weight: 400; color: #888; font-size: 13px; }
+
+@media (max-width: 900px) {
+  .gsearch { order: 5; flex: 1 1 100%; }
+  #subtabs { padding: 10px 14px 0; }
+}
