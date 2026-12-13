@@ -34,7 +34,7 @@ O programa fica na pasta [`isabelly-frota/`](isabelly-frota/). Funciona no compu
 
 | Módulo | O que faz |
 |---|---|
-| **Menu enxuto** | 10 entradas: Frota (caminhões, motoristas, documentos, diesel, manutenção) e Financeiro (despesas, contas fixas, pagamento de motoristas, relatórios) viraram abas. |
+| **Menu enxuto** | Frota (caminhões, motoristas, documentos, diesel, manutenção) e Financeiro (despesas, contas fixas, pagamento de motoristas, relatórios) abrem como submenu no menu lateral e têm uma tela-resumo com atalhos. Toda tela interna tem o botão “← Frota” / “← Financeiro”, e a tela-resumo tem “← Painel”. |
 | **Perfis de uso** | Administrador (vê tudo), Escritório (sem lucro, relatórios e configurações) e Operador/motorista (agenda do dia com mapa, frota, diesel, manutenção). Cada aparelho escolhe o seu no rodapé do menu; voltar para Administrador pede a senha. |
 | **Busca global** | Campo no topo (atalho “/”) que acha cliente, placa, motorista, serviço, orçamento e agendamento. |
 | **Recibo automático por e-mail** | Ao clicar em “Recebi”, o recibo em PDF (com a logo) vai sozinho para o e-mail do cliente pelo Gmail conectado ao claude.ai, e aparece o WhatsApp com o recibo pronto. Cobranças também podem ser enviadas por e-mail com o Pix copia e cola. Liga/desliga em Configurações → Automação. |

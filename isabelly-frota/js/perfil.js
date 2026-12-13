@@ -6,6 +6,7 @@ const SECOES = {
   financeiro: { t: 'Financeiro', i: '💼', pages: ['despesas', 'contas', 'pagmot', 'relatorios'] },
 };
 const secaoDe = k => Object.keys(SECOES).find(s => SECOES[s].pages.includes(k));
+const ABA_DESC = { caminhoes: 'Placas, KM, extrato e lucro de cada caminhão', motoristas: 'Contatos, CNH e forma de pagamento', documentos: 'CNH, CRLV, laudos, ART e vencimentos', diesel: 'Abastecimentos, litros e consumo (km/L)', manutencao: 'Revisões feitas e próximas trocas', despesas: 'Gastos avulsos: seguro, multa, lavagem…', contas: 'Contas que se repetem todo mês', pagmot: 'Diárias, comissões e vales dos motoristas', relatorios: 'Resultado do período e relatório em PDF' };
 const ABA_NOME = { caminhoes: 'Caminhões', motoristas: 'Motoristas', documentos: 'Documentos', diesel: 'Diesel', manutencao: 'Manutenção', despesas: 'Despesas', contas: 'Contas fixas', pagmot: 'Pag. motoristas', relatorios: 'Relatórios' };
 
 /* Ordem e grupos do menu lateral (10 entradas). */
@@ -26,7 +27,7 @@ const PERFIL_PAGES = {
 };
 const perfil = () => PERFIS[UI.perfil] ? UI.perfil : 'admin';
 const isAdmin = () => perfil() === 'admin';
-const podeVer = k => isAdmin() || (PERFIL_PAGES[perfil()] || []).includes(k);
+const podeVer = k => SECOES[k] ? SECOES[k].pages.some(podeVer) : isAdmin() || (PERFIL_PAGES[perfil()] || []).includes(k);
 
 /* Monta o menu lateral respeitando o perfil; devolve o HTML. */
 function navHTML(key, badge) {
@@ -36,9 +37,9 @@ function navHTML(key, badge) {
       if (it[0] === '@') {
         const s = it.slice(1), S = SECOES[s], vis = S.pages.filter(podeVer);
         if (!vis.length) return '';
-        const n = vis.reduce((a, p) => a + (badge[p] || 0), 0);
-        const alvo = vis.includes(UI['sec_' + s]) ? UI['sec_' + s] : vis[0];
-        return `<a href="#${alvo}" class="${sec === s ? 'active' : ''}"><span class="ico">${S.i}</span>${S.t}${n ? `<span class="badge">${n}</span>` : ''}</a>`;
+        const n = vis.reduce((a, p) => a + (badge[p] || 0), 0), aberto = sec === s || key === s;
+        return `<a href="#${s}" class="nav-sec${key === s ? ' active' : aberto ? ' open' : ''}"><span class="ico">${S.i}</span>${S.t}${n && !aberto ? `<span class="badge">${n}</span>` : ''}<span class="chev">${aberto ? '▾' : '▸'}</span></a>` +
+          (aberto ? `<div class="nav-sub">${vis.map(p => `<a href="#${p}" class="${p === key ? 'active' : ''}">${ABA_NOME[p]}${badge[p] ? `<span class="badge">${badge[p]}</span>` : ''}</a>`).join('')}</div>` : '');
       }
       if (!podeVer(it)) return '';
       const p = PAGES[it];
@@ -48,13 +49,20 @@ function navHTML(key, badge) {
   }).join('');
 }
 
-/* Abas no topo quando a tela faz parte de uma seção. */
-function subtabsHTML(key, badge) {
-  const s = secaoDe(key); if (!s) return '';
-  UI['sec_' + s] = key; saveUI();
-  const vis = SECOES[s].pages.filter(podeVer);
-  if (vis.length < 2) return '';
-  return vis.map(p => `<a href="#${p}" class="${p === key ? 'active' : ''}">${PAGES[p].i} ${ABA_NOME[p]}${badge[p] ? `<span class="badge">${badge[p]}</span>` : ''}</a>`).join('');
+/* Caminho no topo: "← Frota" nas telas internas e "← Painel" nas telas-resumo. */
+function crumbHTML(key) {
+  const s = secaoDe(key);
+  if (s) return `<a href="#${s}" class="crumb-back" title="Voltar para ${SECOES[s].t}">←<span> ${SECOES[s].t}</span></a>`;
+  if (SECOES[key]) return `<a href="#painel" class="crumb-back" title="Voltar para o Painel">←<span> Painel</span></a>`;
+  return '';
+}
+
+/* Tela-resumo de uma seção (o "menu consolidado"). */
+function pgSecao(s) {
+  const S = SECOES[s], vis = S.pages.filter(podeVer);
+  const badge = LOADING ? {} : { manutencao: maintSchedule().filter(x => x.lvl !== 'green').length, ...extraBadges() };
+  $('#view').innerHTML = `<p class="muted" style="margin-top:0">Escolha o que quer abrir. Para voltar, use <b>← Painel</b> no topo ou o menu ao lado.</p>
+    <div class="hub">${vis.map(p => `<a class="hub-tile" href="#${p}"><span class="hub-ico">${PAGES[p].i}</span><span class="hub-txt"><b>${ABA_NOME[p]}</b><small>${ABA_DESC[p]}</small></span>${badge[p] ? `<span class="badge">${badge[p]}</span>` : ''}<span class="hub-go">›</span></a>`).join('')}</div>`;
 }
 
 function perfilFootHTML() {

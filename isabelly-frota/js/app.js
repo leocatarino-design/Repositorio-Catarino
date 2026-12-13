@@ -649,7 +649,7 @@ const optList = (c, label) => DB[c].slice().sort((a, b) => refLabel(c, a).locale
 let LASTQ = { c: '', q: '' };
 function listView(c, cfg) {
   const E = ENT[c], view = $('#view');
-  view.innerHTML = `${cfg.top || ''}<div class="toolbar"><input type="search" id="q" placeholder="Buscar…">${cfg.filters || ''}<span class="grow"></span>${cfg.buttons || ''}${IMP[c] ? '<button class="btn ghost" id="impBtn">📥 Importar Excel</button>' : ''}<button class="btn primary" id="addBtn">+ ${cfg.addLabel || (E.fem ? 'Nova ' : 'Novo ') + E.one}</button></div>
+  view.innerHTML = `${cfg.top || ''}<div class="toolbar"><input type="search" id="q" placeholder="Filtrar esta lista…">${cfg.filters || ''}<span class="grow"></span>${cfg.buttons || ''}${IMP[c] ? '<button class="btn ghost" id="impBtn">📥 Importar Excel</button>' : ''}<button class="btn primary" id="addBtn">+ ${cfg.addLabel || (E.fem ? 'Nova ' : 'Novo ') + E.one}</button></div>
     <div class="card"><div class="table-wrap" id="tbl"></div></div>${cfg.bottom || ''}`;
   if (LASTQ.c === c) $('#q').value = LASTQ.q;
   const draw = () => {
@@ -1331,6 +1331,8 @@ const PAGES = {
   contas: { t: 'Contas fixas', i: '🔁', f: pgContas, g: 'Financeiro' },
   pagmot: { t: 'Pag. motoristas', i: '💵', f: pgPagMot, p: true, g: 'Financeiro' },
   relatorios: { t: 'Relatórios', i: '📈', f: pgRelatorios, p: true, g: 'Financeiro' },
+  frota: { t: 'Frota', i: '🚛', f: () => pgSecao('frota') },
+  financeiro: { t: 'Financeiro', i: '💼', f: () => pgSecao('financeiro') },
   clientes: { t: 'Clientes', i: '🤝', f: pgClientes, g: 'Cadastros' },
   config: { t: 'Configurações', i: '⚙️', f: pgConfig, g: 'Cadastros' },
 };
@@ -1384,13 +1386,13 @@ function render() {
   const P = PAGES[key];
   const badge = LOADING ? {} : { receber: debtors().length, manutencao: maintSchedule().filter(x => x.lvl !== 'green').length, ...extraBadges() };
   $('#nav').innerHTML = navHTML(key, badge);
-  const st = subtabsHTML(key, badge), sb = $('#subtabs');
-  sb.innerHTML = st; sb.hidden = !st;
+  const cb = crumbHTML(key), cr = $('#crumb');
+  cr.innerHTML = cb; cr.hidden = !cb;
   $('#perfilFoot').innerHTML = perfilFootHTML();
   initBusca();
   const lg = DB.settings.logo || 'assets/logo.png', im = $('.brand img');
   if (im && im.getAttribute('src') !== lg) im.setAttribute('src', lg);
-  $('#pageTitle').textContent = secaoDe(key) ? SECOES[secaoDe(key)].t : P.t;
+  $('#pageTitle').textContent = P.t;
   $('#periodBox').style.visibility = P.p && (isAdmin() || key !== 'painel') ? 'visible' : 'hidden';
   $('#view').onclick = null;
   if (LOADING && key !== 'painel') $('#view').innerHTML = '<div class="card"><div class="empty">⏳ Carregando os dados da nuvem…</div></div>';
