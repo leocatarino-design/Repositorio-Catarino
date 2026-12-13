@@ -299,7 +299,7 @@ function alerts() {
   if (venc.length) out.push({ lvl: 'red', txt: `💰 ${venc.length} cobrança(s) vencida(s)`, sub: `${money(sum(venc, 'total'))} em atraso`, go: 'receber' });
   out.push(...extraAlerts());
   const ord = { red: 0, amber: 1 };
-  return out.sort((a, b) => ord[a.lvl] - ord[b.lvl]);
+  return out.sort((a, b) => !!b.top - !!a.top || ord[a.lvl] - ord[b.lvl]);
 }
 
 function debtors() {
@@ -440,7 +440,7 @@ const ENT = {
       { k: 'situacao', l: 'Situação', t: 'seg', opts: [['pendente', 'Pendente'], ['pago', 'Pago']], def: 'pendente' },
       { k: 'vencimento', l: 'Vencimento (combinado para pagar)', t: 'date', show: d => d.situacao !== 'pago' },
       { k: 'dataPagamento', l: 'Data do pagamento', t: 'date', show: d => d.situacao === 'pago' },
-      { k: 'formaPagamento', l: 'Forma de pagamento', t: 'select', opts: PAY, empty: '—' },
+      { k: 'formaPagamento', l: 'Forma de pagamento', t: 'select', opts: PAY, empty: '—', money: true },
       { k: 'obs', l: 'Observações', t: 'textarea', full: true },
       { k: 'anexos', l: 'Arquivos (nota fiscal, fotos, ordem de serviço assinada)', t: 'anexos', full: true },
     ],
@@ -468,11 +468,11 @@ const ENT = {
       { k: 'data', l: 'Data', t: 'date', req: true, def: () => today() },
       { k: 'caminhao', l: 'Caminhão (placa)', t: 'ref', ref: 'trucks', req: true },
       { k: 'litros', l: 'Litros', t: 'number', step: 0.01 },
-      { k: 'precoLitro', l: 'Preço por litro (R$)', t: 'number', step: 0.001 },
+      { k: 'precoLitro', l: 'Preço por litro (R$)', t: 'number', step: 0.001, money: true },
       { k: 'total', l: 'Valor total (R$)', t: 'money', req: true, hint: 'Calculado por litros × preço (pode editar).' },
       { k: 'km', l: 'KM no abastecimento', t: 'number', step: 1, hint: 'Usado para média de consumo e alerta de manutenção.' },
       { k: 'posto', l: 'Posto' },
-      { k: 'formaPagamento', l: 'Forma de pagamento', t: 'select', opts: PAY, empty: '—' },
+      { k: 'formaPagamento', l: 'Forma de pagamento', t: 'select', opts: PAY, empty: '—', money: true },
       { k: 'obs', l: 'Observações', t: 'textarea', full: true },
     ],
     onChange(k, d, set) {
@@ -501,7 +501,7 @@ const ENT = {
       { k: 'categoria', l: 'Categoria', t: 'select', opts: DESP_CATS, def: 'Outros' },
       { k: 'valor', l: 'Valor (R$)', t: 'money', req: true },
       { k: 'descricao', l: 'Descrição', full: true },
-      { k: 'formaPagamento', l: 'Forma de pagamento', t: 'select', opts: PAY, empty: '—' },
+      { k: 'formaPagamento', l: 'Forma de pagamento', t: 'select', opts: PAY, empty: '—', money: true },
       { k: 'anexos', l: 'Comprovante / boleto', t: 'anexos', full: true },
     ],
   },
@@ -513,7 +513,7 @@ const ENT = {
       { k: 'tipo', l: 'Tipo', t: 'select', opts: DPAY_TIPOS, def: 'Diária' },
       { k: 'referencia', l: 'Referente a', ph: 'Ex.: semana 10 a 16/11' },
       { k: 'valor', l: 'Valor (R$)', t: 'money', req: true },
-      { k: 'formaPagamento', l: 'Forma de pagamento', t: 'select', opts: PAY, empty: '—' },
+      { k: 'formaPagamento', l: 'Forma de pagamento', t: 'select', opts: PAY, empty: '—', money: true },
       { k: 'obs', l: 'Observações', t: 'textarea', full: true },
     ],
     onChange(k, d, set) {
@@ -529,6 +529,7 @@ function showModal(title) { $('#modalTitle').textContent = title; $('#modal').hi
 function closeModal() { $('#modal').hidden = true; document.body.style.overflow = ''; }
 
 function fieldHTML(f, d) {
+  if (semValores() && (f.t === 'money' || f.t === 'total' || f.money)) return '';
   if (f.t === 'section') return `<div class="form-section">${esc(f.l)}</div>`;
   if (f.t === 'total') return `<div class="total-box"><span>${esc(f.l || 'Total cobrado')}</span><b data-total>R$ 0,00</b></div>`;
   const v = d[f.k] ?? '', id = 'f_' + f.k, ph = f.ph ? ` placeholder="${esc(f.ph)}"` : '';
@@ -564,13 +565,13 @@ function openForm(c, rec, preset) {
   }
   const form = $('#modalForm');
   form.innerHTML = `<div class="form-grid">${E.fields.map(f => fieldHTML(f, d)).join('')}</div>
-    <div class="form-actions">${!isNew ? '<button type="button" class="btn danger left" data-del>Excluir</button>' : ''}
+    <div class="form-actions">${!isNew && !semValores() ? '<button type="button" class="btn danger left" data-del>Excluir</button>' : ''}
     <button type="button" class="btn ghost" data-close>Cancelar</button><button type="submit" class="btn primary">Salvar</button></div>`;
   const read = () => {
     const o = { ...d };
     E.fields.forEach(f => {
       if (!f.k) return;
-      if (f.t === 'seg') o[f.k] = form.querySelector(`[data-seg="${f.k}"] .on`)?.dataset.v ?? '';
+      if (f.t === 'seg') { const sg = form.querySelector(`[data-seg="${f.k}"]`); if (sg) o[f.k] = sg.querySelector('.on')?.dataset.v ?? ''; }
       else if (f.t === 'anexos') { try { o[f.k] = JSON.parse(form.elements[f.k]?.value || '[]'); } catch (e) { o[f.k] = []; } }
       else { const el = form.elements[f.k]; if (el) o[f.k] = el.value.trim(); }
     });
@@ -605,7 +606,7 @@ function openForm(c, rec, preset) {
     if (busy) return;
     const o = read(); let ok = true;
     E.fields.forEach(f => {
-      if (!f.req) return;
+      if (!f.req || !form.querySelector(`[data-f="${f.k}"]`)) return;
       const bad = !o[f.k] || (f.t === 'money' && !num(o[f.k]) && o[f.k] !== '0');
       form.querySelector(`[data-f="${f.k}"]`).classList.toggle('invalid', bad);
       if (bad) ok = false;
@@ -637,6 +638,7 @@ function showInfo(title, html) {
 
 /* ================= Tabelas ================= */
 function tableHTML(rows, cols, actions) {
+  cols = colsPerfil(cols);
   if (!rows.length) return `<div class="empty">Nenhum registro${UI.sel !== 'all' ? ' neste período' : ''}.</div>`;
   const hasFoot = cols.some(c => c.sum);
   return `<table><thead><tr>${cols.map(c => `<th class="${c.num ? 'num' : ''}">${c.l}</th>`).join('')}${actions ? '<th class="actions"></th>' : ''}</tr></thead>
@@ -649,7 +651,7 @@ const optList = (c, label) => DB[c].slice().sort((a, b) => refLabel(c, a).locale
 let LASTQ = { c: '', q: '' };
 function listView(c, cfg) {
   const E = ENT[c], view = $('#view');
-  view.innerHTML = `${cfg.top || ''}<div class="toolbar"><input type="search" id="q" placeholder="Filtrar esta lista…">${cfg.filters || ''}<span class="grow"></span>${cfg.buttons || ''}${IMP[c] ? '<button class="btn ghost" id="impBtn">📥 Importar Excel</button>' : ''}<button class="btn primary" id="addBtn">+ ${cfg.addLabel || (E.fem ? 'Nova ' : 'Novo ') + E.one}</button></div>
+  view.innerHTML = `${cfg.top || ''}<div class="toolbar"><input type="search" id="q" placeholder="Filtrar esta lista…">${cfg.filters || ''}<span class="grow"></span>${cfg.buttons || ''}${IMP[c] && isAdmin() ? '<button class="btn ghost" id="impBtn">📥 Importar Excel</button>' : ''}${soLeitura(c) ? '' : `<button class="btn primary" id="addBtn">+ ${cfg.addLabel || (E.fem ? 'Nova ' : 'Novo ') + E.one}</button>`}</div>
     <div class="card"><div class="table-wrap" id="tbl"></div></div>${cfg.bottom || ''}`;
   if (LASTQ.c === c) $('#q').value = LASTQ.q;
   const draw = () => {
@@ -659,11 +661,11 @@ function listView(c, cfg) {
     if (cfg.filter) rows = rows.filter(cfg.filter);
     if (q) rows = rows.filter(x => cfg.cols.map(col => strip(col.v(x))).join(' ').toLowerCase().includes(q));
     rows.sort(cfg.sort || ((a, b) => (b.data || '').localeCompare(a.data || '') || (b.criado || 0) - (a.criado || 0)));
-    $('#tbl').innerHTML = tableHTML(rows, cfg.cols, r => (cfg.actions ? cfg.actions(r) : '') + editBtn(r));
+    $('#tbl').innerHTML = tableHTML(rows, cfg.cols, r => (cfg.actions ? cfg.actions(r) : '') + (soLeitura(c) ? '' : editBtn(r)));
   };
   $('#q').oninput = draw;
   $$('.toolbar select', view).forEach(s => s.oninput = draw);
-  $('#addBtn').onclick = () => openForm(c, null, cfg.preset ? cfg.preset() : null);
+  $('#addBtn')?.addEventListener('click', () => openForm(c, null, cfg.preset ? cfg.preset() : null));
   $('#impBtn')?.addEventListener('click', () => openImport(c));
   $('#tbl').onclick = e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
@@ -894,15 +896,15 @@ function pgCaminhoes() {
       { l: 'KM atual', num: true, v: t => fmtN(kmAtual(t.id), 0) },
       { l: 'Média', num: true, v: t => consumo(t.id) ? fmtN(consumo(t.id), 2) + ' km/L' : '—' },
       { l: 'Serviços', num: true, v: t => stats(r, t.id).servicos },
-      { l: 'Faturou', num: true, v: t => money(stats(r, t.id).fat), sum: t => stats(r, t.id).fat },
-      { l: 'Gastou', num: true, v: t => money(stats(r, t.id).custos), sum: t => stats(r, t.id).custos },
-      { l: 'Lucro', num: true, v: t => { const l = stats(r, t.id).lucro; return `<b class="${l < 0 ? 'neg' : 'pos'}">${money(l)}</b>`; }, sum: t => stats(r, t.id).lucro },
+      { l: 'Faturou', lucro: true, num: true, v: t => money(stats(r, t.id).fat), sum: t => stats(r, t.id).fat },
+      { l: 'Gastou', lucro: true, num: true, v: t => money(stats(r, t.id).custos), sum: t => stats(r, t.id).custos },
+      { l: 'Lucro', lucro: true, num: true, v: t => { const l = stats(r, t.id).lucro; return `<b class="${l < 0 ? 'neg' : 'pos'}">${money(l)}</b>`; }, sum: t => stats(r, t.id).lucro },
       { l: 'Documentos', v: t => [['vencSeguro', 'Seguro'], ['vencLicenciamento', 'Licenc.']].map(([k, l]) => { const ds = dateStatus(t[k], 30); return ds ? `<span class="tag ${ds.lvl === 'red' ? 'pend' : ds.lvl === 'amber' ? 'warn' : 'paid'}" title="${esc(ds.txt)}">${l} ${fmtDM(t[k])}</span>` : ''; }).join(' ') || '—' },
       { l: 'Situação', v: t => t.ativo === 'nao' ? '<span class="tag snf">Inativo</span>' : '<span class="tag paid">Ativo</span>' },
     ],
-    actions: t => `<button class="btn sm" data-act="ext" data-id="${t.id}">Extrato</button>`,
+    actions: t => isAdmin() ? `<button class="btn sm" data-act="ext" data-id="${t.id}">Extrato</button>` : '',
     onAct: (a, t) => a === 'ext' && truckExtrato(t),
-    top: `<p class="muted" style="margin-top:0">Valores de faturamento, gastos e lucro referentes a: <b>${periodText()}</b>.</p>`,
+    top: isAdmin() ? `<p class="muted" style="margin-top:0">Valores de faturamento, gastos e lucro referentes a: <b>${periodText()}</b>.</p>` : '',
   });
 }
 
@@ -960,20 +962,20 @@ function pgClientes() {
 function pgDiesel() {
   const r = range(), fs = DB.fuel.filter(x => inR(x.data, r)), l = sum(fs, 'litros'), t = sum(fs, 'total');
   listView('fuel', {
-    top: `<div class="kpis">${kpi('Gasto com diesel', money(t), periodText(), 'red')}${kpi('Litros', fmtN(l, 0) + ' L', `${fs.length} abastecimento(s)`, 'dark')}${kpi('Preço médio', l ? money(t / l) + '/L' : '—', '', 'dark')}${kpi('% do faturamento', stats(r).fat ? pct(t / stats(r).fat * 100) : '—', 'quanto do faturado vai pro diesel', 'amber')}</div>`,
+    top: semValores() ? `<div class="kpis">${kpi('Litros', fmtN(l, 0) + ' L', `${fs.length} abastecimento(s) · ${periodText()}`, 'dark')}</div>` : !isAdmin() ? `<div class="kpis">${kpi('Gasto com diesel', money(t), periodText(), 'red')}${kpi('Litros', fmtN(l, 0) + ' L', `${fs.length} abastecimento(s)`, 'dark')}${kpi('Preço médio', l ? money(t / l) + '/L' : '—', '', 'dark')}</div>` : `<div class="kpis">${kpi('Gasto com diesel', money(t), periodText(), 'red')}${kpi('Litros', fmtN(l, 0) + ' L', `${fs.length} abastecimento(s)`, 'dark')}${kpi('Preço médio', l ? money(t / l) + '/L' : '—', '', 'dark')}${kpi('% do faturamento', stats(r).fat ? pct(t / stats(r).fat * 100) : '—', 'quanto do faturado vai pro diesel', 'amber')}</div>`,
     filters: `<select id="fTruck"><option value="">Todos caminhões</option>${optList('trucks', t => t.placa)}</select>`,
     filter: x => !$('#fTruck').value || x.caminhao === $('#fTruck').value,
     cols: [
       { l: 'Data', v: x => fmtDate(x.data) },
       { l: 'Caminhão', v: x => plateHTML(x.caminhao, '—') },
       { l: 'Litros', num: true, v: x => fmtN(x.litros, 2), sum: 'litros', fmt: v => fmtN(v, 2) },
-      { l: 'R$/litro', num: true, v: x => num(x.precoLitro) ? money(x.precoLitro) : '—' },
-      { l: 'Total', num: true, v: x => `<b>${money(x.total)}</b>`, sum: 'total' },
+      { l: 'R$/litro', money: true, num: true, v: x => num(x.precoLitro) ? money(x.precoLitro) : '—' },
+      { l: 'Total', money: true, num: true, v: x => `<b>${money(x.total)}</b>`, sum: 'total' },
       { l: 'KM', num: true, v: x => num(x.km) ? fmtN(x.km, 0) : '—' },
       { l: 'Posto', v: x => esc(x.posto) },
-      { l: 'Pagamento', v: x => esc(x.formaPagamento) },
+      { l: 'Pagamento', money: true, v: x => esc(x.formaPagamento) },
     ],
-    bottom: `<div class="card"><h3>Diesel por caminhão <span class="sub">${periodText()}</span></h3>${DB.trucks.length ? bars(DB.trucks.map(tk => { const s = stats(r, tk.id); const c = consumo(tk.id); return { name: `<span class="plate">${esc(tk.placa)}</span>`, v: s.diesel, fmt: v => `${money(v)}${c ? ` · ${fmtN(c, 2)} km/L` : ''}` }; }).sort((a, b) => b.v - a.v)) : '<div class="empty">—</div>'}</div>`,
+    bottom: `<div class="card"><h3>Diesel por caminhão <span class="sub">${periodText()}</span></h3>${DB.trucks.length ? bars(DB.trucks.map(tk => { const s = stats(r, tk.id); const c = consumo(tk.id); return { name: `<span class="plate">${esc(tk.placa)}</span>`, v: semValores() ? sum(DB.fuel.filter(f => f.caminhao === tk.id && inR(f.data, r)), 'litros') : s.diesel, fmt: v => `${semValores() ? fmtN(v, 0) + ' L' : money(v)}${c ? ` · ${fmtN(c, 2)} km/L` : ''}` }; }).sort((a, b) => b.v - a.v)) : '<div class="empty">—</div>'}</div>`,
   });
 }
 
@@ -998,7 +1000,7 @@ function pgManutencao() {
       { l: 'O que foi feito', wrap: true, v: x => esc(x.descricao) },
       { l: 'Oficina', v: x => esc(x.oficina) },
       { l: 'KM', num: true, v: x => num(x.km) ? fmtN(x.km, 0) : '—' },
-      { l: 'Valor', num: true, v: x => `<b>${money(x.valor)}</b>`, sum: 'valor' },
+      { l: 'Valor', money: true, num: true, v: x => `<b>${money(x.valor)}</b>`, sum: 'valor' },
       { l: 'Próxima', v: x => [x.proxData ? fmtDate(x.proxData) : '', num(x.proxKm) ? fmtN(x.proxKm, 0) + ' km' : ''].filter(Boolean).join(' / ') || '—' },
     ],
     after: v => v.querySelector('.card').addEventListener('click', e => {
@@ -1417,7 +1419,9 @@ function initPeriod() {
 document.addEventListener('click', e => {
   if (e.target.closest('[data-close]') || e.target.id === 'modal') closeModal();
   if (e.target.closest('#perfilBtn')) trocarPerfil();
-  if (e.target.closest('#menuBtn')) document.body.classList.toggle('menu-open');
+  if (e.target.closest('#menuClose')) document.body.classList.remove('menu-open');
+  else if (e.target.closest('#menuBtn')) document.body.classList.toggle('menu-open');
+  else if (!e.target.isConnected || e.target.closest('#nav [data-sec]')) { /* abriu/fechou submenu: menu continua aberto */ }
   else if (e.target.closest('#nav a') || (!e.target.closest('#sidebar') && document.body.classList.contains('menu-open'))) document.body.classList.remove('menu-open');
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden && $('#ask').hidden) closeModal(); });

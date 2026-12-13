@@ -27,19 +27,42 @@ const PERFIL_PAGES = {
 };
 const perfil = () => PERFIS[UI.perfil] ? UI.perfil : 'admin';
 const isAdmin = () => perfil() === 'admin';
+const semValores = () => perfil() === 'operador';   // operador não vê nenhum R$
+/* Cadastros que o operador só consulta (não cria nem edita). */
+const soLeitura = c => semValores() && ['trucks', 'drivers', 'clients'].includes(c);
+/* Colunas de tabela: `money` some para o operador; `lucro` (faturou/gastou/lucro) só o administrador vê. */
+const colsPerfil = cols => cols.filter(c => !(c.money && semValores()) && !(c.lucro && !isAdmin()));
 const podeVer = k => SECOES[k] ? SECOES[k].pages.some(podeVer) : isAdmin() || (PERFIL_PAGES[perfil()] || []).includes(k);
+
+/* Submenus: abrem e fecham clicando no título. Ao entrar numa tela da seção, ela abre sozinha. */
+let navUltima = '';
+const navAberto = s => !!(UI.navAberto || {})[s];
+function navSetAberto(s, v) { UI.navAberto = { ...(UI.navAberto || {}), [s]: v }; saveUI(); }
+function navEntrou(key) {
+  if (key === navUltima) return;
+  navUltima = key;
+  const s = secaoDe(key) || (SECOES[key] ? key : '');
+  if (s && !navAberto(s)) navSetAberto(s, true);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#nav [data-sec]'); if (!b) return;
+  e.preventDefault();
+  navSetAberto(b.dataset.sec, !navAberto(b.dataset.sec));
+  render();
+});
 
 /* Monta o menu lateral respeitando o perfil; devolve o HTML. */
 function navHTML(key, badge) {
+  navEntrou(key);
   const sec = secaoDe(key);
   return MENU.map(([g, itens]) => {
     const links = itens.map(it => {
       if (it[0] === '@') {
         const s = it.slice(1), S = SECOES[s], vis = S.pages.filter(podeVer);
         if (!vis.length) return '';
-        const n = vis.reduce((a, p) => a + (badge[p] || 0), 0), aberto = sec === s || key === s;
-        return `<a href="#${s}" class="nav-sec${key === s ? ' active' : aberto ? ' open' : ''}"><span class="ico">${S.i}</span>${S.t}${n && !aberto ? `<span class="badge">${n}</span>` : ''}<span class="chev">${aberto ? '▾' : '▸'}</span></a>` +
-          (aberto ? `<div class="nav-sub">${vis.map(p => `<a href="#${p}" class="${p === key ? 'active' : ''}">${ABA_NOME[p]}${badge[p] ? `<span class="badge">${badge[p]}</span>` : ''}</a>`).join('')}</div>` : '');
+        const n = vis.reduce((a, p) => a + (badge[p] || 0), 0), dentro = sec === s || key === s, aberto = navAberto(s);
+        return `<button type="button" class="nav-sec${aberto ? ' open' : dentro ? ' active' : ''}" data-sec="${s}" aria-expanded="${aberto}" title="${aberto ? 'Recolher' : 'Abrir'} ${S.t}"><span class="ico">${S.i}</span>${S.t}${n && !aberto ? `<span class="badge">${n}</span>` : ''}<span class="chev">${aberto ? '▾' : '▸'}</span></button>` +
+          (aberto ? `<div class="nav-sub"><a href="#${s}" class="${key === s ? 'active' : ''}">Visão geral</a>${vis.map(p => `<a href="#${p}" class="${p === key ? 'active' : ''}">${ABA_NOME[p]}${badge[p] ? `<span class="badge">${badge[p]}</span>` : ''}</a>`).join('')}</div>` : '');
       }
       if (!podeVer(it)) return '';
       const p = PAGES[it];
@@ -62,7 +85,7 @@ function pgSecao(s) {
   const S = SECOES[s], vis = S.pages.filter(podeVer);
   const badge = LOADING ? {} : { manutencao: maintSchedule().filter(x => x.lvl !== 'green').length, ...extraBadges() };
   $('#view').innerHTML = `<p class="muted" style="margin-top:0">Escolha o que quer abrir. Para voltar, use <b>← Painel</b> no topo ou o menu ao lado.</p>
-    <div class="hub">${vis.map(p => `<a class="hub-tile" href="#${p}"><span class="hub-ico">${PAGES[p].i}</span><span class="hub-txt"><b>${ABA_NOME[p]}</b><small>${ABA_DESC[p]}</small></span>${badge[p] ? `<span class="badge">${badge[p]}</span>` : ''}<span class="hub-go">›</span></a>`).join('')}</div>`;
+    <div class="hub">${vis.map(p => `<a class="hub-tile" href="#${p}"><span class="hub-ico">${PAGES[p].i}</span><span class="hub-txt"><b>${ABA_NOME[p]}</b><small>${p === 'caminhoes' && !isAdmin() ? 'Placas, KM, consumo e documentos' : ABA_DESC[p]}</small></span>${badge[p] ? `<span class="badge">${badge[p]}</span>` : ''}<span class="hub-go">›</span></a>`).join('')}</div>`;
 }
 
 function perfilFootHTML() {
@@ -97,7 +120,7 @@ function trocarPerfil() {
 /* Painel conforme o perfil. */
 function pgPainelPerfil() {
   if (LOADING) { $('#view').innerHTML = '<div class="card"><div class="empty">⏳ Carregando os dados da nuvem…</div></div>'; return; }
-  const al = alerts().filter(a => perfil() !== 'operador' || !/receber|servicos|orcamentos|contas/.test(a.go));
+  const al = alerts().filter(a => perfil() !== 'operador' || !(/receber|servicos|orcamentos|contas/.test(a.go) || a.txt.includes('sem cobrança')));
   const alertasHTML = `<div class="card"><h3>Avisos <span class="sub">${al.length ? al.length + ' item(ns)' : ''}</span></h3>
     ${al.length ? `<ul class="alerts">${al.slice(0, 8).map(a => `<li><span class="dot ${a.lvl}"></span><span class="txt"><a href="#${a.go}" style="color:inherit;text-decoration:none"><b>${esc(a.txt)}</b></a><small>${esc(a.sub || '')}</small></span></li>`).join('')}</ul>`
       : '<div class="empty">Tudo em dia ✅</div>'}</div>`;
@@ -142,7 +165,7 @@ function buscaIndice() {
   const r = [], ad = isAdmin(), op = perfil() === 'operador';
   const add = (tipo, ico, txt, sub, abrir, k) => r.push({ tipo, ico, txt, sub, abrir, k: normTxt([txt, sub, k].join(' ')) });
   if (!op) DB.clients.forEach(c => add('Cliente', '🤝', c.nome, [c.documento, c.telefone, c.cidade].filter(Boolean).join(' · '), () => { location.hash = 'clientes'; setTimeout(() => openForm('clients', c), 60); }, c.email));
-  DB.trucks.forEach(t => add('Caminhão', '🚛', t.placa, [t.modelo, t.munck].filter(Boolean).join(' · '), () => { location.hash = 'caminhoes'; setTimeout(() => (ad && typeof truckExtrato === 'function') ? truckExtrato(t) : openForm('trucks', t), 60); }, t.apelido));
+  DB.trucks.forEach(t => add('Caminhão', '🚛', t.placa, [t.modelo, t.munck].filter(Boolean).join(' · '), () => { location.hash = 'caminhoes'; if (!op) setTimeout(() => (ad && typeof truckExtrato === 'function') ? truckExtrato(t) : openForm('trucks', t), 60); }, t.apelido));
   if (!op) DB.drivers.forEach(m => add('Motorista', '👷', m.nome, m.telefone || '', () => { location.hash = 'motoristas'; setTimeout(() => openForm('drivers', m), 60); }, m.cpf));
   const desc = arr => arr.slice().sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
   if (!op) desc(DB.services).forEach(s => add('Serviço', '🏗️', `${nameOf('clients', s.cliente)} — ${fmtDate(s.data)}`, [s.local, money(s.total), s.situacao === 'pago' ? 'pago' : 'pendente'].filter(Boolean).join(' · '), () => { location.hash = 'servicos'; setTimeout(() => openForm('services', s), 60); }, [s.nfNumero, s.descricao, plateOf(s.caminhao)].join(' ')));

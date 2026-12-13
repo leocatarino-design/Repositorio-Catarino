@@ -56,7 +56,7 @@ function autoValores(k, d, set) {
   }
 }
 const valoresCampos = (withMensal) => [
-  { k: 'tipo', l: 'Cobrar por', t: 'seg', opts: withMensal ? TIPOS_COBRANCA : TIPOS_COBRANCA.slice(0, 2), def: 'hora', full: true },
+  { k: 'tipo', l: 'Cobrar por', money: true, t: 'seg', opts: withMensal ? TIPOS_COBRANCA : TIPOS_COBRANCA.slice(0, 2), def: 'hora', full: true },
   { k: 'valorHora', l: 'Valor da hora (R$)', t: 'money', show: d => (d.tipo || 'hora') === 'hora' },
   { k: 'horas', l: 'Horas previstas', t: 'number', step: 0.5, show: d => (d.tipo || 'hora') === 'hora' },
   { k: 'valorDiaria', l: 'Valor da diária (R$)', t: 'money', show: d => d.tipo === 'diaria' },
@@ -86,7 +86,7 @@ function extraEntities() {
         { k: 'desconto', l: 'Desconto (R$)', t: 'money' },
         { t: 'total', l: 'Total do orçamento' },
         { t: 'section', l: 'Condições' },
-        { k: 'nf', l: 'Nota fiscal', t: 'seg', opts: [['sem', 'Sem nota'], ['com', 'Com nota']], def: 'sem' },
+        { k: 'nf', l: 'Nota fiscal', money: true, t: 'seg', opts: [['sem', 'Sem nota'], ['com', 'Com nota']], def: 'sem' },
         { k: 'status', l: 'Situação', t: 'select', opts: QUOTE_ST, def: 'rascunho' },
         { k: 'condicoes', l: 'Condições de pagamento e observações (saem no PDF)', t: 'textarea', full: true, def: () => DB.settings.condicoesOrcamento || '' },
         { k: 'obsInterna', l: 'Anotação interna (não sai no PDF)', full: true },
@@ -114,7 +114,7 @@ function extraEntities() {
         ...valoresCampos(false),
         { k: 'pedagio', l: 'Pedágio (R$)', t: 'money' },
         { k: 'adicionais', l: 'Adicionais (R$)', t: 'money' },
-        { k: 'nf', l: 'Nota fiscal', t: 'seg', opts: [['sem', 'Sem nota'], ['com', 'Com nota']], def: 'sem' },
+        { k: 'nf', l: 'Nota fiscal', money: true, t: 'seg', opts: [['sem', 'Sem nota'], ['com', 'Com nota']], def: 'sem' },
         { k: 'obs', l: 'Observações', t: 'textarea', full: true },
       ],
       onChange: autoValores,
@@ -137,7 +137,7 @@ function extraEntities() {
         { k: 'diaVencimento', l: 'Dia do vencimento', t: 'number', step: 1, def: 10 },
         { k: 'franquiaHoras', l: 'Horas incluídas por mês (opcional)', t: 'number', step: 1, hint: 'Vazio = sem limite de horas.' },
         { k: 'valorHoraExcedente', l: 'Valor da hora excedente (R$)', t: 'money', show: d => num(d.franquiaHoras) > 0 },
-        { k: 'nf', l: 'Nota fiscal', t: 'seg', opts: [['sem', 'Sem nota'], ['com', 'Com nota']], def: 'sem' },
+        { k: 'nf', l: 'Nota fiscal', money: true, t: 'seg', opts: [['sem', 'Sem nota'], ['com', 'Com nota']], def: 'sem' },
         { k: 'status', l: 'Situação', t: 'seg', opts: [['ativo', 'Ativo'], ['encerrado', 'Encerrado']], def: 'ativo' },
         { k: 'condicoes', l: 'Condições do contrato', t: 'textarea', full: true, ph: 'Ex.: diesel por conta do cliente; manutenção por conta da locadora…' },
         { k: 'anexos', l: 'Contrato assinado e outros arquivos', t: 'anexos', full: true },
@@ -360,14 +360,17 @@ function agendaAcoes(a) {
     <div class="ag-det"><span class="tag ${a.status === 'concluido' ? 'paid' : a.status === 'confirmado' ? 'nf' : a.status === 'cancelado' ? 'snf' : 'warn'}">${st[1]}</span>
       <p><b>${esc(c.nome || '')}</b>${c.telefone ? ' · ' + esc(c.telefone) : ''}<br>📍 ${esc(a.local || '—')}${a.contatoLocal ? '<br>📞 ' + esc(a.contatoLocal) : ''}<br>👷 ${esc(dr?.nome || 'motorista a definir')}${a.descricao ? '<br>🔧 ' + esc(a.descricao) : ''}</p></div>
     <div class="choice">
-      ${a.status !== 'concluido' ? '<button type="button" class="btn green" id="agDone">✅ Concluir e lançar o serviço</button>' : a.servicoId ? '<span class="tag paid">Serviço lançado</span>' : ''}
+      ${a.status !== 'concluido' ? `<button type="button" class="btn green" id="agDone">${semValores() ? '✅ Marcar como concluído' : '✅ Concluir e lançar o serviço'}</button>` : a.servicoId ? '<span class="tag paid">Serviço lançado</span>' : semValores() ? '<span class="tag paid">Concluído — o escritório lança a cobrança</span>' : '<button type="button" class="btn green" id="agDone">💲 Lançar o serviço (concluído pelo operador)</button>'}
       ${dr?.telefone || dr ? `<a class="btn wa" target="_blank" rel="noopener" href="${waLink(dr?.telefone, osMsg(a))}">Mandar ordem de serviço ao motorista</a>` : ''}
       <a class="btn wa" target="_blank" rel="noopener" href="${waLink(c.telefone, confirmaClienteMsg(a))}">Confirmar com o cliente</a>
       ${a.status === 'agendado' ? '<button type="button" class="btn ghost" id="agConf">Marcar como confirmado</button>' : ''}
       <button type="button" class="btn ghost" id="agEdit">Editar</button>
       ${agAtivo(a) ? '<button type="button" class="btn danger" id="agCancel">Cancelar agendamento</button>' : ''}
     </div>`);
-  $('#agDone')?.addEventListener('click', () => concluirAgenda(a));
+  $('#agDone')?.addEventListener('click', () => {
+    if (!semValores()) return concluirAgenda(a);
+    const cur = byId('agenda', a.id) || a; cur.status = 'concluido'; cur.concluidoEm = today(); save(); closeModal(); toast('Serviço marcado como concluído'); render();
+  });
   $('#agConf')?.addEventListener('click', () => { a.status = 'confirmado'; save(); closeModal(); render(); });
   $('#agEdit').onclick = () => openForm('agenda', a);
   $('#agCancel')?.addEventListener('click', () => ask('Cancelar este agendamento?', 'Cancelar agendamento').then(ok => { if (ok) { a.status = 'cancelado'; save(); closeModal(); render(); } }));
@@ -620,6 +623,8 @@ function pgDocumentos() {
 /* ================= Alertas, avisos do menu e painel ================= */
 function extraAlerts() {
   const out = [], T = today();
+  const semLanc = DB.agenda.filter(a => a.status === 'concluido' && !a.servicoId && a.concluidoEm);
+  if (semLanc.length) out.unshift({ lvl: 'amber', txt: `🏗️ ${semLanc.length} serviço(s) concluído(s) pelo operador sem cobrança lançada`, sub: 'Abra na agenda e clique em “Lançar o serviço”', go: 'agenda', top: true });
   docsAtuais().forEach(d => {
     const s = docStatus(d); if (s.lvl !== 'red' && s.lvl !== 'amber') return;
     const quem = d.sobre === 'caminhao' ? plateOf(d.caminhao) : d.sobre === 'motorista' ? nameOf('drivers', d.motorista) : 'Empresa';

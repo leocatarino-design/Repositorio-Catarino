@@ -52,6 +52,12 @@ body {
   gap: 10px;
   font-size: 14.5px;
 }
+#nav button.nav-sec { background: none; border: 0; font: inherit; width: 100%; text-align: left; cursor: pointer; color: #d6d6d6; padding: 10px 12px; border-radius: 8px; display: flex; align-items: center; gap: 10px; font-size: 14.5px; }
+#nav button.nav-sec .ico { width: 20px; text-align: center; }
+#nav button.nav-sec .badge { background: #fff; color: var(--red); border-radius: 999px; font-size: 11px; font-weight: 700; padding: 1px 7px; margin-left: auto; }
+#nav button.nav-sec:hover { background: #222; color: #fff; }
+#nav button.nav-sec.active { background: var(--red); color: #fff; font-weight: 600; }
+#nav button.nav-sec:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
 #nav a:hover { background: #222; color: #fff; }
 #nav a.active { background: var(--red); color: #fff; font-weight: 600; }
 #nav a .ico { width: 20px; text-align: center; }
@@ -258,6 +264,8 @@ td.actions .btn { margin-left: 4px; }
     position: fixed; left: 0; top: 0; z-index: 40; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px rgba(0,0,0,.4);
   }
   body.menu-open #sidebar { transform: none; }
+  #menuClose { display: grid; place-items: center; position: absolute; top: 10px; right: 10px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #2a2a2a; color: #fff; font-size: 18px; cursor: pointer; }
+  .brand { position: relative; }
   #menuBtn { display: inline-block; }
   #topbar { padding: 10px 14px; }
   #topbar h1 { font-size: 18px; }
@@ -387,10 +395,11 @@ td.actions .btn { margin-left: 4px; }
 .inline-mail input { flex: 1 1 200px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line, #d1d5db); border-radius: 8px; font: inherit; }
 
 /* Submenu (Frota / Financeiro) */
-#nav a.nav-sec .chev { margin-left: auto; font-size: 11px; color: #888; }
-#nav a.nav-sec .badge + .chev { margin-left: 6px; }
-#nav a.nav-sec.open { color: #fff; background: #1d1d1d; }
-#nav a.active .chev { color: #fff; }
+#nav .nav-sec .chev { margin-left: auto; font-size: 12px; color: #999; }
+#nav .nav-sec .badge + .chev { margin-left: 6px; }
+#nav .nav-sec.open { color: #fff; }
+#nav .nav-sec.active .chev { color: #fff; }
+@media (min-width: 901px) { #menuClose { display: none; } }
 .nav-sub { margin: 2px 0 6px 22px; padding-left: 10px; border-left: 2px solid #333; display: grid; gap: 1px; }
 .nav-sub a { padding: 7px 10px !important; font-size: 14px; }
 
