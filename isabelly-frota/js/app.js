@@ -529,7 +529,7 @@ function showModal(title) { $('#modalTitle').textContent = title; $('#modal').hi
 function closeModal() { $('#modal').hidden = true; document.body.style.overflow = ''; }
 
 function fieldHTML(f, d) {
-  if (semValores() && (f.t === 'money' || f.t === 'total' || f.money)) return '';
+  if (semValores() && !FORM_CUSTO && (f.t === 'money' || f.t === 'total' || f.money)) return '';
   if (f.t === 'section') return `<div class="form-section">${esc(f.l)}</div>`;
   if (f.t === 'total') return `<div class="total-box"><span>${esc(f.l || 'Total cobrado')}</span><b data-total>R$ 0,00</b></div>`;
   const v = d[f.k] ?? '', id = 'f_' + f.k, ph = f.ph ? ` placeholder="${esc(f.ph)}"` : '';
@@ -557,7 +557,9 @@ function fieldHTML(f, d) {
 
 function countRefs(id) { let n = 0; COLLS.forEach(c => DB[c].forEach(x => { if (x.id !== id && Object.values(x).includes(id)) n++; })); return n; }
 
+let FORM_CUSTO = false;   // formulário de gasto do veículo (diesel/manutenção): operador vê os valores
 function openForm(c, rec, preset) {
+  FORM_CUSTO = ['fuel', 'maint'].includes(c);
   const E = ENT[c], isNew = !rec, d = rec ? { ...rec } : {};
   if (isNew) {
     E.fields.forEach(f => { if (f.k && f.def !== undefined) d[f.k] = typeof f.def === 'function' ? f.def() : f.def; });
@@ -962,20 +964,20 @@ function pgClientes() {
 function pgDiesel() {
   const r = range(), fs = DB.fuel.filter(x => inR(x.data, r)), l = sum(fs, 'litros'), t = sum(fs, 'total');
   listView('fuel', {
-    top: semValores() ? `<div class="kpis">${kpi('Litros', fmtN(l, 0) + ' L', `${fs.length} abastecimento(s) · ${periodText()}`, 'dark')}</div>` : !isAdmin() ? `<div class="kpis">${kpi('Gasto com diesel', money(t), periodText(), 'red')}${kpi('Litros', fmtN(l, 0) + ' L', `${fs.length} abastecimento(s)`, 'dark')}${kpi('Preço médio', l ? money(t / l) + '/L' : '—', '', 'dark')}</div>` : `<div class="kpis">${kpi('Gasto com diesel', money(t), periodText(), 'red')}${kpi('Litros', fmtN(l, 0) + ' L', `${fs.length} abastecimento(s)`, 'dark')}${kpi('Preço médio', l ? money(t / l) + '/L' : '—', '', 'dark')}${kpi('% do faturamento', stats(r).fat ? pct(t / stats(r).fat * 100) : '—', 'quanto do faturado vai pro diesel', 'amber')}</div>`,
+    top: !isAdmin() ? `<div class="kpis">${kpi('Gasto com diesel', money(t), periodText(), 'red')}${kpi('Litros', fmtN(l, 0) + ' L', `${fs.length} abastecimento(s)`, 'dark')}${kpi('Preço médio', l ? money(t / l) + '/L' : '—', '', 'dark')}</div>` : `<div class="kpis">${kpi('Gasto com diesel', money(t), periodText(), 'red')}${kpi('Litros', fmtN(l, 0) + ' L', `${fs.length} abastecimento(s)`, 'dark')}${kpi('Preço médio', l ? money(t / l) + '/L' : '—', '', 'dark')}${kpi('% do faturamento', stats(r).fat ? pct(t / stats(r).fat * 100) : '—', 'quanto do faturado vai pro diesel', 'amber')}</div>`,
     filters: `<select id="fTruck"><option value="">Todos caminhões</option>${optList('trucks', t => t.placa)}</select>`,
     filter: x => !$('#fTruck').value || x.caminhao === $('#fTruck').value,
     cols: [
       { l: 'Data', v: x => fmtDate(x.data) },
       { l: 'Caminhão', v: x => plateHTML(x.caminhao, '—') },
       { l: 'Litros', num: true, v: x => fmtN(x.litros, 2), sum: 'litros', fmt: v => fmtN(v, 2) },
-      { l: 'R$/litro', money: true, num: true, v: x => num(x.precoLitro) ? money(x.precoLitro) : '—' },
-      { l: 'Total', money: true, num: true, v: x => `<b>${money(x.total)}</b>`, sum: 'total' },
+      { l: 'R$/litro', num: true, v: x => num(x.precoLitro) ? money(x.precoLitro) : '—' },
+      { l: 'Total', num: true, v: x => `<b>${money(x.total)}</b>`, sum: 'total' },
       { l: 'KM', num: true, v: x => num(x.km) ? fmtN(x.km, 0) : '—' },
       { l: 'Posto', v: x => esc(x.posto) },
-      { l: 'Pagamento', money: true, v: x => esc(x.formaPagamento) },
+      { l: 'Pagamento', v: x => esc(x.formaPagamento) },
     ],
-    bottom: `<div class="card"><h3>Diesel por caminhão <span class="sub">${periodText()}</span></h3>${DB.trucks.length ? bars(DB.trucks.map(tk => { const s = stats(r, tk.id); const c = consumo(tk.id); return { name: `<span class="plate">${esc(tk.placa)}</span>`, v: semValores() ? sum(DB.fuel.filter(f => f.caminhao === tk.id && inR(f.data, r)), 'litros') : s.diesel, fmt: v => `${semValores() ? fmtN(v, 0) + ' L' : money(v)}${c ? ` · ${fmtN(c, 2)} km/L` : ''}` }; }).sort((a, b) => b.v - a.v)) : '<div class="empty">—</div>'}</div>`,
+    bottom: `<div class="card"><h3>Diesel por caminhão <span class="sub">${periodText()}</span></h3>${DB.trucks.length ? bars(DB.trucks.map(tk => { const s = stats(r, tk.id); const c = consumo(tk.id); return { name: `<span class="plate">${esc(tk.placa)}</span>`, v: s.diesel, fmt: v => `${money(v)}${c ? ` · ${fmtN(c, 2)} km/L` : ''}` }; }).sort((a, b) => b.v - a.v)) : '<div class="empty">—</div>'}</div>`,
   });
 }
 
@@ -1000,7 +1002,7 @@ function pgManutencao() {
       { l: 'O que foi feito', wrap: true, v: x => esc(x.descricao) },
       { l: 'Oficina', v: x => esc(x.oficina) },
       { l: 'KM', num: true, v: x => num(x.km) ? fmtN(x.km, 0) : '—' },
-      { l: 'Valor', money: true, num: true, v: x => `<b>${money(x.valor)}</b>`, sum: 'valor' },
+      { l: 'Valor', num: true, v: x => `<b>${money(x.valor)}</b>`, sum: 'valor' },
       { l: 'Próxima', v: x => [x.proxData ? fmtDate(x.proxData) : '', num(x.proxKm) ? fmtN(x.proxKm, 0) + ' km' : ''].filter(Boolean).join(' / ') || '—' },
     ],
     after: v => v.querySelector('.card').addEventListener('click', e => {
