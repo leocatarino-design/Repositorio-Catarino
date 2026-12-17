@@ -1,0 +1,16 @@
+{
+  "name": "Arena Primos Beach · Gestão",
+  "short_name": "Arena Primos",
+  "description": "Gestão de arena esportiva: agenda de quadras, turmas, presença, mensalidades, bar e financeiro.",
+  "lang": "pt-BR",
+  "start_url": "./#painel",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1724",
+  "theme_color": "#0b1724",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
