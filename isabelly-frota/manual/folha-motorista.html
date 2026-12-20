@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Folha do Motorista — {{EMPRESA}}</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+:root { --cor: {{COR}}; }
+@page { margin: 11mm 14mm 14mm; }
+.topo { display: flex; align-items: center; gap: 6mm; border-bottom: 2px solid var(--cor); padding-bottom: 3.5mm; margin-bottom: 4mm; }
+.topo img { width: 22mm; }
+.topo h1 { margin: 0; font-size: 19pt; line-height: 1.15; }
+.topo p { margin: 1mm 0 0; color: var(--cinza); }
+.intro { font-size: 10.5pt; margin: 0 0 4mm; }
+.zap { display: inline-block; background: #25d366; color: #fff; font-weight: 700; border-radius: 2mm; padding: .4mm 2.4mm; white-space: nowrap; }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.bloco { border: 1px solid #e3e3e3; border-top: 1.4mm solid var(--cor); border-radius: 3mm; padding: 3mm 4mm 3.2mm; break-inside: avoid; }
+.bloco h3 { margin: 0 0 1.6mm; font-size: 12pt; }
+.bloco ul { margin: 0 0 2.4mm; padding-left: 4.5mm; }
+.bloco li { margin-bottom: .8mm; }
+.ex { background: #e9f9ee; border-radius: 2.4mm; padding: 2mm 3mm; font-size: 8.8pt; line-height: 1.45; }
+.ex b { color: #128c4a; }
+.alerta { margin-top: 4mm; }
+</style>
+</head>
+<body>
+<div class="topo"><img src="{{LOGO}}" alt=""><div><h1>Motorista: o que mandar pelo WhatsApp</h1><p>{{EMPRESA}} · guarde esta folha no caminhão</p></div></div>
+
+<p class="intro">O sistema da empresa fica no computador do escritório. <b>Na rua, você não precisa lançar nada</b>: é só mandar as informações abaixo pelo WhatsApp do escritório <span class="zap">{{TELEFONE}}</span>, <b>no mesmo dia</b>. Comece sempre pela <b>placa do caminhão</b>.</p>
+
+<div class="grade">
+  <div class="bloco">
+    <h3>⛽ Abasteceu</h3>
+    <ul>
+      <li>Foto do <b>cupom ou nota do posto</b> (com litros e valor)</li>
+      <li>Foto do <b>painel mostrando o KM</b></li>
+      <li>Placa e como pagou (cartão, dinheiro, Pix)</li>
+    </ul>
+    <div class="ex"><b>Exemplo:</b> “ABC1D23 · diesel · KM 152.340 · cartão” + as 2 fotos</div>
+  </div>
+  <div class="bloco">
+    <h3>🏗️ Terminou um serviço</h3>
+    <ul>
+      <li>Cliente e local do serviço</li>
+      <li>Hora que <b>começou</b> e hora que <b>terminou</b> (ou quantas diárias)</li>
+      <li>Pedágio, se teve (foto do comprovante)</li>
+      <li>Foto da ordem de serviço assinada, se tiver</li>
+    </ul>
+    <div class="ex"><b>Exemplo:</b> “ABC1D23 · Construtora Alfa, Barra · das 7h às 12h · pedágio R$ 12,40”</div>
+  </div>
+  <div class="bloco">
+    <h3>🔧 Manutenção, peça ou borracharia</h3>
+    <ul>
+      <li>Foto da <b>nota ou recibo</b></li>
+      <li>O que foi feito e onde (oficina, borracharia)</li>
+      <li>Placa e KM do caminhão</li>
+    </ul>
+    <div class="ex"><b>Exemplo:</b> “ABC1D23 · troca de 2 pneus · Borracharia do Zé · KM 152.800” + foto da nota</div>
+  </div>
+  <div class="bloco">
+    <h3>🧾 Outro gasto na rua</h3>
+    <ul>
+      <li>Pedágio, estacionamento, lavagem, ajudante, alimentação</li>
+      <li>Foto do comprovante e o valor</li>
+      <li>Placa do caminhão</li>
+    </ul>
+    <div class="ex"><b>Exemplo:</b> “ABC1D23 · estacionamento R$ 25,00” + foto do comprovante</div>
+  </div>
+</div>
+
+<div class="caixa atencao alerta"><span class="t">⚠️ Problema no caminhão ou no munck</span>
+  <p>Avise <b>na hora</b>, com foto e a placa: vazamento, barulho estranho, luz acesa no painel, pneu, cabo de aço, multa, documento vencendo. Não espere chegar.</p></div>
+<div class="caixa dica"><span class="t">Dicas para a foto sair boa</span>
+  <p>Papel inteiro aparecendo, sem reflexo e sem tremer. Uma mensagem para cada assunto. Guarde o papel do cupom ou da nota e entregue no escritório no fim da semana.</p></div>
+</body>
+</html>

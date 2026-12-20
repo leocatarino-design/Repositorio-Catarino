@@ -6,5 +6,6 @@
   "cor": "#c8101a",
   "logo": "../assets/logo-hd.png",
   "versao": "1.0",
-  "ativacao": false
+  "ativacao": false,
+  "guiaMotorista": false
 }

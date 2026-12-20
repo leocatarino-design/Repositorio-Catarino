@@ -496,6 +496,7 @@ const ENT = {
       { k: 'posto', l: 'Posto' },
       { k: 'formaPagamento', l: 'Forma de pagamento', t: 'select', opts: PAY, empty: '—', money: true },
       { k: 'obs', l: 'Observações', t: 'textarea', full: true },
+      { k: 'anexos', l: 'Cupom / nota do posto, foto do painel (KM)', t: 'anexos', full: true },
     ],
     onChange(k, d, set) {
       if ((k === 'litros' || k === 'precoLitro') && num(d.litros) && num(d.precoLitro)) set('total', (num(d.litros) * num(d.precoLitro)).toFixed(2));
@@ -996,7 +997,7 @@ function pgDiesel() {
       { l: 'R$/litro', num: true, v: x => num(x.precoLitro) ? money(x.precoLitro) : '—' },
       { l: 'Total', num: true, v: x => `<b>${money(x.total)}</b>`, sum: 'total' },
       { l: 'KM', num: true, v: x => num(x.km) ? fmtN(x.km, 0) : '—' },
-      { l: 'Posto', v: x => esc(x.posto) },
+      { l: 'Posto', v: x => esc(x.posto) + (x.anexos?.length ? ' ' + anexosCount(x) : '') },
       { l: 'Pagamento', v: x => esc(x.formaPagamento) },
     ],
     bottom: `<div class="card"><h3>Diesel por caminhão <span class="sub">${periodText()}</span></h3>${DB.trucks.length ? bars(DB.trucks.map(tk => { const s = stats(r, tk.id); const c = consumo(tk.id); return { name: `<span class="plate">${esc(tk.placa)}</span>`, v: s.diesel, fmt: v => `${money(v)}${c ? ` · ${fmtN(c, 2)} km/L` : ''}` }; }).sort((a, b) => b.v - a.v)) : '<div class="empty">—</div>'}</div>`,

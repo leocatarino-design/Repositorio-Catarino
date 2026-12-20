@@ -10,11 +10,17 @@ const hoje = new Date(), DATA = `${MESES[hoje.getMonth()]} de ${hoje.getFullYear
 const furl = p => url.pathToFileURL(p).href;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// "guiaMotorista": true  = motoristas usam o sistema (versão na nuvem): sai o Guia do Motorista.
+// "guiaMotorista": false = sistema só no escritório: sai a Folha do Motorista (o que mandar pelo WhatsApp).
+const GUIA = CFG.guiaMotorista !== false;
+const PDF_GUIA = `Guia do Motorista - ${CFG.nomeCurto}.pdf`, PDF_FOLHA = `Folha do Motorista - ${CFG.nomeCurto}.pdf`;
 const DOCS = [
   ['manual.html', `Manual do Sistema - ${CFG.nomeCurto}.pdf`, 'Manual do Sistema'],
-  ['guia-motorista.html', `Guia do Motorista - ${CFG.nomeCurto}.pdf`, 'Guia do Motorista e Operador'],
+  GUIA ? ['guia-motorista.html', PDF_GUIA, 'Guia do Motorista e Operador'] : ['folha-motorista.html', PDF_FOLHA, 'Folha do Motorista'],
   ['como-instalar.html', 'Como instalar.pdf', 'Como instalar'],
 ];
+fs.mkdirSync(OUT, { recursive: true });
+for (const velho of [GUIA ? PDF_FOLHA : PDF_GUIA]) fs.rmSync(path.join(OUT, velho), { force: true });   // não deixa o PDF da outra opção no kit
 
 (async () => {
   const css = fs.readFileSync(path.join(DIR, 'estilo.css'), 'utf8').replace(/url\(\.\.\/assets\//g, `url(${furl(path.join(RAIZ, 'assets'))}/`);
@@ -24,6 +30,8 @@ const DOCS = [
     let html = fs.readFileSync(path.join(DIR, tpl), 'utf8')
       // "ativacao": false em empresa.json = licença já vem no instalador: some o passo a passo da ativação
       .replace(/<!--ATIV-->[\s\S]*?<!--\/ATIV-->/g, m => CFG.ativacao === false ? '' : m)
+      .replace(/<!--GUIA-->[\s\S]*?<!--\/GUIA-->/g, m => GUIA ? m : '')
+      .replace(/<!--FOLHA-->[\s\S]*?<!--\/FOLHA-->/g, m => GUIA ? '' : m)
       .replace('<link rel="stylesheet" href="estilo.css">', `<style>${css}</style>`)
       .replace(/src="img\//g, `src="${furl(path.join(OUT, 'img'))}/`)
       .replace(/\{\{(\w+)\}\}/g, (m, k) => k in vars ? (k === 'LOGO' ? vars[k] : esc(vars[k])) : m);

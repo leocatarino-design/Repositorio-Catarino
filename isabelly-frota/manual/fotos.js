@@ -83,6 +83,8 @@ const CHAVE = (() => {
   await ir(p, 'caminhoes'); await foto(p, 'a18-caminhoes');
   await ir(p, 'documentos'); await foto(p, 'a19-documentos');
   await ir(p, 'diesel'); await foto(p, 'a20-diesel');
+  await p.evaluate(() => openForm('fuel', { ...DB.fuel[0], anexos: [{ id: 'loc-exemplo', nome: 'cupom-posto.jpg', tipo: 'image/jpeg' }, { id: 'loc-exemplo2', nome: 'painel-km.jpg', tipo: 'image/jpeg' }] }));
+  await p.setViewportSize({ width: 1280, height: 1500 }); await fotoModal(p, 'a38-diesel-anexo'); await fechar(p); await p.setViewportSize({ width: 1280, height: 800 });
   await ir(p, 'manutencao'); await foto(p, 'a21-manutencao');
   await ir(p, 'contas'); await foto(p, 'a22-contas');
   await ir(p, 'pagmot'); await foto(p, 'a23-pagmot');
