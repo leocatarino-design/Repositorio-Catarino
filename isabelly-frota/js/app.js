@@ -301,6 +301,7 @@ function alerts() {
     const ub = DB.settings.ultimoBackup, dias = ub ? diffDays(today(), ub) : null;
     if (dias === null || dias >= 7) out.push({ lvl: dias === null || dias >= 15 ? 'red' : 'amber', top: true, txt: '💾 Faça o backup dos dados', sub: dias === null ? 'Ainda não foi feito nenhum backup. Se o computador der problema, os dados se perdem.' : `O último foi há ${dias} dias. Clique em “Fazer backup agora”, no menu.`, go: 'config' });
   }
+  if (isAdmin()) { const la = licAlerta(); if (la) out.push(la); }
   maintSchedule().forEach(x => {
     if (x.lvl !== 'green') out.push({ lvl: x.lvl, txt: `🔧 ${plateOf(x.m.caminhao)} — ${x.m.tipo}`, sub: x.why, go: 'manutencao' });
   });
@@ -1191,6 +1192,7 @@ function pgConfig() {
   </div>
   ${mailStatusHTML()}
   ${acessoHTML()}
+  ${licencaHTML()}
   <div class="card"><h3>Backup e planilhas</h3>
     <p class="muted" style="margin-top:0">${CLOUD ? `Os dados ficam salvos <b>na nuvem</b> (${counts} registros) e aparecem em qualquer aparelho que abrir este link. Mesmo assim, baixe um backup de vez em quando.` : `Os dados ficam salvos <b>neste aparelho/navegador</b> (${counts} registros). Faça backup com frequência e guarde no Google Drive ou WhatsApp. Para usar em outro aparelho, baixe o backup aqui e restaure lá.`}</p>
     <div class="toolbar" style="margin:0">
@@ -1225,6 +1227,7 @@ function pgConfig() {
   };
   wireMailConfig();
   wireAcesso();
+  wireLicenca();
   $('#logoRm')?.addEventListener('click', () => { S.logo = ''; save(); render(); });
   $('#bkExport').onclick = backupAgora;
   $('#bkImport').onchange = e => {
@@ -1453,7 +1456,8 @@ window.addEventListener('storage', e => { if (!CLOUD && e.key === KEY) { DB = lo
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ask').hidden) $('#askNo').click(); });
 
 initPeriod();
-render();
+// No computador, o sistema só abre depois de conferir a licença deste aparelho.
+if (IN_ARTIFACT) render(); else licencaIniciar().then(() => render());
 if (IN_ARTIFACT) {
   window.claude.use('assets').then(a => { ASSETS = a || null; }).catch(() => { });
   initMail();

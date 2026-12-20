@@ -473,3 +473,20 @@ details.advanced .sub { font-weight: 400; color: #888; font-size: 13px; }
 /* Botão de backup no rodapé do menu (versão do computador) */
 .sidebar-foot .backup-btn { display: block; width: 100%; margin-top: 8px; background: #1f6f43; color: #fff; border: 0; }
 .sidebar-foot .backup-btn:hover { background: #24834f; }
+
+/* Licença: tela de ativação */
+body.lic-bloq #sidebar, body.lic-bloq #main { display: none !important; }
+#licTela { position: fixed; inset: 0; z-index: 200; background: var(--bg, #f4f4f6); display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+.lic-box { background: #fff; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.08); padding: 28px; width: 100%; max-width: 460px; border-top: 5px solid var(--red); }
+.lic-logo { width: 110px; display: block; margin: 0 auto 10px; }
+.lic-box h1 { text-align: center; font-size: 22px; margin: 0 0 6px; }
+.lic-box > p.muted { text-align: center; margin: 0 0 18px; }
+.lic-cod { background: var(--red-soft, #fdecec); border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 18px; }
+.lic-cod span { display: block; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .06em; }
+.lic-cod b { display: block; font-size: 24px; letter-spacing: .08em; margin: 4px 0 10px; font-family: ui-monospace, Consolas, monospace; }
+.lic-acoes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.lic-box label { font-weight: 600; font-size: 14px; display: block; margin-bottom: 6px; }
+.lic-box textarea { width: 100%; font: 13px ui-monospace, Consolas, monospace; border: 1px solid #ddd; border-radius: 10px; padding: 10px; resize: vertical; box-sizing: border-box; }
+.lic-msg { min-height: 20px; font-size: 13px; margin: 8px 0; color: #666; }
+.lic-msg.erro { color: #c0392b; font-weight: 600; }
+.lic-box .btn.primary { width: 100%; justify-content: center; }

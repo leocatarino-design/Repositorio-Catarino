@@ -47,6 +47,16 @@ try {
   Titulo 'Criando os atalhos...'
   $html = Join-Path $destino 'Isabelly-Frota.html'
   $url  = ([System.Uri]$html).AbsoluteUri
+  # Código deste computador (para a licença): tirado da identificação do Windows, sempre o mesmo nesta máquina
+  try {
+    $guid = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Cryptography' -ErrorAction Stop).MachineGuid
+    $sha  = [System.Security.Cryptography.SHA256]::Create()
+    $hash = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes("isabelly-frota|$guid"))
+    $alf  = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+    $maq  = 'W' + (-join (1..11 | ForEach-Object { $alf[$hash[$_] % 32] }))
+    $url  = "$url`?maq=$maq"
+    $codFmt = ($maq -replace '(.{4})(?=.)', '$1-')
+  } catch { $codFmt = $null }
   $ico  = Join-Path $destino 'isabelly-frota.ico'
   $sh   = New-Object -ComObject WScript.Shell
   $menu = Join-Path ([Environment]::GetFolderPath('Programs')) $nome
@@ -76,6 +86,7 @@ try {
   }
   Ok 'Atalho criado na Área de Trabalho'
   Ok 'Atalho criado no menu Iniciar (com os manuais)'
+  if ($codFmt) { Write-Host ''; Write-Host "  Código deste computador (para a ativação): $codFmt" -ForegroundColor Yellow }
 
   Write-Host ''
   Write-Host '  ==============================================' -ForegroundColor Green

@@ -8,6 +8,16 @@ const APP = path.join(RAIZ, 'offline', 'Isabelly-Frota.html');
 const OUT = path.join(RAIZ, 'offline', 'manual', 'img');
 fs.mkdirSync(OUT, { recursive: true });
 
+// Licença de teste (assinada com a chave privada local) para as telas abrirem já ativadas.
+const MAQ = 'WMANUAL2FT34';
+const CHAVE = (() => {
+  const jwk = JSON.parse(fs.readFileSync(path.join(RAIZ, 'offline', 'licenca', 'chave-privada.jwk'), 'utf8'));
+  const priv = require('crypto').createPrivateKey({ key: jwk, format: 'jwk' });
+  const dados = Buffer.from(JSON.stringify({ e: CFG.empresa, m: '', q: MAQ, d: '2026-01-01', x: '' })).toString('base64url');
+  const sig = require('crypto').sign('sha256', Buffer.from(dados), { key: priv, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+  return `IFL1.${dados}.${sig}`;
+})();
+
 (async () => {
   const b = await chromium.launch({ args: ['--lang=pt-BR'], env: { ...process.env, LANG: 'pt_BR.UTF-8', LANGUAGE: 'pt_BR' } });
   const erros = [];
@@ -15,7 +25,8 @@ fs.mkdirSync(OUT, { recursive: true });
     const ctx = await b.newContext({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', viewport, deviceScaleFactor: scale, isMobile: viewport.width < 600, hasTouch: viewport.width < 600 });
     await ctx.route(/^https?:/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => erros.push(e.message));
-    await p.goto('file://' + APP); await p.waitForTimeout(700);
+    await ctx.addInitScript(k => { try { if (!localStorage.getItem('isabelly-frota-licenca')) localStorage.setItem('isabelly-frota-licenca', k); } catch (e) { } }, CHAVE);
+    await p.goto('file://' + APP + '?maq=' + MAQ); await p.waitForTimeout(700);
     await p.evaluate(c => { Object.assign(DB.settings, { empresa: c.empresa, telefone: c.telefone, cidade: c.cidade, cor: c.cor }); save(); applyBrand(); render(); }, CFG);
     return p;
   }
@@ -24,6 +35,16 @@ fs.mkdirSync(OUT, { recursive: true });
   const modal = p => p.locator('#modal .modal-box');
   const fotoModal = async (p, nome) => { await p.waitForTimeout(400); await p.evaluate(() => document.activeElement?.blur()); await modal(p).screenshot({ path: path.join(OUT, nome + '.jpg'), type: 'jpeg', quality: 82 }); console.log('📸', nome); };
   const fechar = p => p.evaluate(() => closeModal());
+
+  /* ---------- Tela de ativação (computador ainda sem licença) ---------- */
+  {
+    const ctx = await b.newContext({ locale: 'pt-BR', viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5 });
+    await ctx.route(/^https?:/, r => r.abort());
+    const q = await ctx.newPage(); q.on('pageerror', e => erros.push(e.message));
+    await q.goto('file://' + APP + '?maq=WBTBYNBUL8GT'); await q.waitForTimeout(900);
+    await q.locator('.lic-box').screenshot({ path: path.join(OUT, 'a31-ativar.jpg'), type: 'jpeg', quality: 82 }); console.log('📸 a31-ativar');
+    await ctx.close();
+  }
 
   /* ---------- Primeira vez (sem dados) ---------- */
   let p = await abrir({ width: 1280, height: 800 }, 1.5);
@@ -73,6 +94,8 @@ fs.mkdirSync(OUT, { recursive: true });
   await p.locator('.sidebar-foot').screenshot({ path: path.join(OUT, 'a28-rodape.jpg'), type: 'jpeg', quality: 82 }); console.log('📸 a28-rodape');
   const em = p.locator('#autoForm').locator('xpath=ancestor::div[contains(@class,"card")][1]');
   await em.scrollIntoViewIfNeeded(); await em.screenshot({ path: path.join(OUT, 'a30-email.jpg'), type: 'jpeg', quality: 82 }); console.log('📸 a30-email');
+  const lc = p.locator('.card', { has: p.locator('#licTrocar') });
+  await lc.scrollIntoViewIfNeeded(); await lc.screenshot({ path: path.join(OUT, 'a32-licenca.jpg'), type: 'jpeg', quality: 82 }); console.log('📸 a32-licenca');
   await p.evaluate(() => trocarPerfil()); await fotoModal(p, 'a29-perfis'); await fechar(p);
   await p.context().close();
 
