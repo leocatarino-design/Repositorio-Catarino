@@ -187,20 +187,87 @@ function extraEntities() {
 }
 function setSeg(k, v) { $$(`[data-seg="${k}"] button`).forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 
-/* ================= Anexos (arquivos guardados na nuvem) ================= */
+/* ================= Anexos =================
+   Na versão online os arquivos vão para a nuvem (ASSETS do claude.ai).
+   No computador (versão offline) ficam guardados no próprio navegador (IndexedDB) e entram no backup. */
 let ASSETS = null;
 const anxIcon = t => /pdf/.test(t || '') ? '📄' : /image/.test(t || '') ? '🖼️' : '📎';
+const anxLocal = id => String(id || '').startsWith('loc-');
+const anxHref = a => anxLocal(a.id) ? `href="#" data-anxopen="${esc(a.id)}"` : `href="/_blob/${encodeURIComponent(a.id)}" target="_blank" rel="noopener"`;
 function anxListHTML(k, list) {
   if (!list.length) return '<span class="muted">Nenhum arquivo.</span>';
-  return list.map((a, i) => `<span class="anx"><a href="/_blob/${encodeURIComponent(a.id)}" target="_blank" rel="noopener">${anxIcon(a.tipo)} ${esc(a.nome || 'arquivo')}</a><button type="button" class="icon-btn" data-anxrm="${k}:${i}" title="Tirar da lista">✕</button></span>`).join('');
+  return list.map((a, i) => `<span class="anx"><a ${anxHref(a)}>${anxIcon(a.tipo)} ${esc(a.nome || 'arquivo')}</a><button type="button" class="icon-btn" data-anxrm="${k}:${i}" title="Tirar da lista">✕</button></span>`).join('');
 }
 function anexosFieldHTML(f, v) {
   const list = Array.isArray(v) ? v : [];
   const up = ASSETS ? `<label class="btn sm ghost anx-up">📎 Anexar PDF ou foto<input type="file" data-anxup="${f.k}" accept="image/*,application/pdf" multiple hidden></label>`
-    : `<span class="hint">${IN_ARTIFACT ? 'Só quem é editor da página pode anexar arquivos.' : 'Anexar arquivos funciona na versão online.'}</span>`;
+    : `<span class="hint">${IN_ARTIFACT ? 'Só quem é editor da página pode anexar arquivos.' : 'Este navegador não permite guardar arquivos.'}</span>`;
   return `<input type="hidden" name="${f.k}" value="${esc(JSON.stringify(list))}"><div class="anx-list" data-anx="${f.k}">${anxListHTML(f.k, list)}</div>${up}`;
 }
-const anexosCount = r => Array.isArray(r.anexos) && r.anexos.length ? `<a href="/_blob/${encodeURIComponent(r.anexos[0].id)}" target="_blank" rel="noopener" title="${esc(r.anexos.map(a => a.nome).join(', '))}">📎${r.anexos.length > 1 ? r.anexos.length : ''}</a>` : '';
+const anexosCount = r => Array.isArray(r.anexos) && r.anexos.length ? `<a ${anxHref(r.anexos[0])} title="${esc(r.anexos.map(a => a.nome).join(', '))}">📎${r.anexos.length > 1 ? r.anexos.length : ''}</a>` : '';
+
+/* Guarda local dos arquivos (IndexedDB): { blob, nome, tipo } por id */
+let ANX_IDB = null;
+function anxDB() {
+  return ANX_IDB || (ANX_IDB = new Promise((res, rej) => {
+    const r = indexedDB.open('isabelly-frota-anexos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('arquivos');
+    r.onsuccess = () => res(r.result); r.onerror = () => { ANX_IDB = null; rej(r.error); };
+  }));
+}
+async function anxTx(modo, fn) {
+  const db = await anxDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('arquivos', modo), st = tx.objectStore('arquivos'), req = fn(st);
+    tx.oncomplete = () => res(req?.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('sem espaço no disco?'));
+  });
+}
+const anxGet = id => anxTx('readonly', st => st.get(id));
+const anxPut = (id, rec) => anxTx('readwrite', st => st.put(rec, id));
+const ANEXOS_LOCAIS = {
+  async upload(file) {
+    const id = 'loc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), tipo = file.type || 'application/pdf';
+    await anxPut(id, { blob: file, nome: file.name, tipo });
+    return { id, contentType: tipo };
+  },
+};
+document.addEventListener('click', async e => {
+  const a = e.target.closest('[data-anxopen]'); if (!a) return;
+  e.preventDefault();
+  const w = window.open('', '_blank');   // abre já no clique (senão o navegador bloqueia a janela)
+  try {
+    const r = await anxGet(a.dataset.anxopen);
+    if (!r) { w?.close(); toast('Arquivo não encontrado neste computador. Restaure o backup que tem os anexos.'); return; }
+    const url = URL.createObjectURL(r.blob.type ? r.blob : new Blob([r.blob], { type: r.tipo }));
+    if (w) w.location.href = url; else location.href = url;
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (err) { w?.close(); toast('Não foi possível abrir o arquivo'); }
+});
+/* Backup: junta os arquivos usados nos lançamentos (em base64) e devolve na restauração. */
+function anxIdsUsados(d) {
+  const ids = new Set();
+  COLLS.forEach(c => (d[c] || []).forEach(r => (Array.isArray(r.anexos) ? r.anexos : []).forEach(a => anxLocal(a.id) && ids.add(a.id))));
+  return [...ids];
+}
+const blobToB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+async function anxParaBackup(d) {
+  const out = {};
+  for (const id of anxIdsUsados(d)) {
+    const r = await anxGet(id).catch(() => null);
+    if (r) out[id] = { nome: r.nome, tipo: r.tipo, b64: await blobToB64(r.blob) };
+  }
+  return out;
+}
+async function anxDoBackup(mapa) {
+  let n = 0;
+  for (const [id, a] of Object.entries(mapa || {})) {
+    if (!anxLocal(id) || !a?.b64) continue;
+    const bin = atob(a.b64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    await anxPut(id, { blob: new Blob([u8], { type: a.tipo || 'application/octet-stream' }), nome: a.nome, tipo: a.tipo }); n++;
+  }
+  return n;
+}
 async function shrinkImage(file) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 900e3) return file;
   try {
@@ -218,7 +285,7 @@ async function anexoUpload(form, e) {
   const btn = form.querySelector('[type=submit]'); if (btn) btn.disabled = true;
   for (const f0 of files) {
     if (f0.size > 20e6) { toast(`${f0.name}: arquivo maior que 20 MB`); continue; }
-    toast('Enviando ' + f0.name + '…');
+    toast((ASSETS === ANEXOS_LOCAIS ? 'Guardando ' : 'Enviando ') + f0.name + '…');
     try {
       const f = await shrinkImage(f0);
       const r = await ASSETS.upload(f, f.type ? undefined : { type: 'application/pdf' });
@@ -226,7 +293,7 @@ async function anexoUpload(form, e) {
       hid.value = JSON.stringify(list);
       form.querySelector(`[data-anx="${k}"]`).innerHTML = anxListHTML(k, list);
       toast('Arquivo anexado — clique em Salvar');
-    } catch (err) { toast('Não foi possível enviar ' + f0.name + (err?.message ? ': ' + err.message : '')); }
+    } catch (err) { toast('Não foi possível anexar ' + f0.name + (err?.message ? ': ' + err.message : '')); }
   }
   if (btn) btn.disabled = false;
   inp.value = '';

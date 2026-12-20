@@ -52,7 +52,7 @@
     <div class="cartao"><span class="i">📅</span><b>Agenda</b><span>Qual caminhão vai aonde e quando. Avisa se houver conflito de horário.</span></div>
     <div class="cartao"><span class="i">🏗️</span><b>Serviços</b><span>Horas, diárias, pedágio e adicionais. O total é calculado sozinho.</span></div>
     <div class="cartao"><span class="i">💰</span><b>A receber</b><span>Quem está devendo, há quantos dias, e cobrança pronta no WhatsApp.</span></div>
-    <div class="cartao"><span class="i">🧾</span><b>Recibos</b><span>Recibo e cobrança em PDF com QR Code Pix.</span></div>
+    <div class="cartao"><span class="i">🧾</span><b>Recibos</b><span>Recibo e cobrança em PDF com QR Code Pix, pelo WhatsApp ou e-mail.</span></div>
     <div class="cartao"><span class="i">📑</span><b>Contratos mensais</b><span>Caminhão locado por mês, com franquia de horas e hora extra.</span></div>
     <div class="cartao"><span class="i">🚛</span><b>Frota</b><span>Quanto cada caminhão faturou, gastou e deu de lucro.</span></div>
     <div class="cartao"><span class="i">🗂️</span><b>Documentos</b><span>CNH, CRLV, laudo do munck, ART, seguro, com aviso de vencimento.</span></div>
@@ -232,6 +232,7 @@
       <li>Em <b>Cobrança</b>, coloque as <b>horas trabalhadas</b> (ou diárias), o valor, o pedágio e os adicionais. Se houver desconto, preencha. O <b>Total cobrado</b> aparece em preto.</li>
       <li>Em <b>Nota fiscal</b>, marque <b>Com nota</b> (e o número) ou <b>Sem nota</b>.</li>
       <li>Coloque o <b>vencimento</b>, a data combinada para o cliente pagar. Passou dessa data, a cobrança vira <b>Vencido</b>.</li>
+      <li>Se quiser, em <b>Arquivos</b>, clique em <span class="btn">📎 Anexar PDF ou foto</span> e escolha a nota fiscal, fotos do serviço ou a ordem de serviço assinada.</li>
       <li>Clique em <span class="btn v">Salvar</span>.</li>
     </ol>
     <figure><img src="img/a12-servico-novo.jpg"></figure>
@@ -240,6 +241,8 @@
     <p>Quando o motorista marca o serviço como concluído no perfil dele, aparece no Painel o alerta <b>“🏗️ serviço(s) concluído(s) pelo operador sem cobrança lançada”</b>. Abra o agendamento e clique em <b>💲 Lançar o serviço</b> para colocar as horas e os valores.</p></div>
 
   <figure><img src="img/a11-servicos.jpg"><figcaption>Lista de serviços com filtros por situação, nota fiscal e caminhão.</figcaption></figure>
+  <div class="caixa dica"><span class="t">Arquivos anexados</span>
+    <p>Serviços, manutenções, despesas, contratos e documentos aceitam arquivos (PDF ou foto). Quando há anexo, aparece um <b>📎</b> na linha. Clique nele para abrir. Os arquivos ficam guardados no computador e <b>vão junto no backup</b>.</p></div>
 
   <h3>4.6 Recebi o pagamento</h3>
   <div class="lado largo">
@@ -259,12 +262,28 @@
         <li>Se o serviço <b>já foi pago</b>, sai o <b>recibo</b>, com a declaração de quitação.</li>
         <li>Se ainda <b>não foi pago</b>, sai a <b>cobrança</b>, com o QR Code Pix para o cliente pagar.</li>
       </ul>
+      <h4>Pelo WhatsApp</h4>
       <ol class="passos">
         <li>Clique em <span class="btn v">⬇️ Baixar PDF</span>.</li>
         <li>Clique em <span class="btn w">Enviar no WhatsApp</span> e anexe o PDF.</li>
       </ol>
+      <h4>Por e-mail</h4>
+      <ol class="passos">
+        <li>Confira o e-mail do cliente e clique em <span class="btn v">📧 Abrir e-mail com o PDF</span>.</li>
+        <li>O sistema salva o PDF na pasta <b>Downloads</b> e abre o e-mail já escrito, com assunto e mensagem.</li>
+        <li>No e-mail, clique em <b>📎 Anexar</b>, escolha o PDF e clique em <b>Enviar</b>.</li>
+      </ol>
     </div>
     <figure><img src="img/a14-recibo.jpg"></figure>
+  </div>
+  <p>Logo depois de clicar em <b>Recebi</b>, o sistema já mostra os botões de WhatsApp, e-mail e PDF do recibo. Para o e-mail sair com o nome do cliente, cadastre o e-mail dele em <b>Clientes</b>.</p>
+  <div class="lado largo">
+    <div>
+      <h4 style="margin-top:0">Escolher onde abre o e-mail <span class="muted">(uma vez só)</span></h4>
+      <p>Em <b>Configurações → E-mail</b>, escolha onde você lê seus e-mails: <b>Gmail</b>, <b>Outlook / Hotmail</b> ou o <b>programa de e-mail do computador</b>. Use o botão <b>Testar</b> para conferir.</p>
+      <div class="caixa dica"><span class="t">Primeira vez</span><p>Na primeira vez, a janela do Gmail ou do Outlook vai pedir para entrar na sua conta. Depois ela fica conectada.</p></div>
+    </div>
+    <figure><img src="img/a30-email.jpg"></figure>
   </div>
 </section>
 
@@ -310,7 +329,7 @@
   <figure><img src="img/a19-documentos.jpg"></figure>
   <ol class="passos">
     <li>Clique numa data da grade para ver ou <b>renovar</b> o documento, ou em <b>+ cadastrar</b> para incluir um que falta.</li>
-    <li>Coloque emissão, validade, número e quem emitiu.</li>
+    <li>Coloque emissão, validade, número e quem emitiu. Anexe o documento (PDF ou foto) em <span class="btn">📎 Anexar PDF ou foto</span>: ele fica guardado no sistema para mostrar numa fiscalização ou para o cliente.</li>
     <li>Verde = em dia · Amarelo = vencendo · Vermelho = vencido. Os vencidos e os que estão vencendo aparecem nos alertas do Painel.</li>
   </ol>
 
@@ -390,7 +409,7 @@
   <div class="cap-topo"><div class="cap-num">9</div><div><h2>Backup e cuidados com os dados</h2><p>Dois minutos por semana para nunca perder nada.</p></div></div>
 
   <div class="caixa importante"><span class="t">Por que o backup é importante</span>
-    <p>Os dados ficam guardados <b>neste computador</b>. Se o computador quebrar, for roubado, ou se alguém limpar os dados do navegador, só o que estiver no backup pode ser recuperado. O backup é um arquivo pequeno com <b>tudo</b>: clientes, serviços, agenda, frota e financeiro.</p></div>
+    <p>Os dados ficam guardados <b>neste computador</b>. Se o computador quebrar, for roubado, ou se alguém limpar os dados do navegador, só o que estiver no backup pode ser recuperado. O backup é um arquivo com <b>tudo</b>: clientes, serviços, agenda, frota, financeiro e também os <b>arquivos anexados</b> (notas, fotos, documentos).</p></div>
 
   <h3>Fazer o backup <span class="tag">toda semana</span></h3>
   <div class="lado">
@@ -430,7 +449,7 @@
   <div class="cap-topo"><div class="cap-num">10</div><div><h2>Dúvidas frequentes</h2><p>Respostas rápidas para o que mais aparece no dia a dia.</p></div></div>
 
   <h4>Precisa de internet?</h4>
-  <p>Não. O sistema funciona totalmente offline, inclusive os PDFs e o Excel. A internet só é usada quando você clica para abrir o WhatsApp.</p>
+  <p>Não. O sistema funciona totalmente offline, inclusive os PDFs, o Excel e os anexos. A internet só é usada na hora de mandar mensagem: quando você clica para abrir o WhatsApp ou o e-mail.</p>
 
   <h4>Lancei um valor errado. Como corrijo?</h4>
   <p>Clique em <b>Editar</b> na linha do lançamento, corrija e salve. Para apagar, abra em <b>Editar</b> e clique em <b>Excluir</b>.</p>
@@ -455,6 +474,9 @@
 
   <h4>Abri o sistema e ele está vazio!</h4>
   <p>Provavelmente ele foi aberto em outro navegador. Feche e abra pelo ícone de sempre. Se o computador foi trocado ou formatado, restaure o último backup (capítulo 9).</p>
+
+  <h4>Cliquei em “Abrir e-mail” e não abriu nada.</h4>
+  <p>Em <b>Configurações → E-mail</b>, confira se está escolhido o lugar onde você lê seus e-mails (Gmail, Outlook ou programa do computador) e clique em <b>Testar</b>. Se escolher “programa do computador”, ele precisa estar instalado e configurado no Windows.</p>
 
   <h4>Esqueci a senha do administrador.</h4>
   <p>Fale com quem instalou o sistema.</p>

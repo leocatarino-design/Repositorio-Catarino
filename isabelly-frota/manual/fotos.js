@@ -71,6 +71,8 @@ fs.mkdirSync(OUT, { recursive: true });
   const bk = p.locator('#bkExport').locator('xpath=ancestor::div[contains(@class,"card")][1]');
   await bk.scrollIntoViewIfNeeded(); await bk.screenshot({ path: path.join(OUT, 'a27-backup.jpg'), type: 'jpeg', quality: 82 }); console.log('📸 a27-backup');
   await p.locator('.sidebar-foot').screenshot({ path: path.join(OUT, 'a28-rodape.jpg'), type: 'jpeg', quality: 82 }); console.log('📸 a28-rodape');
+  const em = p.locator('#autoForm').locator('xpath=ancestor::div[contains(@class,"card")][1]');
+  await em.scrollIntoViewIfNeeded(); await em.screenshot({ path: path.join(OUT, 'a30-email.jpg'), type: 'jpeg', quality: 82 }); console.log('📸 a30-email');
   await p.evaluate(() => trocarPerfil()); await fotoModal(p, 'a29-perfis'); await fechar(p);
   await p.context().close();
 

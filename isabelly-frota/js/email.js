@@ -113,12 +113,12 @@ async function aposPagamento(list) {
     const txt = reciboTexto(r.ls[0]) + (r.ls.length > 1 ? `\n\n(+${r.ls.length - 1} serviço(s) pagos — total ${money(sum(r.ls, 'total'))})` : '');
     return `<div class="send-box"><div><b>${esc(r.c.nome || '')}</b><br><span class="muted">${r.ls.length} serviço(s)</span></div><div class="send-total">${money(sum(r.ls, 'total'))}</div></div>
     <ul class="auto-list">
-      <li class="${r.ok ? 'ok' : r.msg ? 'warn' : ''}">${r.ok ? `📧 Recibo em PDF enviado para <b>${esc(r.c.email)}</b>` : r.msg ? `📧 ${esc(r.msg)}` : '📧 Envio automático por e-mail desligado'}
-        ${!r.ok && mailOn() ? `<br><span class="inline-mail"><input type="email" placeholder="e-mail do cliente" value="${esc(r.c.email || '')}" data-mail="${i}"><button type="button" class="btn sm primary" data-send="${i}">Enviar por e-mail</button></span>` : ''}</li>
+      <li class="${r.ok ? 'ok' : r.msg ? 'warn' : ''}">${r.ok ? `📧 Recibo em PDF enviado para <b>${esc(r.c.email)}</b>` : r.msg ? `📧 ${esc(r.msg)}` : mailLocalOn() ? '📧 Mandar o recibo por e-mail (o PDF é salvo e o e-mail abre pronto — é só anexar)' : '📧 Envio automático por e-mail desligado'}
+        ${!r.ok && (mailOn() || mailLocalOn()) ? `<br><span class="inline-mail"><input type="email" placeholder="e-mail do cliente" value="${esc(r.c.email || '')}" data-mail="${i}"><button type="button" class="btn sm primary" data-send="${i}">${mailOn() ? 'Enviar por e-mail' : '📧 Abrir e-mail com o PDF'}</button></span>` : ''}</li>
       <li>💬 <a class="btn wa sm" target="_blank" rel="noopener" href="${waLink(r.c.telefone, txt)}">Mandar recibo no WhatsApp</a></li>
       <li>📄 <button type="button" class="btn sm ghost" data-pdf="${i}">Baixar PDF</button></li>
     </ul>`;
-  }).join('') + (!MCP ? '<p class="muted">Para o recibo ir sozinho por e-mail, abra o sistema pelo claude.ai com o Gmail conectado.</p>' : ''));
+  }).join('') + (window.claude && !MCP ? '<p class="muted">Para o recibo ir sozinho por e-mail, abra o sistema pelo claude.ai com o Gmail conectado.</p>' : ''));
   const form = $('#modalForm');
   form.onclick = async e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -126,7 +126,8 @@ async function aposPagamento(list) {
     if (b.dataset.send !== undefined) {
       const r = res[+b.dataset.send], inp = form.querySelector(`[data-mail="${b.dataset.send}"]`), para = inp.value.trim();
       if (!validEmail(para)) { toast('Digite um e-mail válido'); inp.focus(); return; }
-      await enviarComBotao(b, r.ls, para, r.c);
+      if (!window.claude) await abrirEmailLocal(r.ls, para, r.c);
+      else await enviarComBotao(b, r.ls, para, r.c);
     }
   };
   if (algum) toast('Recibo enviado por e-mail ✓');
@@ -141,8 +142,51 @@ async function enviarComBotao(b, ls, para, c) {
   } catch (e) { console.error(e); toast(mailErrMsg(e)); b.disabled = false; b.textContent = t0; }
 }
 
+/* ---------- Versão do computador: o e-mail abre já preenchido e o PDF é salvo para anexar ---------- */
+const MAIL_APPS = { gmail: 'Gmail', outlook: 'Outlook / Hotmail', programa: 'programa de e-mail do computador' };
+const mailLocalOn = () => !window.claude && (DB.settings.reciboEmail || 'auto') !== 'nao';
+function mailTextoServicos(ls, c) {
+  const S = DB.settings, pago = ls.every(s => s.situacao === 'pago'), v = ls.length > 1;
+  const linhas = ls.slice().sort((a, b) => a.data.localeCompare(b.data)).map(s => `• ${fmtDate(s.data)}${s.local ? ' – ' + s.local : ''}: ${money(s.total)}`).join('\n');
+  return `Olá, ${c?.nome || ''}!\n\nSegue em anexo ${pago ? 'o recibo de pagamento' : 'o demonstrativo de cobrança'} do${v ? 's' : ''} serviço${v ? 's' : ''} de caminhão munck:\n\n${linhas}\n\nTotal: ${money(sum(ls, 'total'))}${pago ? ' — pago, obrigado!' : ''}` +
+    (!pago && S.pix ? `\n\nPara pagar via Pix, use a chave: ${S.pix}\n(o QR Code está no PDF em anexo)` : '') + `\n\nQualquer dúvida, estamos à disposição.\n\n${S.empresa}${S.telefone ? '\n' + S.telefone : ''}${S.email ? '\n' + S.email : ''}`;
+}
+function mailComposeURL(app, para, assunto, corpo) {
+  const enc = encodeURIComponent;
+  return app === 'gmail' ? `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(para)}&su=${enc(assunto)}&body=${enc(corpo)}`
+    : app === 'outlook' ? `https://outlook.live.com/mail/0/deeplink/compose?to=${enc(para)}&subject=${enc(assunto)}&body=${enc(corpo)}`
+      : `mailto:${para}?subject=${enc(assunto)}&body=${enc(corpo)}`;
+}
+function abrirCompose(app, url) {
+  if (app === 'programa') { const a = document.createElement('a'); a.href = url; document.body.appendChild(a); a.click(); a.remove(); }
+  else window.open(url, '_blank', 'noopener');
+}
+async function abrirEmailLocal(ls, para, c) {
+  const S = DB.settings, pago = ls.every(s => s.situacao === 'pago'), app = MAIL_APPS[S.emailApp] ? S.emailApp : 'gmail';
+  const assunto = `${pago ? 'Recibo de pagamento' : 'Cobrança'} — ${S.empresa}`;
+  // abre o e-mail ainda dentro do clique (senão o navegador bloqueia a janela) e depois salva o PDF
+  abrirCompose(app, mailComposeURL(app, para, assunto, mailTextoServicos(ls, c)));
+  const cc = c && c.id && byId('clients', c.id); if (cc && !cc.email) { cc.email = para; save(); }
+  for (const s of ls) await savePDF(pdfServico, s, `${s.situacao === 'pago' ? 'recibo' : 'cobranca'}-${fileSlug(c?.nome || 'cliente')}-${s.data}.pdf`);
+  toast('PDF salvo em Downloads. No e-mail, clique em 📎 Anexar, escolha o PDF e envie.');
+}
+function mailLocalHTML() {
+  const S = DB.settings;
+  return `<div class="card"><h3>E-mail</h3>
+    <p class="auto-status ok">📧 Para mandar recibo ou cobrança por e-mail, o sistema salva o PDF e abre o e-mail já escrito para o cliente. Você só clica em 📎 Anexar, escolhe o PDF e envia.</p>
+    <form id="autoForm"><div class="form-grid">
+      <div class="field"><label>Onde você lê seus e-mails</label><select name="emailApp">
+        ${Object.entries(MAIL_APPS).map(([v, l]) => `<option value="${v}"${(S.emailApp || 'gmail') === v ? ' selected' : ''}>${v === 'programa' ? 'Programa do computador (Outlook, Thunderbird…)' : l + ' (no navegador)'}</option>`).join('')}
+      </select><span class="hint">Na primeira vez, entre na sua conta de e-mail na janela que abrir. Depois ela fica conectada.</span></div>
+      <div class="field"><label>Opção de e-mail no recibo</label><select name="reciboEmail">
+        ${[['auto', 'Mostrar'], ['nao', 'Não usar e-mail']].map(([v, l]) => `<option value="${v}"${((S.reciboEmail || 'auto') === 'nao' ? 'nao' : 'auto') === v ? ' selected' : ''}>${l}</option>`).join('')}
+      </select><span class="hint">O WhatsApp com o recibo pronto aparece sempre.</span></div>
+    </div><div class="form-actions"><button class="btn primary">Salvar</button><button type="button" class="btn ghost" id="mailTestLocal">Testar: abrir um e-mail para mim</button></div></form></div>`;
+}
+
 function mailStatusHTML() {
   const S = DB.settings;
+  if (!window.claude) return mailLocalHTML();
   const st = !window.claude ? ['warn', 'Disponível quando o sistema é aberto pelo link do claude.ai.']
     : !MCP ? ['warn', 'Envio por e-mail indisponível nesta tela (abra pelo claude.ai, logado na sua conta).']
       : MAIL_STATE === 'nao-conectado' ? ['warn', 'Gmail não conectado. Conecte em claude.ai → Configurações → Conectores → Gmail.']
@@ -160,7 +204,15 @@ function mailStatusHTML() {
 
 function wireMailConfig() {
   const f = $('#autoForm'); if (!f) return;
-  f.onsubmit = e => { e.preventDefault(); DB.settings.reciboEmail = new FormData(f).get('reciboEmail'); save(); toast('Automação salva'); render(); };
+  f.onsubmit = e => {
+    e.preventDefault(); const fd = new FormData(f);
+    DB.settings.reciboEmail = fd.get('reciboEmail'); if (fd.has('emailApp')) DB.settings.emailApp = fd.get('emailApp');
+    save(); toast(fd.has('emailApp') ? 'Configuração de e-mail salva' : 'Automação salva'); render();
+  };
+  $('#mailTestLocal')?.addEventListener('click', () => {
+    const S = DB.settings, app = new FormData(f).get('emailApp') || 'gmail';
+    abrirCompose(app, mailComposeURL(app, validEmail(S.email) ? S.email : '', `Teste de e-mail — ${S.empresa}`, 'Se esta janela abriu com o e-mail pronto, está tudo certo. Pode fechar sem enviar.'));
+  });
   $('#mailTest')?.addEventListener('click', async e => {
     const S = DB.settings, para = S.email;
     if (!validEmail(para)) { toast('Preencha o e-mail da empresa em “Dados da empresa” primeiro'); return; }

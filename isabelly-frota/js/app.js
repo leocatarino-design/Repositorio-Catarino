@@ -75,10 +75,13 @@ const waitQ = [];
 const slot = () => inflight < 6 ? (inflight++, Promise.resolve()) : new Promise(r => waitQ.push(r));
 const release = () => { const n = waitQ.shift(); if (n) n(); else inflight--; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-function backupAgora() {
+async function backupAgora() {
   DB.settings.ultimoBackup = today(); save();
-  download(`backup-${fileSlug(DB.settings.empresa) || 'frota'}-${today()}.json`, JSON.stringify(DB, null, 1), 'application/json');
-  toast('Backup baixado — guarde em um pendrive ou no Google Drive');
+  let anexos = {};
+  if (!IN_ARTIFACT && ASSETS === ANEXOS_LOCAIS) { try { anexos = await anxParaBackup(DB); } catch (e) { toast('Atenção: não deu para incluir os anexos no backup'); } }
+  const n = Object.keys(anexos).length;
+  download(`backup-${fileSlug(DB.settings.empresa) || 'frota'}-${today()}.json`, JSON.stringify(n ? { ...DB, _anexos: anexos } : DB, null, 1), 'application/json');
+  toast(`Backup baixado${n ? ` (com ${n} anexo${n > 1 ? 's' : ''})` : ''} — guarde em um pendrive ou no Google Drive`);
   render();
 }
 function setStatus() {
@@ -370,13 +373,15 @@ function recibo(s) {
   showInfo(pago ? 'Recibo' : 'Cobrança', `<div class="send-box"><div><b>${esc(c.nome || '')}</b><br><span class="muted">${fmtDate(s.data)} · ${esc(s.local || '')}</span></div><div class="send-total">${money(s.total)}</div></div>
     <ol class="steps"><li><b>Baixe o ${pago ? 'recibo' : 'demonstrativo de cobrança'} em PDF</b> com a logo da empresa${!pago && DB.settings.pix ? ' e o QR Code Pix para o cliente pagar' : ''}.<br><button type="button" class="btn primary" id="recDl">⬇️ Baixar PDF</button></li>
     <li><b>Mande no WhatsApp do cliente</b> e anexe o PDF (📎 → Documento).<br><a class="btn wa" target="_blank" rel="noopener" href="${waLink(c.telefone, txt)}">Enviar no WhatsApp</a></li>
-    ${mailOn() ? `<li><b>Ou mande por e-mail</b>, já com o PDF anexado${s.emailEnviado ? ` <span class="muted">(último envio ${fmtDate(s.emailEnviado)})</span>` : ''}.<br><span class="inline-mail"><input type="email" id="recMail" placeholder="e-mail do cliente" value="${esc(c.email || '')}"><button type="button" class="btn primary" id="recSend">📧 Enviar por e-mail</button></span></li>` : ''}</ol>
+    ${mailOn() ? `<li><b>Ou mande por e-mail</b>, já com o PDF anexado${s.emailEnviado ? ` <span class="muted">(último envio ${fmtDate(s.emailEnviado)})</span>` : ''}.<br><span class="inline-mail"><input type="email" id="recMail" placeholder="e-mail do cliente" value="${esc(c.email || '')}"><button type="button" class="btn primary" id="recSend">📧 Enviar por e-mail</button></span></li>`
+      : mailLocalOn() ? `<li><b>Ou mande por e-mail:</b> o PDF é salvo e o e-mail abre pronto (${esc(MAIL_APPS[DB.settings.emailApp || 'gmail'])}). É só clicar em 📎 Anexar, escolher o PDF e enviar.<br><span class="inline-mail"><input type="email" id="recMail" placeholder="e-mail do cliente" value="${esc(c.email || '')}"><button type="button" class="btn primary" id="recSend">📧 Abrir e-mail com o PDF</button></span></li>` : ''}</ol>
     <pre class="msg-prev">${esc(txt)}</pre>`);
   $('#recDl').onclick = () => savePDF(pdfServico, s, `${pago ? 'recibo' : 'cobranca'}-${fileSlug(c.nome || 'cliente')}-${s.data}.pdf`);
   $('#recSend')?.addEventListener('click', e => {
     const para = $('#recMail').value.trim();
     if (!validEmail(para)) { toast('Digite um e-mail válido'); $('#recMail').focus(); return; }
-    enviarComBotao(e.target, [s], para, byId('clients', s.cliente));
+    if (!window.claude) abrirEmailLocal([s], para, byId('clients', s.cliente));
+    else enviarComBotao(e.target, [s], para, byId('clients', s.cliente));
   });
 }
 
@@ -1229,11 +1234,14 @@ function pgConfig() {
       try {
         const d = JSON.parse(rd.result);
         if (!d || !Array.isArray(d.services) || !Array.isArray(d.trucks)) throw new Error('arquivo não parece um backup deste sistema');
-        ask('Restaurar este backup? Os dados atuais serão substituídos pelos do arquivo.', 'Restaurar').then(ok => {
+        ask('Restaurar este backup? Os dados atuais serão substituídos pelos do arquivo.', 'Restaurar').then(async ok => {
           if (!ok) return;
+          const anexos = d._anexos; delete d._anexos;
           COLLS.forEach(c => { if (!Array.isArray(d[c])) d[c] = []; });
           d.settings = { ...blank().settings, ...(d.settings || {}) };
-          DB = d; save(); toast('Backup restaurado!'); render();
+          let n = 0;
+          if (anexos && !IN_ARTIFACT) { try { n = await anxDoBackup(anexos); } catch (e) { toast('Os dados voltaram, mas não deu para restaurar os anexos'); } }
+          DB = d; save(); toast(`Backup restaurado!${n ? ` (${n} anexo${n > 1 ? 's' : ''})` : ''}`); render();
         });
       } catch (err) { toast('Não foi possível restaurar: ' + err.message); }
     };
@@ -1453,4 +1461,7 @@ if (IN_ARTIFACT) {
     if (db) startCloud(db);
     else { LOADING = false; DB = load(); render(); }
   }).catch(() => { LOADING = false; DB = load(); render(); });
-} else if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+} else {
+  if ('indexedDB' in window) ASSETS = ANEXOS_LOCAIS;   // anexos guardados no próprio computador
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+}
