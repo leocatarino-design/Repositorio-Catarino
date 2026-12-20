@@ -13,6 +13,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const DOCS = [
   ['manual.html', `Manual do Sistema - ${CFG.nomeCurto}.pdf`, 'Manual do Sistema'],
   ['guia-motorista.html', `Guia do Motorista - ${CFG.nomeCurto}.pdf`, 'Guia do Motorista e Operador'],
+  ['como-instalar.html', 'Como instalar.pdf', 'Como instalar'],
 ];
 
 (async () => {
@@ -29,18 +30,17 @@ const DOCS = [
     const rodape = `<div style="width:100%;font-family:Arial,Helvetica,sans-serif;font-size:8px;color:#8a8a90;padding:0 16mm;display:flex;justify-content:space-between">
       <span>${esc(CFG.empresa)} · ${esc(titulo)}</span><span>Página <span class="pageNumber"></span> de <span class="totalPages"></span></span></div>`;
     // Capa sem rodapé; miolo com número de página. Depois junta os dois.
-    const capa = await p.evaluate(() => { const c = document.querySelector('.capa'); const h = c.outerHTML; c.remove(); return h; });
+    const capa = await p.evaluate(() => { const c = document.querySelector('.capa'); if (!c) return ''; const h = c.outerHTML; c.remove(); return h; });
     const miolo = path.join(OUT, '_miolo.pdf'), pCapa = path.join(OUT, '_capa.pdf');
     await p.pdf({ path: miolo, format: 'A4', printBackground: true, preferCSSPageSize: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: rodape });
-    await p.evaluate(h => { document.body.innerHTML = h; }, capa);
-    await p.pdf({ path: pCapa, format: 'A4', printBackground: true, preferCSSPageSize: true });
+    if (capa) { await p.evaluate(h => { document.body.innerHTML = h; }, capa); await p.pdf({ path: pCapa, format: 'A4', printBackground: true, preferCSSPageSize: true }); }
     await p.close(); fs.unlinkSync(tmp);
     execFileSync('python3', ['-c', `import sys; from pypdf import PdfWriter
 w = PdfWriter()
 for f in sys.argv[3:]: w.append(f)
 w.add_metadata({'/Title': sys.argv[2]})
-w.write(sys.argv[1] + '.tmp')`, path.join(OUT, saida), `${titulo} — ${CFG.empresa}`, pCapa, miolo]);
-    fs.renameSync(path.join(OUT, saida) + '.tmp', path.join(OUT, saida)); fs.unlinkSync(miolo); fs.unlinkSync(pCapa);
+w.write(sys.argv[1] + '.tmp')`, path.join(OUT, saida), `${titulo} — ${CFG.empresa}`, ...(capa ? [pCapa] : []), miolo]);
+    fs.renameSync(path.join(OUT, saida) + '.tmp', path.join(OUT, saida)); fs.unlinkSync(miolo); if (capa) fs.unlinkSync(pCapa);
     console.log('✅', saida, (fs.statSync(path.join(OUT, saida)).size / 1024 / 1024).toFixed(1) + ' MB');
   }
   await b.close();

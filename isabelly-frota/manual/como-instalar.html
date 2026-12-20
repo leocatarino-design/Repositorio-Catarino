@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Como instalar — {{EMPRESA}}</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+:root { --cor: {{COR}}; }
+@page { margin: 14mm 16mm 16mm; }
+.topo { display: flex; align-items: center; gap: 6mm; border-bottom: 2px solid var(--cor); padding-bottom: 4mm; margin-bottom: 5mm; }
+.topo img { width: 26mm; }
+.topo h1 { margin: 0; font-size: 20pt; line-height: 1.15; }
+.topo p { margin: 1mm 0 0; color: var(--cinza); }
+ol.passos > li { margin-bottom: 3.4mm; }
+</style>
+</head>
+<body>
+<div class="topo"><img src="{{LOGO}}" alt=""><div><h1>Como instalar o sistema</h1><p>{{EMPRESA}} · leva menos de 2 minutos</p></div></div>
+
+<h3 style="margin-top:0">Instalação (só na primeira vez)</h3>
+<ol class="passos">
+  <li>Copie a pasta <b>Isabelly Frota - Instalador</b> para o computador (do pendrive ou do arquivo .zip recebido). Se recebeu um <b>.zip</b>, clique nele com o botão direito e escolha <b>Extrair tudo…</b>.</li>
+  <li>Abra a pasta e dê dois cliques em <b>INSTALAR</b>.</li>
+  <li>Se aparecer a tela azul <b>“O Windows protegeu o computador”</b>, clique em <b>Mais informações</b> e depois em <span class="btn">Executar assim mesmo</span>. Isso aparece porque o programa é novo e foi feito sob medida, não é vírus.</li>
+  <li>Uma janela preta mostra a instalação. Quando aparecer <b>“Pronto! Sistema instalado.”</b>, digite <b>S</b> e aperte <b>ENTER</b> para abrir o sistema.</li>
+  <li>Na Área de Trabalho vai aparecer o ícone <b>Isabelly Frota</b>, com a logo da empresa. Ele também fica no <b>menu Iniciar</b>, junto com os manuais.</li>
+</ol>
+
+<h3>No dia a dia</h3>
+<ol class="passos">
+  <li>Para abrir, dê dois cliques no ícone <b>Isabelly Frota</b>. O sistema abre numa janela própria e <b>não precisa de internet</b>.</li>
+  <li>Abra sempre pelo ícone. É assim que os dados ficam guardados no lugar certo.</li>
+  <li>Uma vez por semana, clique em <span class="btn g">💾 Fazer backup agora</span>, no rodapé do menu, e copie o arquivo para um pendrive ou para o Google Drive.</li>
+</ol>
+
+<div class="caixa dica"><span class="t">Atualizações</span>
+  <p>Quando receber uma versão nova, é só rodar o <b>INSTALAR</b> de novo. <b>Os dados lançados não se perdem.</b></p></div>
+<div class="caixa atencao"><span class="t">Computador novo ou formatado</span>
+  <p>Instale de novo e, no sistema, vá em <b>Configurações → Backup e planilhas → Restaurar backup</b> e escolha o último backup. Tudo volta como estava.</p></div>
+
+<h3>O que tem no menu Iniciar</h3>
+<ul>
+  <li><b>Isabelly Frota</b>: o sistema.</li>
+  <li><b>Manual do Sistema</b>: passo a passo completo.</li>
+  <li><b>Guia do Motorista</b>: versão curta para os motoristas e operadores.</li>
+</ul>
+</body>
+</html>
