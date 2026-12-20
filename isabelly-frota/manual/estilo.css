@@ -1,0 +1,110 @@
+/* Estilo dos manuais em PDF (A4). A cor da marca vem de --cor, definida pelo gerador. */
+@font-face { font-family: Poppins; font-weight: 400; src: url(../assets/fonts/Poppins-Regular.ttf); }
+@font-face { font-family: Poppins; font-weight: 500; src: url(../assets/fonts/Poppins-Medium.ttf); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(../assets/fonts/Poppins-SemiBold.ttf); }
+@font-face { font-family: Poppins; font-weight: 700; src: url(../assets/fonts/Poppins-Bold.ttf); }
+
+@page { size: A4; margin: 16mm 16mm 18mm; }
+@page capa { margin: 0; }
+
+:root { --tinta: #1d1d1f; --cinza: #6b6b70; --linha: #e6e6ea; --fundo: #f6f6f8; --verde: #1e8e3e; --amarelo: #b26a00; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: Poppins, sans-serif; font-size: 10pt; line-height: 1.55; color: var(--tinta); }
+
+/* ---------- Capa ---------- */
+.capa { page: capa; height: 297mm; width: 210mm; position: relative; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
+.capa .faixa { height: 12mm; background: var(--cor); }
+.capa .miolo { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 22mm; }
+.capa img { width: 92mm; height: auto; margin-bottom: 10mm; }
+.capa .tipo { font-size: 10pt; letter-spacing: .28em; text-transform: uppercase; color: var(--cor); font-weight: 600; margin: 0 0 3mm; }
+.capa h1 { font-size: 30pt; line-height: 1.12; margin: 0 0 5mm; font-weight: 700; }
+.capa .sub { font-size: 12pt; color: var(--cinza); margin: 0; max-width: 140mm; }
+.capa .empresa { margin-top: 14mm; padding-top: 6mm; border-top: 2px solid var(--cor); font-size: 13pt; font-weight: 600; }
+.capa .rodape { background: #141416; color: #fff; padding: 9mm 22mm; display: flex; justify-content: space-between; align-items: center; font-size: 9pt; }
+.capa .rodape b { color: #fff; }
+.capa .rodape span { color: #b9b9c0; }
+
+/* ---------- Títulos ---------- */
+.cap { break-before: page; }
+.cap-topo { display: flex; align-items: center; gap: 5mm; margin-bottom: 6mm; padding-bottom: 4mm; border-bottom: 2px solid var(--cor); }
+.cap-num { width: 13mm; height: 13mm; border-radius: 3mm; background: var(--cor); color: #fff; font-weight: 700; font-size: 16pt; display: flex; align-items: center; justify-content: center; flex: none; }
+.cap-topo h2 { margin: 0; font-size: 19pt; line-height: 1.15; }
+.cap-topo p { margin: 1mm 0 0; color: var(--cinza); font-size: 10pt; }
+h3 { font-size: 12.5pt; margin: 7mm 0 2.5mm; color: var(--tinta); break-after: avoid; }
+h3 .tag { font-size: 8pt; font-weight: 600; color: var(--cor); background: color-mix(in srgb, var(--cor) 10%, #fff); border-radius: 2mm; padding: .4mm 2mm; margin-left: 2mm; vertical-align: middle; }
+h4 { font-size: 10.5pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.5mm; }
+.muted { color: var(--cinza); }
+b, strong { font-weight: 600; }
+
+/* ---------- Passo a passo ---------- */
+ol.passos { list-style: none; counter-reset: p; padding: 0; margin: 2mm 0 4mm; }
+ol.passos > li { counter-increment: p; position: relative; padding: 0 0 0 10mm; margin-bottom: 2.6mm; break-inside: avoid; }
+ol.passos > li::before { content: counter(p); position: absolute; left: 0; top: .2mm; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--cor); color: #fff; font-weight: 700; font-size: 8.5pt; display: flex; align-items: center; justify-content: center; }
+.btn { display: inline-block; font-size: 8.5pt; font-weight: 600; padding: .2mm 2.2mm; border-radius: 1.6mm; border: 1px solid var(--linha); background: #fff; white-space: nowrap; }
+.btn.v { background: var(--cor); color: #fff; border-color: var(--cor); }
+.btn.g { background: var(--verde); color: #fff; border-color: var(--verde); }
+.btn.w { background: #25d366; color: #fff; border-color: #25d366; }
+
+/* ---------- Caixas ---------- */
+.caixa { border-radius: 3mm; padding: 3.5mm 4.5mm; margin: 3mm 0 4mm; break-inside: avoid; border-left: 1.4mm solid; }
+.caixa p:last-child, .caixa ul:last-child { margin-bottom: 0; }
+.caixa .t { font-weight: 700; display: block; margin-bottom: 1mm; }
+.dica { background: #eef7f0; border-color: var(--verde); }
+.dica .t { color: var(--verde); }
+.atencao { background: #fff6e8; border-color: #f0a020; }
+.atencao .t { color: var(--amarelo); }
+.importante { background: color-mix(in srgb, var(--cor) 7%, #fff); border-color: var(--cor); }
+.importante .t { color: var(--cor); }
+
+/* ---------- Figuras ---------- */
+figure { margin: 3mm 0 5mm; break-inside: avoid; }
+figure img { display: block; width: 84%; margin: 0 auto; border: 1px solid var(--linha); border-radius: 2.5mm; box-shadow: 0 1mm 3mm rgba(0,0,0,.06); }
+figure.media img { width: 66%; }
+figure.cheia img { width: 100%; }
+.lado figure img, .dois figure img { width: 100%; }
+figure.pequena img { width: 46%; }
+figcaption { font-size: 8.5pt; color: var(--cinza); margin-top: 1.6mm; text-align: center; }
+.lado { display: grid; grid-template-columns: 1fr 58mm; gap: 7mm; align-items: start; margin: 2mm 0 4mm; break-inside: avoid; }
+.lado.largo { grid-template-columns: 1fr 70mm; }
+.lado figure { margin: 0; }
+.dois { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.dois figure { margin: 0; }
+
+/* ---------- Listas e tabelas ---------- */
+ul { margin: 1mm 0 3mm; padding-left: 5mm; }
+li { margin-bottom: 1mm; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 8.8pt; }
+tr { break-inside: avoid; }
+th { text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: .05em; color: var(--cinza); border-bottom: 1.5px solid var(--tinta); padding: 1.6mm 2mm; }
+td { border-bottom: 1px solid var(--linha); padding: 1.3mm 2mm; vertical-align: top; }
+td.sim { color: var(--verde); font-weight: 700; text-align: center; }
+td.nao { color: #c0392b; font-weight: 700; text-align: center; }
+th.c { text-align: center; }
+
+/* ---------- Sumário ---------- */
+.sumario { columns: 1; margin-top: 4mm; }
+.sumario a { display: flex; align-items: baseline; gap: 3mm; padding: 2.6mm 0; border-bottom: 1px solid var(--linha); color: inherit; text-decoration: none; font-size: 11pt; }
+.sumario a .n { width: 9mm; height: 9mm; border-radius: 2mm; background: var(--fundo); color: var(--cor); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.sumario a span.d { color: var(--cinza); font-size: 9pt; margin-left: auto; text-align: right; }
+
+/* ---------- Cartões e fluxo ---------- */
+.cartoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0 5mm; }
+.cartao { background: var(--fundo); border-radius: 3mm; padding: 2.6mm 3mm; break-inside: avoid; }
+.cartao .i { font-size: 15pt; line-height: 1; }
+.cartao b { display: block; margin: 1.5mm 0 .5mm; }
+.cartao span { font-size: 8pt; color: var(--cinza); line-height: 1.45; display: block; }
+.fluxo { display: flex; align-items: stretch; gap: 0; margin: 4mm 0 6mm; break-inside: avoid; }
+.fluxo div { flex: 1; text-align: center; background: var(--fundo); border-radius: 3mm; padding: 3mm 1.5mm; font-size: 8.5pt; line-height: 1.35; }
+.fluxo div b { display: block; font-size: 9.5pt; margin: 1mm 0 .5mm; }
+.fluxo div .i { font-size: 14pt; }
+.fluxo .seta { flex: none; width: 6mm; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--cor); font-size: 13pt; font-weight: 700; }
+.fluxo div.on { background: color-mix(in srgb, var(--cor) 9%, #fff); }
+
+.faq h4 { margin-top: 5mm; }
+.faq h4::before { content: "?"; display: inline-flex; width: 5.5mm; height: 5.5mm; border-radius: 50%; background: var(--cor); color: #fff; font-size: 8pt; align-items: center; justify-content: center; margin-right: 2mm; vertical-align: 1px; }
+
+.fim { break-before: page; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 255mm; }
+.fim img { width: 48mm; margin-bottom: 7mm; }
+.fim h2 { margin: 0 0 2mm; font-size: 17pt; }

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Manual do Sistema — {{EMPRESA}}</title>
+<link rel="stylesheet" href="estilo.css">
+<style>:root { --cor: {{COR}}; }</style>
+</head>
+<body>
+
+<!-- ======================= CAPA ======================= -->
+<section class="capa">
+  <div class="faixa"></div>
+  <div class="miolo">
+    <img src="{{LOGO}}" alt="">
+    <p class="tipo">Manual do usuário</p>
+    <h1>Sistema de Gestão<br>de Frota e Serviços</h1>
+    <p class="sub">Passo a passo completo para o dono, o escritório e os motoristas usarem o sistema no dia a dia.</p>
+    <div class="empresa">{{EMPRESA}}</div>
+  </div>
+  <div class="rodape"><span>Versão {{VERSAO}} · {{DATA}}</span><b>{{TELEFONE}}</b></div>
+</section>
+
+<!-- ======================= SUMÁRIO ======================= -->
+<section class="cap">
+  <div class="cap-topo"><div><h2>Sumário</h2><p>Use este manual como consulta: cada capítulo explica uma parte do sistema.</p></div></div>
+  <nav class="sumario">
+    <a href="#c1"><span class="n">1</span>Conhecendo o sistema<span class="d">o que ele faz e quem usa</span></a>
+    <a href="#c2"><span class="n">2</span>Primeiros passos<span class="d">abrir, configurar e cadastrar</span></a>
+    <a href="#c3"><span class="n">3</span>Navegando pelas telas<span class="d">menu, busca, período e painel</span></a>
+    <a href="#c4"><span class="n">4</span>A rotina do dia a dia<span class="d">do orçamento ao recibo</span></a>
+    <a href="#c5"><span class="n">5</span>Cobranças e contratos mensais<span class="d">quem está devendo e locações</span></a>
+    <a href="#c6"><span class="n">6</span>Frota<span class="d">caminhões, documentos, diesel e manutenção</span></a>
+    <a href="#c7"><span class="n">7</span>Financeiro<span class="d">despesas, contas, motoristas e relatórios</span></a>
+    <a href="#c8"><span class="n">8</span>Perfis de acesso e senha<span class="d">administrador, escritório e motorista</span></a>
+    <a href="#c9"><span class="n">9</span>Backup e cuidados com os dados<span class="d">como não perder nada</span></a>
+    <a href="#c10"><span class="n">10</span>Dúvidas frequentes<span class="d">respostas rápidas</span></a>
+  </nav>
+  <div class="caixa importante" style="margin-top:9mm"><span class="t">Guia do motorista</span>
+    <p>Os motoristas e operadores têm um guia próprio, mais curto, só com o que eles usam: <b>Guia do Motorista / Operador</b>. Entregue uma cópia para cada um.</p></div>
+</section>
+
+<!-- ======================= 1 ======================= -->
+<section class="cap" id="c1">
+  <div class="cap-topo"><div class="cap-num">1</div><div><h2>Conhecendo o sistema</h2><p>Tudo da empresa num lugar só: serviços, agenda, cobranças, frota e financeiro.</p></div></div>
+
+  <p>O sistema foi feito sob medida para a <b>{{EMPRESA}}</b>. Ele substitui cadernos, planilhas e anotações soltas e mostra, a qualquer momento, quanto a empresa faturou, quanto tem para receber, o que está agendado e o que está vencendo na frota.</p>
+
+  <h3>O que dá para fazer</h3>
+  <div class="cartoes">
+    <div class="cartao"><span class="i">📝</span><b>Orçamentos</b><span>PDF com a logo da empresa, enviado pelo WhatsApp em dois cliques.</span></div>
+    <div class="cartao"><span class="i">📅</span><b>Agenda</b><span>Qual caminhão vai aonde e quando. Avisa se houver conflito de horário.</span></div>
+    <div class="cartao"><span class="i">🏗️</span><b>Serviços</b><span>Horas, diárias, pedágio e adicionais. O total é calculado sozinho.</span></div>
+    <div class="cartao"><span class="i">💰</span><b>A receber</b><span>Quem está devendo, há quantos dias, e cobrança pronta no WhatsApp.</span></div>
+    <div class="cartao"><span class="i">🧾</span><b>Recibos</b><span>Recibo e cobrança em PDF com QR Code Pix.</span></div>
+    <div class="cartao"><span class="i">📑</span><b>Contratos mensais</b><span>Caminhão locado por mês, com franquia de horas e hora extra.</span></div>
+    <div class="cartao"><span class="i">🚛</span><b>Frota</b><span>Quanto cada caminhão faturou, gastou e deu de lucro.</span></div>
+    <div class="cartao"><span class="i">🗂️</span><b>Documentos</b><span>CNH, CRLV, laudo do munck, ART, seguro, com aviso de vencimento.</span></div>
+    <div class="cartao"><span class="i">⛽</span><b>Diesel e manutenção</b><span>Consumo em km/L e aviso da próxima troca de óleo, pneus, cabo…</span></div>
+    <div class="cartao"><span class="i">🔁</span><b>Contas fixas</b><span>Seguro, financiamento, aluguel: o que vence no mês e o que já foi pago.</span></div>
+    <div class="cartao"><span class="i">💵</span><b>Pagamento de motoristas</b><span>Diárias, comissões e vales.</span></div>
+    <div class="cartao"><span class="i">📈</span><b>Relatórios</b><span>Resultado da semana ou do mês, em PDF ou planilha.</span></div>
+  </div>
+
+  <h3>Quem usa e o que cada um vê</h3>
+  <p>O sistema tem três perfis. Cada pessoa só vê o que precisa para o trabalho dela.</p>
+  <table>
+    <tr><th>O que aparece</th><th class="c">👑 Administrador<br>(dono)</th><th class="c">🗂️ Escritório</th><th class="c">👷 Motorista /<br>operador</th></tr>
+    <tr><td>Agenda dos serviços</td><td class="sim">✓</td><td class="sim">✓</td><td class="sim">✓</td></tr>
+    <tr><td>Caminhões e documentos</td><td class="sim">✓</td><td class="sim">✓</td><td class="sim">✓ só consulta</td></tr>
+    <tr><td>Lançar diesel e manutenção (com valor)</td><td class="sim">✓</td><td class="sim">✓</td><td class="sim">✓</td></tr>
+    <tr><td>Orçamentos, serviços e cobranças</td><td class="sim">✓</td><td class="sim">✓</td><td class="nao">—</td></tr>
+    <tr><td>Valores cobrados dos clientes</td><td class="sim">✓</td><td class="sim">✓</td><td class="nao">—</td></tr>
+    <tr><td>Despesas, contas fixas e pagamento de motoristas</td><td class="sim">✓</td><td class="sim">✓</td><td class="nao">—</td></tr>
+    <tr><td>Lucro da empresa e de cada caminhão</td><td class="sim">✓</td><td class="nao">—</td><td class="nao">—</td></tr>
+    <tr><td>Relatórios, configurações e backup</td><td class="sim">✓</td><td class="nao">—</td><td class="nao">—</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 2 ======================= -->
+<section class="cap" id="c2">
+  <div class="cap-topo"><div class="cap-num">2</div><div><h2>Primeiros passos</h2><p>Abrir o sistema, colocar os dados da empresa e cadastrar a frota.</p></div></div>
+
+  <h3>Abrir o sistema</h3>
+  <ol class="passos">
+    <li>Dê dois cliques no ícone do sistema na <b>Área de Trabalho</b> do computador.</li>
+    <li>O sistema abre em poucos segundos. <b>Não precisa de internet</b>: tudo funciona offline, inclusive os PDFs.</li>
+    <li>Para fechar, é só fechar a janela. Tudo o que você lançou fica salvo automaticamente.</li>
+  </ol>
+  <div class="caixa atencao"><span class="t">Abra sempre do mesmo jeito</span>
+    <p>Os dados ficam guardados no navegador deste computador. Abra o sistema sempre pelo mesmo ícone, no mesmo navegador. Se abrir por outro navegador, ele vai aparecer vazio (os dados não somem, só estão no outro navegador).</p></div>
+
+  <h3>Primeira vez: dados da empresa</h3>
+  <p>Na primeira vez, o sistema pede os dados da empresa. Eles saem nos orçamentos, recibos e cobranças em PDF.</p>
+  <figure><img src="img/a01-boasvindas.jpg"><figcaption>Tela de boas-vindas: preencha e clique em “Salvar e continuar”.</figcaption></figure>
+  <ol class="passos">
+    <li>Confira o <b>nome da empresa</b>, o CNPJ, o telefone/WhatsApp e a cidade.</li>
+    <li>Coloque a <b>chave Pix</b>. Ela vira um QR Code nas cobranças, para o cliente pagar na hora.</li>
+    <li>Se quiser, troque a <b>logo</b> e a <b>cor da marca</b>.</li>
+    <li>Clique em <span class="btn v">Salvar e continuar</span>. Tudo isso pode ser mudado depois em <b>Configurações</b>.</li>
+  </ol>
+
+  <h3>Cadastrar caminhões, motoristas e clientes</h3>
+  <p>Depois dos dados da empresa, cadastre o básico. Em cada tela, clique no botão vermelho <span class="btn v">+ Novo…</span>, preencha e clique em <span class="btn v">Salvar</span>.</p>
+  <ol class="passos">
+    <li><b>Caminhões</b> (menu Frota → Caminhões): placa, modelo, ano, munck, KM atual, vencimento do seguro e do licenciamento.</li>
+    <li><b>Motoristas</b> (menu Frota → Motoristas): nome, WhatsApp, CNH e forma de pagamento (diária, comissão ou salário).</li>
+    <li><b>Clientes</b> (menu Clientes): nome ou razão social, CPF/CNPJ, WhatsApp e e-mail. Também dá para cadastrar o cliente na hora de fazer o orçamento.</li>
+  </ol>
+  <div class="caixa dica"><span class="t">Já tem tudo numa planilha?</span>
+    <p>Clientes, caminhões, serviços, diesel e despesas podem ser importados do Excel. Clique em <span class="btn">📥 Importar Excel</span> na tela desejada e escolha o arquivo. O sistema reconhece as colunas sozinho e mostra uma prévia antes de salvar.</p></div>
+</section>
+
+<!-- ======================= 3 ======================= -->
+<section class="cap" id="c3">
+  <div class="cap-topo"><div class="cap-num">3</div><div><h2>Navegando pelas telas</h2><p>Menu, busca, período e o painel com o resumo da empresa.</p></div></div>
+
+  <div class="lado">
+    <div>
+      <h3 style="margin-top:0">O menu</h3>
+      <p>Fica do lado esquerdo e está dividido em duas partes:</p>
+      <ul>
+        <li><b>Dia a dia:</b> Painel, Agenda, Orçamentos, Serviços, Contratos mensais e A receber.</li>
+        <li><b>Gestão:</b> Frota, Financeiro, Clientes e Configurações.</li>
+      </ul>
+      <p><b>Frota</b> e <b>Financeiro</b> abrem e fecham com um clique, mostrando as telas que ficam dentro deles. A seta <b>▸</b> indica fechado e <b>▾</b>, aberto.</p>
+      <p>As <b>bolinhas com número</b> avisam que há algo pendente naquela tela (cobrança vencida, documento vencendo, orçamento esperando resposta…).</p>
+      <h4>Voltar</h4>
+      <p>Dentro de Frota e Financeiro, use o botão <span class="btn">← Frota</span> ou <span class="btn">← Financeiro</span> no alto da tela para voltar.</p>
+      <h4>No celular</h4>
+      <p>O menu fica escondido. Toque em <b>☰</b> para abrir e em <b>✕</b> para fechar.</p>
+    </div>
+    <figure><img src="img/a03-menu.jpg"><figcaption>Menu com a Frota aberta.</figcaption></figure>
+  </div>
+
+  <h3>Busca</h3>
+  <p>No alto de todas as telas há a caixa <b>“Buscar cliente, placa, orçamento…”</b>. Digite parte de um nome, placa, número de orçamento ou local e clique no resultado para ir direto a ele. Atalho: aperte a tecla <b>/</b> do teclado.</p>
+  <figure class="media"><img src="img/a04-busca.jpg"><figcaption>Buscando “joão”: aparecem o cliente e os serviços dele.</figcaption></figure>
+
+  <h3>Período</h3>
+  <p>No canto superior direito de várias telas há o seletor de período: <b>Esta semana, Semana passada, Este mês, Mês passado, Este ano, Tudo</b> ou <b>Personalizado</b> (você escolhe as datas). Os totais e listas da tela passam a mostrar só aquele período.</p>
+
+  <h3>Painel <span class="tag">tela inicial</span></h3>
+  <p>É o resumo da empresa. Logo no alto aparecem faturamento, valor recebido, valor a receber, gastos com diesel, manutenção, despesas, motoristas, impostos e o <b>lucro líquido</b> do período.</p>
+  <figure><img src="img/a02-painel.jpg"><figcaption>Painel do administrador.</figcaption></figure>
+  <p>Mais abaixo ficam:</p>
+  <ul>
+    <li><b>Alertas:</b> manutenção atrasada, documento vencido, cobrança vencida, conta a pagar, lembrete de backup. Clique no alerta para resolver.</li>
+    <li><b>Agenda dos próximos 7 dias.</b></li>
+    <li><b>Previsão de caixa do mês:</b> o que entra (clientes e contratos) menos as contas fixas.</li>
+    <li><b>Resultado por caminhão</b>, <b>quem está devendo</b> e o comparativo <b>com nota × sem nota</b>.</li>
+  </ul>
+</section>
+
+<!-- ======================= 4 ======================= -->
+<section class="cap" id="c4">
+  <div class="cap-topo"><div class="cap-num">4</div><div><h2>A rotina do dia a dia</h2><p>O caminho de um serviço, do pedido do cliente até o dinheiro na conta.</p></div></div>
+
+  <div class="fluxo">
+    <div><span class="i">📝</span><b>Orçamento</b>faz e envia</div><span class="seta">›</span>
+    <div><span class="i">✅</span><b>Aprovação</b>cliente aceita</div><span class="seta">›</span>
+    <div><span class="i">📅</span><b>Agenda</b>marca o dia</div><span class="seta">›</span>
+    <div><span class="i">🏗️</span><b>Serviço</b>conclui e lança</div><span class="seta">›</span>
+    <div><span class="i">💰</span><b>Recebi</b>registra o pagamento</div><span class="seta">›</span>
+    <div class="on"><span class="i">🧾</span><b>Recibo</b>PDF no WhatsApp</div>
+  </div>
+  <p class="muted">Não é obrigatório passar por todas as etapas. Serviço fechado por telefone pode ir direto para a agenda; serviço já feito pode ser lançado direto em Serviços.</p>
+
+  <h3>4.1 Fazer um orçamento</h3>
+  <div class="lado largo">
+    <ol class="passos">
+    <li>No menu, clique em <b>Orçamentos</b> e depois em <span class="btn v">+ Novo orçamento</span>.</li>
+    <li>Escolha o <b>cliente</b>. Se for cliente novo, escolha “+ Cliente novo” e digite o nome e o WhatsApp ali mesmo.</li>
+    <li>Preencha a <b>data prevista</b>, o caminhão (ou deixe “a definir”), o local e a descrição do serviço.</li>
+    <li>Em <b>Valores</b>, escolha <b>Por hora</b>, <b>Por diária</b> ou <b>Mensal</b> e preencha valor, quantidade, mobilização e pedágio. O total aparece sozinho.</li>
+    <li>Clique em <span class="btn v">Salvar</span>. O orçamento fica como <b>Rascunho</b>.</li>
+  </ol>
+    <figure><img src="img/a06-orcamento-novo.jpg"><figcaption>Novo orçamento.</figcaption></figure>
+  </div>
+
+  <h3>4.2 Enviar o orçamento ao cliente</h3>
+  <div class="lado largo">
+    <ol class="passos">
+      <li>Na lista de orçamentos, clique em <span class="btn v">Enviar</span>.</li>
+      <li>Clique em <span class="btn v">⬇️ Baixar PDF do orçamento</span>. O PDF sai com a logo, os dados da empresa e as condições.</li>
+      <li>Clique em <span class="btn w">Enviar no WhatsApp</span>. Abre a conversa do cliente com a mensagem pronta.</li>
+      <li>No WhatsApp, anexe o PDF (📎 → Documento) e envie. O orçamento passa para <b>Enviado</b>.</li>
+    </ol>
+    <figure><img src="img/a07-orcamento-enviar.jpg"></figure>
+  </div>
+  <p>Na tela de orçamentos, os quadros do alto mostram quanto está <b>aguardando resposta</b>, quanto foi <b>aprovado no mês</b> e a <b>taxa de aprovação</b>. O botão <b>⧉</b> duplica um orçamento, útil para serviços parecidos.</p>
+
+  <h3>4.3 O cliente aprovou</h3>
+  <div class="lado largo">
+    <div>
+      <p>Clique no botão verde <span class="btn g">✓</span> do orçamento. O sistema pergunta o que fazer:</p>
+      <ul>
+        <li><b>📅 Agendar o serviço:</b> abre a agenda já preenchida com os dados do orçamento.</li>
+        <li><b>✅ O serviço já foi feito — lançar:</b> vai direto para o lançamento do serviço.</li>
+        <li><b>Só marcar como aprovado:</b> para agendar depois.</li>
+      </ul>
+      <p class="muted">Se o cliente recusou, clique em <b>Editar</b> e mude a situação para <b>Recusado</b>.</p>
+    </div>
+    <figure><img src="img/a08-orcamento-aprovado.jpg"></figure>
+  </div>
+
+  <h3>4.4 Agenda</h3>
+  <p>A agenda mostra a semana em forma de grade: <b>uma linha para cada caminhão</b> e uma coluna para cada dia. Use <b>◀ ▶</b> para mudar de semana e <b>Hoje</b> para voltar à semana atual.</p>
+  <figure><img src="img/a09-agenda.jpg"><figcaption>Agenda da semana. Abaixo da grade ficam os próximos 30 dias.</figcaption></figure>
+  <ol class="passos">
+    <li>Para agendar, clique em <span class="btn v">+ Novo agendamento</span> ou no <b>+</b> do dia, na linha do caminhão.</li>
+    <li>Preencha cliente, caminhão, motorista, data, horário, local, contato no local e o que será feito. Se o caminhão ou o motorista já estiverem ocupados, o sistema avisa antes de salvar.</li>
+    <li>Clique num agendamento para ver as ações:</li>
+  </ol>
+  <div class="lado largo">
+    <ul>
+      <li><span class="btn w">Mandar ordem de serviço ao motorista</span>: envia pelo WhatsApp do motorista a OS com data, hora, endereço, contato e o que fazer.</li>
+      <li><span class="btn w">Confirmar com o cliente</span>: mensagem pronta de confirmação.</li>
+      <li><b>Marcar como confirmado</b>, <b>Editar</b> ou <b>Cancelar agendamento</b>.</li>
+      <li><span class="btn g">✅ Concluir e lançar o serviço</span>: quando o serviço termina (veja 4.5).</li>
+    </ul>
+    <figure><img src="img/a10-agenda-acoes.jpg"></figure>
+  </div>
+  <div class="caixa dica"><span class="t">Cores da agenda</span>
+    <p>Amarelo = agendado · Azul = confirmado · Verde = concluído · Cinza com cadeado = caminhão locado por contrato mensal. Serviços que passaram da data sem serem concluídos aparecem num quadro de aviso logo abaixo da grade.</p></div>
+
+  <h3>4.5 Lançar o serviço feito</h3>
+  <p>Ao clicar em <b>Concluir e lançar o serviço</b> na agenda, o formulário já vem preenchido. Se o serviço não estava na agenda, vá em <b>Serviços → + Novo serviço</b>.</p>
+  <div class="lado largo">
+    <ol class="passos">
+      <li>Confira cliente, caminhão, motorista e local.</li>
+      <li>Em <b>Cobrança</b>, coloque as <b>horas trabalhadas</b> (ou diárias), o valor, o pedágio e os adicionais. Se houver desconto, preencha. O <b>Total cobrado</b> aparece em preto.</li>
+      <li>Em <b>Nota fiscal</b>, marque <b>Com nota</b> (e o número) ou <b>Sem nota</b>.</li>
+      <li>Coloque o <b>vencimento</b>, a data combinada para o cliente pagar. Passou dessa data, a cobrança vira <b>Vencido</b>.</li>
+      <li>Clique em <span class="btn v">Salvar</span>.</li>
+    </ol>
+    <figure><img src="img/a12-servico-novo.jpg"></figure>
+  </div>
+  <div class="caixa importante"><span class="t">Serviço concluído pelo motorista</span>
+    <p>Quando o motorista marca o serviço como concluído no perfil dele, aparece no Painel o alerta <b>“🏗️ serviço(s) concluído(s) pelo operador sem cobrança lançada”</b>. Abra o agendamento e clique em <b>💲 Lançar o serviço</b> para colocar as horas e os valores.</p></div>
+
+  <figure><img src="img/a11-servicos.jpg"><figcaption>Lista de serviços com filtros por situação, nota fiscal e caminhão.</figcaption></figure>
+
+  <h3>4.6 Recebi o pagamento</h3>
+  <div class="lado largo">
+    <ol class="passos">
+      <li>Na lista de serviços (ou em <b>A receber</b>), clique em <span class="btn g">Recebi</span> no serviço pago.</li>
+      <li>Confira a <b>data do pagamento</b> e a <b>forma</b> (Pix, dinheiro, boleto, transferência, cartão…).</li>
+      <li>Clique em <span class="btn g">Confirmar pagamento</span>. O serviço passa para <b>Pago</b>.</li>
+    </ol>
+    <figure><img src="img/a13-recebi.jpg"></figure>
+  </div>
+
+  <h3>4.7 Recibo e cobrança em PDF</h3>
+  <div class="lado largo">
+    <div>
+      <p>Clique no botão <b>📄</b> do serviço:</p>
+      <ul>
+        <li>Se o serviço <b>já foi pago</b>, sai o <b>recibo</b>, com a declaração de quitação.</li>
+        <li>Se ainda <b>não foi pago</b>, sai a <b>cobrança</b>, com o QR Code Pix para o cliente pagar.</li>
+      </ul>
+      <ol class="passos">
+        <li>Clique em <span class="btn v">⬇️ Baixar PDF</span>.</li>
+        <li>Clique em <span class="btn w">Enviar no WhatsApp</span> e anexe o PDF.</li>
+      </ol>
+    </div>
+    <figure><img src="img/a14-recibo.jpg"></figure>
+  </div>
+</section>
+
+<!-- ======================= 5 ======================= -->
+<section class="cap" id="c5">
+  <div class="cap-topo"><div class="cap-num">5</div><div><h2>Cobranças e contratos mensais</h2><p>Saber quem está devendo e cobrar sem constrangimento.</p></div></div>
+
+  <h3>A receber</h3>
+  <p>Mostra <b>tudo o que falta receber</b>, de qualquer data, separado por cliente. Em vermelho aparece quanto já está vencido.</p>
+  <figure><img src="img/a15-receber.jpg"></figure>
+  <ul>
+    <li><span class="btn w">Cobrar no WhatsApp</span>: abre a conversa com o cliente e uma mensagem educada listando os serviços em aberto e o total.</li>
+    <li><span class="btn g">Recebi tudo</span>: o cliente pagou tudo de uma vez. Registra todos os serviços dele como pagos.</li>
+    <li>Na lista de baixo, <b>Recebi</b> registra um serviço por vez e <b>🖨️</b> gera a cobrança em PDF.</li>
+  </ul>
+
+  <h3>Contratos mensais (locação)</h3>
+  <p>Para caminhão locado por mês para um cliente. O caminhão fica bloqueado na agenda durante o contrato.</p>
+  <figure><img src="img/a16-contratos.jpg"></figure>
+  <ol class="passos">
+    <li>Clique em <span class="btn v">+ Novo contrato</span>: cliente, caminhão, motorista, início e fim (ou sem prazo), valor mensal, dia de vencimento e franquia de horas (com o valor da hora extra).</li>
+    <li>Todo mês, clique em <span class="btn g">Gerar cobrança</span>. Informe as horas excedentes, se houver, e o sistema cria a cobrança do mês em <b>Serviços</b>.</li>
+    <li>O alerta “📑 Gerar cobrança de…” aparece no Painel enquanto a cobrança do mês não for gerada.</li>
+  </ol>
+</section>
+
+<!-- ======================= 6 ======================= -->
+<section class="cap" id="c6">
+  <div class="cap-topo"><div class="cap-num">6</div><div><h2>Frota</h2><p>Caminhões, motoristas, documentos, diesel e manutenção.</p></div></div>
+
+  <p>Clique em <b>Frota</b> no menu para abrir as cinco telas. A <b>Visão geral</b> mostra todas elas em quadros, com as pendências de cada uma.</p>
+  <figure><img src="img/a17-frota.jpg"></figure>
+
+  <h3>Caminhões</h3>
+  <p>Lista a frota com KM atual, consumo médio (km/L), número de serviços e quanto cada caminhão <b>faturou, gastou e deu de lucro</b> no período. O botão <b>Extrato</b> mostra tudo o que entrou e saiu de um caminhão.</p>
+  <figure><img src="img/a18-caminhoes.jpg"></figure>
+
+  <h3>Motoristas</h3>
+  <p>Contatos, CNH e a forma de pagamento de cada motorista (diária, comissão sobre o serviço ou salário). A tela mostra quanto cada um tem a receber no período.</p>
+
+  <h3>Documentos</h3>
+  <p>Controla os vencimentos de todos os documentos: do caminhão (laudo do munck, ART, NR-12, CRLV, seguro, tacógrafo, ANTT), do motorista (CNH, NR-11, toxicológico, ASO) e da empresa.</p>
+  <figure><img src="img/a19-documentos.jpg"></figure>
+  <ol class="passos">
+    <li>Clique numa data da grade para ver ou <b>renovar</b> o documento, ou em <b>+ cadastrar</b> para incluir um que falta.</li>
+    <li>Coloque emissão, validade, número e quem emitiu.</li>
+    <li>Verde = em dia · Amarelo = vencendo · Vermelho = vencido. Os vencidos e os que estão vencendo aparecem nos alertas do Painel.</li>
+  </ol>
+
+  <h3>Diesel</h3>
+  <p>Cada abastecimento: data, caminhão, litros, preço por litro, KM, posto e forma de pagamento. O total é calculado sozinho (litros × preço). Com o KM preenchido, o sistema calcula o <b>consumo médio</b> de cada caminhão e atualiza o KM para os avisos de manutenção.</p>
+  <figure><img src="img/a20-diesel.jpg"></figure>
+
+  <h3>Manutenção</h3>
+  <p>O quadro <b>“Quando fazer manutenção”</b> mostra o que está <b>atrasado</b>, <b>em breve</b> e <b>em dia</b>, por data ou por KM (troca de óleo, freios, pneus, hidráulico do munck, cabo de aço…).</p>
+  <figure><img src="img/a21-manutencao.jpg"></figure>
+  <ol class="passos">
+    <li>Fez a manutenção? Clique em <span class="btn v">Registrar feita</span> na linha dela (ou <span class="btn v">+ Nova manutenção</span>).</li>
+    <li>Preencha oficina, o que foi feito, KM, valor e, em <b>Próxima manutenção</b>, a data ou o KM da próxima. É isso que gera o aviso futuro.</li>
+  </ol>
+  <div class="caixa dica"><span class="t">Os motoristas também lançam</span><p>O motorista pode lançar diesel e manutenção do caminhão dele, com o valor. Ele não vê o faturamento nem o lucro.</p></div>
+</section>
+
+<!-- ======================= 7 ======================= -->
+<section class="cap" id="c7">
+  <div class="cap-topo"><div class="cap-num">7</div><div><h2>Financeiro</h2><p>Despesas, contas fixas, pagamento de motoristas e relatórios.</p></div></div>
+
+  <h3>Despesas</h3>
+  <p>Gastos avulsos: seguro, IPVA, multa, pedágio, ajudante, alimentação, lavagem, rastreador, contador, aluguel… Ligue a despesa a um caminhão (ou à “Frota geral”) para ela entrar no lucro certo. Diesel, manutenção e pagamento de motoristas têm telas próprias.</p>
+
+  <h3>Contas fixas</h3>
+  <p>Contas que se repetem todo mês: parcela do financiamento, seguro, rastreador, contador, aluguel do pátio.</p>
+  <figure><img src="img/a22-contas.jpg"></figure>
+  <ol class="passos">
+    <li>Cadastre uma vez em <span class="btn v">+ Nova conta fixa</span>: descrição, valor, dia do vencimento e, se tiver, número de parcelas.</li>
+    <li>Todo mês a conta aparece na lista. Quando pagar, clique em <span class="btn g">Paguei</span> e ela vira uma despesa lançada.</li>
+    <li>Contas vencidas e as que vencem hoje aparecem nos alertas do Painel. Use <b>◀ ▶</b> para ver outros meses.</li>
+  </ol>
+
+  <h3>Pagamento de motoristas</h3>
+  <p>Registre diárias, comissões e vales pagos a cada motorista, com o período a que se referem. Na tela <b>Motoristas</b> aparece quanto ainda falta pagar a cada um.</p>
+  <figure><img src="img/a23-pagmot.jpg"></figure>
+
+  <h3>Relatórios <span class="tag">só administrador</span></h3>
+  <p>Faturamento, custos e lucro <b>semana a semana</b> ou <b>mês a mês</b>, da frota inteira ou de um caminhão.</p>
+  <figure><img src="img/a24-relatorios.jpg"></figure>
+  <ul>
+    <li><span class="btn v">📄 Relatório em PDF</span>: relatório com a logo, bom para mostrar ao contador ou ao sócio.</li>
+    <li><span class="btn">Planilha (CSV)</span>: abre no Excel.</li>
+  </ul>
+</section>
+
+<!-- ======================= 8 ======================= -->
+<section class="cap" id="c8">
+  <div class="cap-topo"><div class="cap-num">8</div><div><h2>Perfis de acesso e senha</h2><p>Cada pessoa vê só o que precisa.</p></div></div>
+
+  <div class="lado largo">
+    <div>
+      <h3 style="margin-top:0">Trocar o perfil</h3>
+      <ol class="passos">
+        <li>No rodapé do menu, clique em <b>TROCAR</b>, ao lado do perfil atual.</li>
+        <li>Escolha <b>Administrador</b>, <b>Escritório</b> ou <b>Operador / motorista</b>.</li>
+        <li>O perfil fica gravado no computador até ser trocado de novo.</li>
+      </ol>
+    </div>
+    <figure><img src="img/a29-perfis.jpg"></figure>
+  </div>
+
+  <h3>Criar a senha do administrador</h3>
+  <ol class="passos">
+    <li>Vá em <b>Configurações</b>, no quadro <b>Acesso e perfis</b>.</li>
+    <li>Digite uma senha de 4 a 6 números em <b>Senha do administrador</b> e clique em <span class="btn v">Salvar senha</span>.</li>
+    <li>A partir daí, para voltar ao perfil Administrador é preciso digitar a senha. Escritório e motorista não conseguem ver o lucro, os relatórios nem as configurações.</li>
+  </ol>
+  <div class="caixa atencao"><span class="t">Antes de entregar o computador a outra pessoa</span>
+    <p>Crie a senha, troque o perfil para <b>Escritório</b> ou <b>Operador / motorista</b> e só então entregue. Guarde a senha num lugar seguro.</p></div>
+  <div class="caixa importante"><span class="t">Até onde vai a proteção</span>
+    <p>A senha é uma trava do dia a dia: impede que funcionários vejam o que não devem durante o uso normal. Ela não substitui a senha do Windows. Proteja o computador com senha de entrada e não deixe pessoas estranhas usarem a máquina.</p></div>
+</section>
+
+<!-- ======================= 9 ======================= -->
+<section class="cap" id="c9">
+  <div class="cap-topo"><div class="cap-num">9</div><div><h2>Backup e cuidados com os dados</h2><p>Dois minutos por semana para nunca perder nada.</p></div></div>
+
+  <div class="caixa importante"><span class="t">Por que o backup é importante</span>
+    <p>Os dados ficam guardados <b>neste computador</b>. Se o computador quebrar, for roubado, ou se alguém limpar os dados do navegador, só o que estiver no backup pode ser recuperado. O backup é um arquivo pequeno com <b>tudo</b>: clientes, serviços, agenda, frota e financeiro.</p></div>
+
+  <h3>Fazer o backup <span class="tag">toda semana</span></h3>
+  <div class="lado">
+    <ol class="passos">
+      <li>No rodapé do menu, clique em <span class="btn g">💾 Fazer backup agora</span>. Também funciona em <b>Configurações → Backup e planilhas → Baixar backup</b>.</li>
+      <li>O arquivo <b>backup-…-data.json</b> é salvo na pasta <b>Downloads</b>.</li>
+      <li><b>Copie esse arquivo para fora do computador:</b> pendrive, Google Drive, ou mande para você mesmo no WhatsApp ou e-mail.</li>
+    </ol>
+    <figure><img src="img/a28-rodape.jpg"><figcaption>O rodapé do menu mostra a data do último backup.</figcaption></figure>
+  </div>
+  <p>O sistema ajuda a lembrar: se passar <b>7 dias</b> sem backup, aparece o aviso <b>“💾 Faça o backup dos dados”</b> no topo do Painel.</p>
+  <figure><img src="img/a27-backup.jpg"><figcaption>Configurações → Backup e planilhas.</figcaption></figure>
+
+  <h3>Restaurar um backup (computador novo ou formatado)</h3>
+  <ol class="passos">
+    <li>Instale e abra o sistema no computador novo.</li>
+    <li>Vá em <b>Configurações → Backup e planilhas</b> e clique em <span class="btn">⬆️ Restaurar backup</span>.</li>
+    <li>Escolha o arquivo de backup mais recente e confirme. Todos os dados voltam como estavam.</li>
+  </ol>
+  <div class="caixa atencao"><span class="t">Atenção</span>
+    <p>Restaurar <b>substitui</b> os dados que estão no sistema pelos do arquivo. Use sempre o backup mais recente.</p></div>
+
+  <h3>Exportar para o Excel</h3>
+  <p>Em <b>Configurações → Backup e planilhas</b>, <b>Exportar tudo para Excel</b> gera uma planilha com todas as informações, uma aba para cada parte (serviços, clientes, diesel…). É útil para o contador.</p>
+
+  <h3>Cuidados</h3>
+  <ul>
+    <li>Não use a opção <b>“Limpar dados de navegação / cookies”</b> do navegador neste computador.</li>
+    <li>Não apague a pasta do sistema.</li>
+    <li>Mantenha o computador com senha do Windows e antivírus atualizado.</li>
+    <li>Guarde pelo menos os <b>últimos 4 backups</b> (um por semana).</li>
+  </ul>
+</section>
+
+<!-- ======================= 10 ======================= -->
+<section class="cap faq" id="c10">
+  <div class="cap-topo"><div class="cap-num">10</div><div><h2>Dúvidas frequentes</h2><p>Respostas rápidas para o que mais aparece no dia a dia.</p></div></div>
+
+  <h4>Precisa de internet?</h4>
+  <p>Não. O sistema funciona totalmente offline, inclusive os PDFs e o Excel. A internet só é usada quando você clica para abrir o WhatsApp.</p>
+
+  <h4>Lancei um valor errado. Como corrijo?</h4>
+  <p>Clique em <b>Editar</b> na linha do lançamento, corrija e salve. Para apagar, abra em <b>Editar</b> e clique em <b>Excluir</b>.</p>
+
+  <h4>Marquei “Recebi” por engano.</h4>
+  <p>Abra o serviço em <b>Editar</b> e mude a situação de volta para <b>Pendente</b>.</p>
+
+  <h4>O cliente pagou só uma parte.</h4>
+  <p>Edite o serviço e anote o valor recebido em <b>Observações</b>. Quando ele pagar o resto, clique em <b>Recebi</b>.</p>
+
+  <h4>O total do serviço não está batendo.</h4>
+  <p>Confira horas × valor da hora (ou diárias × valor da diária), pedágio, valores adicionais e desconto. O total = (horas × valor) + pedágio + adicionais − desconto.</p>
+
+  <h4>O caminhão já está agendado e preciso marcar outro serviço.</h4>
+  <p>O sistema avisa do conflito, mas deixa salvar se você confirmar. Confira se os horários não batem.</p>
+
+  <h4>Como mudo o valor da hora padrão?</h4>
+  <p>Em <b>Configurações → Valores e cálculos</b>. Ali também ficam o valor da diária padrão e o imposto sobre serviços com nota.</p>
+
+  <h4>O WhatsApp não abre.</h4>
+  <p>Confira se o cliente tem o número com DDD no cadastro. No computador, o WhatsApp abre no WhatsApp Web ou no aplicativo do WhatsApp; para isso é preciso internet.</p>
+
+  <h4>Abri o sistema e ele está vazio!</h4>
+  <p>Provavelmente ele foi aberto em outro navegador. Feche e abra pelo ícone de sempre. Se o computador foi trocado ou formatado, restaure o último backup (capítulo 9).</p>
+
+  <h4>Esqueci a senha do administrador.</h4>
+  <p>Fale com quem instalou o sistema.</p>
+
+  <h4>Posso usar no celular?</h4>
+  <p>Nesta versão, os dados ficam no computador onde o sistema está instalado. Uma versão em nuvem, com login e senha para cada pessoa e acesso pelo celular, está prevista.</p>
+</section>
+
+<section class="fim">
+  <img src="{{LOGO}}" alt="">
+  <h2>{{EMPRESA}}</h2>
+  <p class="muted">{{TELEFONE}} · {{CIDADE}}</p>
+  <p class="muted" style="margin-top:10mm;font-size:8.5pt">Manual do Sistema de Gestão de Frota e Serviços · versão {{VERSAO}} · {{DATA}}</p>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia do Motorista — {{EMPRESA}}</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+:root { --cor: {{COR}}; }
+.lado { grid-template-columns: 1fr 56mm; }
+.lado figure img { border-radius: 4mm; }
+.lado { grid-template-columns: 1fr 50mm; }
+.cartoes { grid-template-columns: repeat(3, 1fr); }
+</style>
+</head>
+<body>
+
+<section class="capa">
+  <div class="faixa"></div>
+  <div class="miolo">
+    <img src="{{LOGO}}" alt="">
+    <p class="tipo">Guia rápido</p>
+    <h1>Guia do Motorista<br>e Operador</h1>
+    <p class="sub">Como ver os seus serviços, marcar o serviço como concluído e lançar diesel e manutenção do caminhão.</p>
+    <div class="empresa">{{EMPRESA}}</div>
+  </div>
+  <div class="rodape"><span>Versão {{VERSAO}} · {{DATA}}</span><b>{{TELEFONE}}</b></div>
+</section>
+
+<section class="cap">
+  <div class="cap-topo"><div class="cap-num">1</div><div><h2>O que você vê no sistema</h2><p>O perfil Operador / motorista mostra só o que é do seu trabalho.</p></div></div>
+
+  <div class="lado">
+    <div>
+      <p>No perfil <b>👷 Operador / motorista</b>, o menu tem só três entradas:</p>
+      <ul>
+        <li><b>📊 Painel:</b> seus atalhos, os serviços de hoje e amanhã e os avisos.</li>
+        <li><b>📅 Agenda:</b> todos os serviços marcados, com endereço e contato.</li>
+        <li><b>🚛 Frota:</b> caminhões, documentos, diesel e manutenção.</li>
+      </ul>
+      <div class="caixa dica"><span class="t">Você pode</span>
+        <ul>
+          <li>Ver os serviços agendados e abrir o endereço no mapa.</li>
+          <li>Marcar o serviço como concluído.</li>
+          <li>Lançar abastecimento e manutenção, com o valor gasto.</li>
+          <li>Consultar caminhões e documentos.</li>
+        </ul></div>
+      <p class="muted">Valores cobrados dos clientes, financeiro e cadastros ficam com o escritório.</p>
+    </div>
+    <figure><img src="img/o02-menu.jpg"><figcaption>Menu do motorista.</figcaption></figure>
+  </div>
+
+  <div class="caixa importante"><span class="t">Perfil certo</span>
+    <p>No rodapé do menu tem que aparecer <b>👷 Operador / motorista</b>. Se aparecer outro perfil, avise o escritório.</p></div>
+</section>
+
+<section class="cap">
+  <div class="cap-topo"><div class="cap-num">2</div><div><h2>Seus serviços do dia</h2><p>Onde ir, a que horas e com qual caminhão.</p></div></div>
+
+  <div class="lado">
+    <div>
+      <h3 style="margin-top:0">No Painel</h3>
+      <ol class="passos">
+        <li>Abra o sistema. O <b>Painel</b> já mostra os serviços de <b>Hoje e amanhã</b>: horário, cliente, endereço, caminhão e motorista.</li>
+        <li>Toque em <span class="btn">📍 Mapa</span> para abrir o endereço no mapa e traçar a rota.</li>
+        <li>Toque em <b>ver agenda</b> para ver os próximos dias.</li>
+      </ol>
+      <h3>Avisos</h3>
+      <p>Abaixo dos serviços aparecem os avisos da frota: <b>manutenção vencida</b>, <b>documento vencendo</b>, etc. Viu um aviso do seu caminhão? Fale com o escritório.</p>
+      <div class="caixa dica"><span class="t">Ordem de serviço no WhatsApp</span>
+        <p>O escritório também pode mandar a ordem de serviço direto no seu WhatsApp, com data, hora, endereço, contato no local e o que vai ser feito.</p></div>
+    </div>
+    <figure><img src="img/o01-painel.jpg"><figcaption>Painel do motorista.</figcaption></figure>
+  </div>
+</section>
+
+<section class="cap">
+  <div class="cap-topo"><div class="cap-num">3</div><div><h2>Terminou o serviço? Marque como concluído</h2><p>Assim o escritório sabe que já pode cobrar o cliente.</p></div></div>
+
+  <div class="lado">
+    <div>
+      <ol class="passos">
+        <li>Abra a <b>Agenda</b>.</li>
+        <li>Toque no serviço que você terminou.</li>
+        <li>Confira cliente, endereço e caminhão.</li>
+        <li>Toque em <span class="btn g">✅ Marcar como concluído</span>.</li>
+        <li>Pronto! O serviço fica verde na agenda, com o aviso <b>“Concluído — o escritório lança a cobrança”</b>.</li>
+      </ol>
+      <div class="caixa atencao"><span class="t">Importante</span>
+        <p>Avise o escritório quantas <b>horas</b> o caminhão trabalhou e se houve <b>pedágio</b> ou algum <b>extra</b> (espera, ajudante, deslocamento). É com isso que o escritório faz a cobrança.</p></div>
+      <p class="muted">O botão <b>Confirmar com o cliente</b> abre o WhatsApp do cliente com uma mensagem pronta, caso precise avisar que está a caminho.</p>
+    </div>
+    <figure><img src="img/o03-concluir.jpg"><figcaption>Serviço aberto na agenda.</figcaption></figure>
+  </div>
+</section>
+
+<section class="cap">
+  <div class="cap-topo"><div class="cap-num">4</div><div><h2>Lançar abastecimento</h2><p>Todo abastecimento, na hora, com o cupom na mão.</p></div></div>
+
+  <div class="lado">
+    <div>
+      <ol class="passos">
+        <li>No Painel, toque em <b>⛽ Lançar abastecimento</b> (ou Frota → Diesel → <span class="btn v">+ Novo abastecimento</span>).</li>
+        <li><b>Data</b> e <b>caminhão (placa)</b>.</li>
+        <li><b>Litros</b> e <b>preço por litro</b>. O valor total aparece sozinho (se for diferente do cupom, corrija).</li>
+        <li><b>KM no abastecimento:</b> o que está no painel do caminhão.</li>
+        <li><b>Posto</b> e <b>forma de pagamento</b>.</li>
+        <li>Toque em <span class="btn v">Salvar</span>.</li>
+      </ol>
+      <div class="caixa importante"><span class="t">Não esqueça o KM</span>
+        <p>Com o KM, o sistema calcula o consumo do caminhão e avisa quando está chegando a hora da troca de óleo e das outras manutenções.</p></div>
+    </div>
+    <figure><img src="img/o05-diesel-novo.jpg"><figcaption>Novo abastecimento.</figcaption></figure>
+  </div>
+</section>
+
+<section class="cap">
+  <div class="cap-topo"><div class="cap-num">5</div><div><h2>Lançar manutenção</h2><p>Troca de óleo, pneu, freio, hidráulico, cabo de aço…</p></div></div>
+
+  <div class="lado">
+    <div>
+      <ol class="passos">
+        <li>No Painel, toque em <b>🔧 Manutenção</b> (ou Frota → Manutenção → <span class="btn v">+ Nova manutenção</span>).</li>
+        <li><b>Data</b>, <b>caminhão</b> e <b>tipo</b> (troca de óleo, pneus, freios, hidráulico / munck…).</li>
+        <li><b>Oficina</b>, <b>o que foi feito</b>, <b>KM do caminhão</b> e <b>valor</b>.</li>
+        <li>Em <b>Próxima manutenção</b>, coloque a data ou o KM da próxima troca (ex.: KM atual + 15.000). É isso que faz o sistema avisar na hora certa.</li>
+        <li>Toque em <span class="btn v">Salvar</span>.</li>
+      </ol>
+      <p>Na tela <b>Manutenção</b>, o quadro <b>“Quando fazer manutenção”</b> mostra o que está <b>atrasado</b>, <b>em breve</b> ou <b>em dia</b> em cada caminhão.</p>
+    </div>
+    <figure><img src="img/o06-manutencao-nova.jpg"><figcaption>Nova manutenção.</figcaption></figure>
+  </div>
+</section>
+
+<section class="cap">
+  <div class="cap-topo"><div class="cap-num">6</div><div><h2>Documentos</h2><p>Nunca saia com documento vencido.</p></div></div>
+
+  <div class="lado">
+    <div>
+      <p>Em <b>Frota → Documentos</b> você vê a validade dos documentos dos caminhões (laudo do munck, ART, CRLV, seguro, tacógrafo, ANTT) e dos motoristas (CNH, NR-11, toxicológico, ASO).</p>
+      <ul>
+        <li><b style="color:#1e8e3e">Verde</b>: em dia.</li>
+        <li><b style="color:#b26a00">Amarelo</b>: vencendo. Avise o escritório.</li>
+        <li><b style="color:#c0392b">Vermelho</b>: vencido. <b>Não trabalhe</b> com o caminhão até regularizar.</li>
+      </ul>
+    </div>
+    <figure><img src="img/o07-documentos.jpg"><figcaption>Documentos da frota.</figcaption></figure>
+  </div>
+
+  <h3>Regras de ouro</h3>
+  <div class="cartoes">
+    <div class="cartao"><span class="i">✅</span><b>Terminou, marcou</b><span>Marque o serviço como concluído assim que terminar.</span></div>
+    <div class="cartao"><span class="i">⛽</span><b>Abasteceu, lançou</b><span>Lance o abastecimento na hora, com litros, valor e KM.</span></div>
+    <div class="cartao"><span class="i">🔧</span><b>Consertou, registrou</b><span>Toda manutenção, com valor e a data ou KM da próxima.</span></div>
+    <div class="cartao"><span class="i">🗂️</span><b>Documento em dia</b><span>Vermelho na tela = não sai com o caminhão.</span></div>
+    <div class="cartao"><span class="i">⏱️</span><b>Horas certas</b><span>Informe ao escritório as horas trabalhadas e os extras.</span></div>
+    <div class="cartao"><span class="i">📞</span><b>Dúvida?</b><span>Fale com o escritório: {{TELEFONE}}.</span></div>
+  </div>
+</section>
+
+</body>
+</html>
