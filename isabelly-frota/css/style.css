@@ -469,3 +469,7 @@ details.advanced .sub { font-weight: 400; color: #888; font-size: 13px; }
 @media (max-width: 900px) {
   .gsearch { order: 5; flex: 1 1 100%; }
 }
+
+/* Botão de backup no rodapé do menu (versão do computador) */
+.sidebar-foot .backup-btn { display: block; width: 100%; margin-top: 8px; background: #1f6f43; color: #fff; border: 0; }
+.sidebar-foot .backup-btn:hover { background: #24834f; }

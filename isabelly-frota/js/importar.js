@@ -2,7 +2,7 @@
    Carregado antes de app.js; usa as funções de app.js só na hora do clique. */
 'use strict';
 
-const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const XLSX_URL = 'js/vendor/xlsx.full.min.js';   // SheetJS 0.18.5 (Apache-2.0), guardado junto com o sistema
 let xlsxPromise = null;
 function loadXLSX() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
@@ -10,7 +10,7 @@ function loadXLSX() {
     const sc = document.createElement('script');
     sc.src = XLSX_URL;
     sc.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error('biblioteca não carregou'));
-    sc.onerror = () => { xlsxPromise = null; rej(new Error('sem internet para carregar o leitor de planilhas')); };
+    sc.onerror = () => { xlsxPromise = null; rej(new Error('componente de planilhas não encontrado')); };
     document.head.appendChild(sc);
   });
   return xlsxPromise;

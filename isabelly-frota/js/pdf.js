@@ -2,7 +2,7 @@
    Usa jsPDF (carregado só quando precisa) e a fonte Poppins embutida. Carregado antes de app.js. */
 'use strict';
 
-const JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+const JSPDF_URL = 'js/vendor/jspdf.umd.min.js';   // jsPDF 2.5.1 (MIT), guardado junto com o sistema
 const scriptPromises = {};
 function loadScript(src, ok) {
   if (ok()) return Promise.resolve();
@@ -10,7 +10,7 @@ function loadScript(src, ok) {
     const sc = document.createElement('script');
     sc.src = src;
     sc.onload = () => ok() ? res() : rej(new Error('componente não carregou'));
-    sc.onerror = () => { delete scriptPromises[src]; rej(new Error('sem internet para gerar o PDF')); };
+    sc.onerror = () => { delete scriptPromises[src]; rej(new Error('componente de PDF não encontrado')); };
     document.head.appendChild(sc);
   });
   return scriptPromises[src];
@@ -22,6 +22,7 @@ const blobToDataURL = b => new Promise((res, rej) => { const fr = new FileReader
 let DEFAULT_LOGO_DATA = null;
 async function logoData() {
   if (DB.settings.logo) return DB.settings.logo;
+  if (window.OFFLINE_ASSETS?.logo) return window.OFFLINE_ASSETS.logo;
   if (!DEFAULT_LOGO_DATA) DEFAULT_LOGO_DATA = await fetch('assets/logo.png').then(r => r.blob()).then(blobToDataURL);
   return DEFAULT_LOGO_DATA;
 }
@@ -35,6 +36,8 @@ function abToB64(buf) {
   return btoa(s);
 }
 function fontData() {
+  const OF = window.OFFLINE_ASSETS?.fonts;
+  if (!FONT_DATA && OF) FONT_DATA = Promise.resolve(FONT_FILES.map(([st, f]) => [st, f, OF[f]]));
   if (!FONT_DATA) FONT_DATA = Promise.all(FONT_FILES.map(async ([st, f]) => {
     const r = await fetch('assets/fonts/' + f); if (!r.ok) throw new Error('fonte');
     return [st, f, abToB64(await r.arrayBuffer())];

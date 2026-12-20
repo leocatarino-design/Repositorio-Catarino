@@ -62,6 +62,7 @@ function load() {
   return blank();
 }
 const IN_ARTIFACT = !!window.claude;
+const DEFAULT_LOGO_SRC = window.DEFAULT_LOGO_SRC || 'assets/logo.png';   // a versão offline traz a logo embutida
 let DB = IN_ARTIFACT ? blank() : load();
 let CLOUD = null, LOADING = IN_ARTIFACT;
 
@@ -74,10 +75,21 @@ const waitQ = [];
 const slot = () => inflight < 6 ? (inflight++, Promise.resolve()) : new Promise(r => waitQ.push(r));
 const release = () => { const n = waitQ.shift(); if (n) n(); else inflight--; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+function backupAgora() {
+  DB.settings.ultimoBackup = today(); save();
+  download(`backup-${fileSlug(DB.settings.empresa) || 'frota'}-${today()}.json`, JSON.stringify(DB, null, 1), 'application/json');
+  toast('Backup baixado — guarde em um pendrive ou no Google Drive');
+  render();
+}
 function setStatus() {
   const el = $('#syncStatus'); if (!el) return;
-  el.textContent = !IN_ARTIFACT ? 'Dados salvos neste aparelho. Faça backup em Configurações.'
-    : LOADING ? '⏳ Carregando dados…'
+  if (!IN_ARTIFACT) {
+    const ub = DB.settings.ultimoBackup, dias = ub ? diffDays(today(), ub) : null;
+    el.innerHTML = `💻 Dados salvos neste computador.<br>${ub ? `Último backup: ${dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`}` : '<b style="color:#f5b041">Nenhum backup feito ainda</b>'}` +
+      (isAdmin() ? `<button type="button" class="btn sm backup-btn" id="backupNow">💾 Fazer backup agora</button>` : '');
+    return;
+  }
+  el.textContent = LOADING ? '⏳ Carregando dados…'
     : !CLOUD ? '⚠️ Sem conexão com a nuvem — os dados ficam só neste aparelho.'
     : syncErr ? '⚠️ ' + syncErr
     : pendingOps ? `☁️ Salvando… (${pendingOps})` : '☁️ Tudo salvo na nuvem';
@@ -282,6 +294,10 @@ function maintSchedule() {
 
 function alerts() {
   const out = [];
+  if (!IN_ARTIFACT && isAdmin() && COLLS.some(c => DB[c].length)) {
+    const ub = DB.settings.ultimoBackup, dias = ub ? diffDays(today(), ub) : null;
+    if (dias === null || dias >= 7) out.push({ lvl: dias === null || dias >= 15 ? 'red' : 'amber', top: true, txt: '💾 Faça o backup dos dados', sub: dias === null ? 'Ainda não foi feito nenhum backup. Se o computador der problema, os dados se perdem.' : `O último foi há ${dias} dias. Clique em “Fazer backup agora”, no menu.`, go: 'config' });
+  }
   maintSchedule().forEach(x => {
     if (x.lvl !== 'green') out.push({ lvl: x.lvl, txt: `🔧 ${plateOf(x.m.caminhao)} — ${x.m.tipo}`, sub: x.why, go: 'manutencao' });
   });
@@ -1150,7 +1166,7 @@ function pgConfig() {
       <div class="field full"><label>Frase da empresa (rodapé dos PDFs)</label><input name="slogan" value="${esc(S.slogan || '')}"></div>
       <div class="field"><label>Cor da marca</label><span class="color-pick"><input type="color" name="cor" value="${esc(S.cor || '#c8101a')}"><span class="hint">Usada no sistema e nos PDFs.</span></span></div>
       <div class="form-section">Logo (aparece no menu, nos orçamentos e recibos)</div>
-      <div class="field full logo-field"><img src="${esc(S.logo || 'assets/logo.png')}" alt="Logo atual" id="logoPrev">
+      <div class="field full logo-field"><img src="${esc(S.logo || DEFAULT_LOGO_SRC)}" alt="Logo atual" id="logoPrev">
         <span><label class="btn ghost sm">Trocar logo<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden></label>
         ${S.logo ? '<button type="button" class="btn ghost sm" id="logoRm">Voltar para a logo padrão</button>' : ''}
         <span class="hint">PNG com fundo transparente fica melhor.</span></span></div>
@@ -1205,11 +1221,7 @@ function pgConfig() {
   wireMailConfig();
   wireAcesso();
   $('#logoRm')?.addEventListener('click', () => { S.logo = ''; save(); render(); });
-  $('#bkExport').onclick = () => {
-    DB.settings.ultimoBackup = today(); save();
-    download(`backup-${fileSlug(DB.settings.empresa) || 'frota'}-${today()}.json`, JSON.stringify(DB, null, 1), 'application/json');
-    render();
-  };
+  $('#bkExport').onclick = backupAgora;
   $('#bkImport').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
     const rd = new FileReader();
@@ -1365,7 +1377,7 @@ function onboardingHTML() {
       <div class="field"><label>Telefone / WhatsApp</label><input name="telefone" value="${esc(S.telefone || '')}"></div>
       <div class="field"><label>Cidade</label><input name="cidade" value="${esc(S.cidade || '')}"></div>
       <div class="field"><label>Chave Pix</label><input name="pix" value="${esc(S.pix || '')}" placeholder="para o QR Code da cobrança"></div>
-      <div class="field full logo-field"><img src="${esc(S.logo || 'assets/logo.png')}" alt="Logo" id="onbLogoPrev"><span><label class="btn ghost sm">Enviar a logo<input type="file" id="onbLogo" accept="image/png,image/jpeg,image/webp" hidden></label>
+      <div class="field full logo-field"><img src="${esc(S.logo || DEFAULT_LOGO_SRC)}" alt="Logo" id="onbLogoPrev"><span><label class="btn ghost sm">Enviar a logo<input type="file" id="onbLogo" accept="image/png,image/jpeg,image/webp" hidden></label>
         <label class="color-pick">Cor da marca <input type="color" name="cor" value="${esc(S.cor || '#c8101a')}"></label><span class="hint">PNG sem fundo fica melhor.</span></span></div>
     </div><div class="form-actions"><button type="button" class="btn ghost" id="demoBtn">Só quero ver com dados de exemplo</button><button class="btn primary">Salvar e continuar</button></div></form>`}
   </div>`;
@@ -1394,7 +1406,7 @@ function render() {
   cr.innerHTML = cb; cr.hidden = !cb;
   $('#perfilFoot').innerHTML = perfilFootHTML();
   initBusca();
-  const lg = DB.settings.logo || 'assets/logo.png', im = $('.brand img');
+  const lg = DB.settings.logo || DEFAULT_LOGO_SRC, im = $('.brand img');
   if (im && im.getAttribute('src') !== lg) im.setAttribute('src', lg);
   $('#pageTitle').textContent = P.t;
   $('#periodBox').style.visibility = P.p && (isAdmin() || key !== 'painel') ? 'visible' : 'hidden';
@@ -1420,6 +1432,7 @@ function initPeriod() {
 
 document.addEventListener('click', e => {
   if (e.target.closest('[data-close]') || e.target.id === 'modal') closeModal();
+  if (e.target.closest('#backupNow')) backupAgora();
   if (e.target.closest('#perfilBtn')) trocarPerfil();
   if (e.target.closest('#menuClose')) document.body.classList.remove('menu-open');
   else if (e.target.closest('#menuBtn')) document.body.classList.toggle('menu-open');
