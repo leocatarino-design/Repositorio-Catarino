@@ -22,6 +22,8 @@ const DOCS = [
   const b = await chromium.launch();
   for (const [tpl, saida, titulo] of DOCS) {
     let html = fs.readFileSync(path.join(DIR, tpl), 'utf8')
+      // "ativacao": false em empresa.json = licença já vem no instalador: some o passo a passo da ativação
+      .replace(/<!--ATIV-->[\s\S]*?<!--\/ATIV-->/g, m => CFG.ativacao === false ? '' : m)
       .replace('<link rel="stylesheet" href="estilo.css">', `<style>${css}</style>`)
       .replace(/src="img\//g, `src="${furl(path.join(OUT, 'img'))}/`)
       .replace(/\{\{(\w+)\}\}/g, (m, k) => k in vars ? (k === 'LOGO' ? vars[k] : esc(vars[k])) : m);

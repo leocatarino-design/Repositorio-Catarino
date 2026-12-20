@@ -29,6 +29,10 @@ for pdf in (OFF / 'manual').glob('*.pdf'):
 
 # Windows PowerShell 5.1 precisa de UTF-8 com BOM para os acentos; o .bat precisa de CRLF
 ps1 = (RAIZ / 'instalador' / 'instalar.ps1').read_text(encoding='utf-8')
+if (RAIZ / 'offline' / 'licenca' / 'licenca-embutida.txt').exists():
+    # Kit com a licença já dentro: não há ativação, então não mostra o código do computador.
+    ps1 = ps1.replace('if ($codFmt) {', 'if ($false) {', 1)
+    print('Kit com licença embutida (sem ativação).')
 (ARQ / 'instalar.ps1').write_bytes(b'\xef\xbb\xbf' + ps1.replace('\r\n', '\n').replace('\n', '\r\n').encode('utf-8'))
 bat = (RAIZ / 'instalador' / 'INSTALAR.bat').read_text(encoding='utf-8')
 (KIT / 'INSTALAR.bat').write_bytes(bat.replace('\r\n', '\n').replace('\n', '\r\n').encode('ascii'))

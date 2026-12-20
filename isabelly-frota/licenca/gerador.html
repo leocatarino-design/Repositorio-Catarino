@@ -45,6 +45,7 @@ th { font-size: 11px; text-transform: uppercase; color: var(--mut); }
       <h2>Nova chave de ativação</h2>
       <label for="cod">Código do computador do cliente</label>
       <input id="cod" placeholder="ex.: WBTB-YNBU-L8GT" autocomplete="off" style="font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase">
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" id="todos" style="width:auto"> Vale em qualquer computador (licença da empresa: o nome da empresa fica fixo no sistema)</label>
       <div class="grid">
         <div><label for="emp">Empresa (cliente)</label><input id="emp" placeholder="Nome da empresa"></div>
         <div><label for="mail">E-mail do cliente</label><input id="mail" type="email" placeholder="opcional"></div>
@@ -130,8 +131,8 @@ function validade() {
 }
 $('#gerar').onclick = async () => {
   const m = $('#msgGerar'); m.className = 'msg';
-  const q = limpa($('#cod').value), e = $('#emp').value.trim(), x = validade();
-  if (q.length < 8) { m.className = 'msg erro'; m.textContent = 'Digite o código do computador que aparece na tela de ativação.'; return; }
+  const q = $('#todos').checked ? '*' : limpa($('#cod').value), e = $('#emp').value.trim(), x = validade();
+  if (q !== '*' && q.length < 8) { m.className = 'msg erro'; m.textContent = 'Digite o código do computador que aparece na tela de ativação.'; return; }
   if (!e) { m.className = 'msg erro'; m.textContent = 'Digite o nome da empresa.'; return; }
   if (x === null) { m.className = 'msg erro'; m.textContent = 'Escolha a data de validade.'; return; }
   const dados = b64u(enc.encode(JSON.stringify({ e, m: $('#mail').value.trim(), q, d: hoje(), x })));
@@ -144,9 +145,9 @@ $('#gerar').onclick = async () => {
   const txt = `Olá! Segue a chave de ativação do sistema Isabelly Frota${x ? ` (válida até ${fd(x)})` : ''}:\n\n${chave}\n\nComo ativar: abra o sistema, copie a chave inteira acima, cole no campo "Chave de ativação" e clique em "Ativar".`;
   const tel = $('#tel').value.replace(/\D/g, ''), num = tel ? (tel.length <= 11 ? '55' + tel : tel) : '';
   $('#zap').href = `https://wa.me/${num}?text=${encodeURIComponent(txt)}`;
-  const h = hist(); h.unshift({ quando: hoje(), empresa: e, email: $('#mail').value.trim(), codigo: fmtCod(q), validade: x, chave });
+  const h = hist(); h.unshift({ quando: hoje(), empresa: e, email: $('#mail').value.trim(), codigo: q === '*' ? 'qualquer computador' : fmtCod(q), validade: x, chave });
   try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch (err) { }
-  mostraHist(); m.className = 'msg ok'; m.textContent = `Chave gerada para ${e} (${fmtCod(q)}) — ${fd(x)}.`;
+  mostraHist(); m.className = 'msg ok'; m.textContent = `Chave gerada para ${e} (${q === '*' ? 'qualquer computador' : fmtCod(q)}) — ${fd(x)}.`;
 };
 $('#copiar').onclick = () => navigator.clipboard.writeText($('#chave').value).then(() => { $('#msgGerar').textContent = 'Chave copiada ✓'; });
 

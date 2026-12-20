@@ -26,13 +26,13 @@
   <div class="cap-topo"><div><h2>Sumário</h2><p>Use este manual como consulta: cada capítulo explica uma parte do sistema.</p></div></div>
   <nav class="sumario">
     <a href="#c1"><span class="n">1</span>Conhecendo o sistema<span class="d">o que ele faz e quem usa</span></a>
-    <a href="#c2"><span class="n">2</span>Primeiros passos<span class="d">abrir, ativar, configurar e cadastrar</span></a>
+    <a href="#c2"><span class="n">2</span>Primeiros passos<span class="d">abrir, <!--ATIV-->ativar, <!--/ATIV-->configurar e cadastrar</span></a>
     <a href="#c3"><span class="n">3</span>Navegando pelas telas<span class="d">menu, busca, período e painel</span></a>
     <a href="#c4"><span class="n">4</span>A rotina do dia a dia<span class="d">do orçamento ao recibo</span></a>
     <a href="#c5"><span class="n">5</span>Cobranças e contratos mensais<span class="d">quem está devendo e locações</span></a>
     <a href="#c6"><span class="n">6</span>Frota<span class="d">caminhões, documentos, diesel e manutenção</span></a>
     <a href="#c7"><span class="n">7</span>Financeiro<span class="d">despesas, contas, motoristas e relatórios</span></a>
-    <a href="#c8"><span class="n">8</span>Perfis de acesso e senha<span class="d">administrador, escritório e motorista</span></a>
+    <a href="#c8"><span class="n">8</span>Perfis de acesso e senha<span class="d">perfis, senha e chave de recuperação</span></a>
     <a href="#c9"><span class="n">9</span>Backup e cuidados com os dados<span class="d">como não perder nada</span></a>
     <a href="#c10"><span class="n">10</span>Dúvidas frequentes<span class="d">respostas rápidas</span></a>
   </nav>
@@ -79,7 +79,7 @@
 
 <!-- ======================= 2 ======================= -->
 <section class="cap" id="c2">
-  <div class="cap-topo"><div class="cap-num">2</div><div><h2>Primeiros passos</h2><p>Abrir e ativar o sistema, colocar os dados da empresa e cadastrar a frota.</p></div></div>
+  <div class="cap-topo"><div class="cap-num">2</div><div><h2>Primeiros passos</h2><p>Abrir <!--ATIV-->e ativar <!--/ATIV-->o sistema, colocar os dados da empresa e cadastrar a frota.</p></div></div>
 
   <h3>Abrir o sistema</h3>
   <ol class="passos">
@@ -90,6 +90,7 @@
   <div class="caixa atencao"><span class="t">Abra sempre do mesmo jeito</span>
     <p>Os dados ficam guardados no navegador deste computador. Abra o sistema sempre pelo mesmo ícone, no mesmo navegador. Se abrir por outro navegador, ele vai aparecer vazio (os dados não somem, só estão no outro navegador).</p></div>
 
+<!--ATIV-->
   <h3>Ativar o sistema <span class="tag">só na primeira vez</span></h3>
   <p>O sistema é licenciado para este computador. Na primeira vez que abrir, aparece a tela <b>“Ativar o sistema”</b>. A ativação é feita por você mesmo, em poucos minutos:</p>
   <div class="lado largo">
@@ -105,6 +106,7 @@
   <div class="caixa atencao"><span class="t">A chave só vale para um computador</span>
     <p>A chave é feita para o código daquele computador. Ela <b>não funciona em outra máquina</b>. Se trocar de computador ou formatar o Windows, o código muda: instale de novo, mande o novo código e peça uma nova chave. Depois, restaure o backup (capítulo 9).</p></div>
   <p><b>Renovação.</b> Se a sua licença tiver data de validade, o painel avisa quando faltarem 15 dias. Para renovar, peça a nova chave e vá em <b>Configurações → Licença → Colocar outra chave (renovação)</b>. Ali também aparece até quando a licença vale. Os dados lançados nunca se perdem na renovação.</p>
+<!--/ATIV-->
 
   <h3>Primeira vez: dados da empresa</h3>
   <p>Na primeira vez, o sistema pede os dados da empresa. Eles saem nos orçamentos, recibos e cobranças em PDF.</p>
@@ -409,15 +411,54 @@
   </div>
 
   <h3>Criar a senha do administrador</h3>
+  <p>Com a senha, só quem a conhece volta para o perfil Administrador e vê lucro, relatórios e configurações.</p>
+  <figure class="cheia"><img src="img/a33-senha-criar.jpg"><figcaption>Configurações → Acesso e perfis, antes de criar a senha.</figcaption></figure>
   <ol class="passos">
     <li>Vá em <b>Configurações</b>, no quadro <b>Acesso e perfis</b>.</li>
-    <li>Digite uma senha de 4 a 6 números em <b>Senha do administrador</b> e clique em <span class="btn v">Salvar senha</span>.</li>
-    <li>A partir daí, para voltar ao perfil Administrador é preciso digitar a senha. Escritório e motorista não conseguem ver o lucro, os relatórios nem as configurações.</li>
+    <li>Digite uma senha de 4 a 6 números em <b>Senha do administrador</b> e repita no campo ao lado.</li>
+    <li>Clique em <span class="btn v">Criar senha</span>.</li>
+    <li>Na hora aparece a <b>Chave de recuperação</b> (veja abaixo). Clique em <span class="btn v">🖨️ Imprimir</span> ou anote num papel.</li>
   </ol>
+
+  <h3>Chave de recuperação <span class="tag">imprima e guarde</span></h3>
+  <div class="lado largo">
+    <div>
+      <p style="margin-top:0">É um código de 16 letras e números (por exemplo, <b>7HQ9-9RDL-V8ZG-S9YD</b>). Com ele, <b>você mesmo cria uma senha nova</b> se esquecer a sua, sem depender de ninguém.</p>
+      <ol class="passos">
+        <li>Clique em <span class="btn v">🖨️ Imprimir</span>. Sai uma folha com a chave e as instruções.</li>
+        <li>Guarde a folha num lugar seguro, <b>longe do computador</b> (gaveta trancada, cofre, pasta de documentos da empresa).</li>
+        <li>Clique em <b>Fechar</b>. Por segurança, a chave <b>não aparece de novo</b>.</li>
+      </ol>
+    </div>
+    <figure style="margin:0"><img src="img/a34-chave-recuperacao.jpg"><figcaption>A chave aparece uma vez só.</figcaption></figure>
+  </div>
+  <div class="caixa atencao"><span class="t">Não perca a chave</span>
+    <p>Quem tiver a chave consegue trocar a senha, então não deixe a folha junto do computador. E se perder <b>a senha e também a chave</b>, não há como voltar ao perfil Administrador. Perdeu só a chave? Entre como administrador e gere outra (abaixo).</p></div>
+
+  <h3>Esqueci a senha</h3>
+  <div class="lado largo">
+    <ol class="passos">
+      <li>No rodapé do menu, clique em <b>TROCAR</b> e depois em <b>Administrador</b>.</li>
+      <li>Embaixo do campo da senha, clique em <b>Esqueci a senha</b>.</li>
+      <li>Digite a <b>chave de recuperação</b> da folha que você guardou (pode ser com ou sem os tracinhos).</li>
+      <li>Digite a <b>senha nova</b> duas vezes e clique em <span class="btn v">Trocar a senha</span>.</li>
+      <li>O sistema entra como Administrador e mostra uma <b>chave de recuperação nova</b>: a antiga deixa de valer. Imprima a nova e jogue a folha antiga fora.</li>
+    </ol>
+    <figure style="margin:0"><img src="img/a37-esqueci.jpg"><figcaption>Criar uma senha nova com a chave de recuperação.</figcaption></figure>
+  </div>
+
+  <h3>Trocar a senha, gerar outra chave ou remover a senha</h3>
+  <figure class="cheia"><img src="img/a35-senha-ok.jpg"><figcaption>Com a senha criada, o quadro mostra as opções.</figcaption></figure>
+  <ul>
+    <li><b>Trocar a senha:</b> em Configurações → Acesso e perfis, digite a senha nova duas vezes e clique em <span class="btn v">Trocar senha</span>. Sai também uma chave de recuperação nova: imprima.</li>
+    <li><b>Perdeu a folha da chave:</b> clique em <span class="btn">🔑 Gerar nova chave de recuperação</span> e imprima a nova. A antiga para de funcionar.</li>
+    <li><b>Aviso amarelo “sem chave de recuperação”:</b> aparece se a senha foi criada numa versão anterior do sistema. Clique em <span class="btn">🔑 Gerar nova chave de recuperação</span> e imprima.</li>
+    <li><b>Remover a senha:</b> clique em <span class="btn">Remover senha</span> e confirme. Aí qualquer pessoa entra como Administrador.</li>
+  </ul>
   <div class="caixa atencao"><span class="t">Antes de entregar o computador a outra pessoa</span>
-    <p>Crie a senha, troque o perfil para <b>Escritório</b> ou <b>Operador / motorista</b> e só então entregue. Guarde a senha num lugar seguro.</p></div>
+    <p>Crie a senha, imprima a chave de recuperação, troque o perfil para <b>Escritório</b> ou <b>Operador / motorista</b> e só então entregue.</p></div>
   <div class="caixa importante"><span class="t">Até onde vai a proteção</span>
-    <p>A senha é uma trava do dia a dia: impede que funcionários vejam o que não devem durante o uso normal. Ela não substitui a senha do Windows. Proteja o computador com senha de entrada e não deixe pessoas estranhas usarem a máquina.</p></div>
+    <p>A senha é uma trava do dia a dia: impede que funcionários vejam o que não devem durante o uso normal. Ela fica guardada embaralhada: nem quem abrir o arquivo de backup consegue ler a senha ou a chave. Ela não substitui a senha do Windows. Proteja o computador com senha de entrada e não deixe pessoas estranhas usarem a máquina.</p></div>
 </section>
 
 <!-- ======================= 9 ======================= -->
@@ -467,8 +508,10 @@
   <h4>Precisa de internet?</h4>
   <p>Não. O sistema funciona totalmente offline, inclusive os PDFs, o Excel e os anexos. A internet só é usada na hora de mandar mensagem: quando você clica para abrir o WhatsApp ou o e-mail.</p>
 
+<!--ATIV-->
   <h4>Apareceu a tela “Ativar o sistema” (ou “Renovar a licença”).</h4>
   <p>Mande o código que aparece na tela pelo WhatsApp para quem instalou o sistema, cole a chave recebida e clique em <b>Ativar</b> (veja “Ativar o sistema”, no capítulo 2). Se a mensagem disser que a chave é de outro computador, peça uma chave para o código mostrado agora. Se disser que a data do computador está errada, acerte a data e a hora do Windows.</p>
+<!--/ATIV-->
 
   <h4>Lancei um valor errado. Como corrijo?</h4>
   <p>Clique em <b>Editar</b> na linha do lançamento, corrija e salve. Para apagar, abra em <b>Editar</b> e clique em <b>Excluir</b>.</p>
@@ -498,7 +541,7 @@
   <p>Em <b>Configurações → E-mail</b>, confira se está escolhido o lugar onde você lê seus e-mails (Gmail, Outlook ou programa do computador) e clique em <b>Testar</b>. Se escolher “programa do computador”, ele precisa estar instalado e configurado no Windows.</p>
 
   <h4>Esqueci a senha do administrador.</h4>
-  <p>Fale com quem instalou o sistema.</p>
+  <p>Use a <b>chave de recuperação</b> que você imprimiu: TROCAR → Administrador → <b>Esqueci a senha</b> (passo a passo no capítulo 8). Sem a senha e sem a chave, não há como voltar ao perfil Administrador.</p>
 
   <h4>Posso usar no celular?</h4>
   <p>Nesta versão, os dados ficam no computador onde o sistema está instalado. Uma versão em nuvem, com login e senha para cada pessoa e acesso pelo celular, está prevista.</p>

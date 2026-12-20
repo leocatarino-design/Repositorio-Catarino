@@ -46,7 +46,7 @@ async function licVerifica(chave, maq) {
     if (!ok) return { ok: false, msg: 'Chave inválida.' };
     dados = JSON.parse(new TextDecoder().decode(licB64(p[1])));
   } catch (e) { return { ok: false, msg: 'Chave inválida.' }; }
-  if (licLimpa(dados.q) !== maq) return { ok: false, msg: 'Esta chave é de outro computador. Peça uma chave para o código mostrado nesta tela.' };
+  if (dados.q !== '*' && licLimpa(dados.q) !== maq) return { ok: false, msg: 'Esta chave é de outro computador. Peça uma chave para o código mostrado nesta tela.' };
   if (dados.x && licDiaEfetivo() > dados.x) return { ok: false, vencida: true, dados, msg: `A licença venceu em ${dados.x.split('-').reverse().join('/')}. Peça a renovação.` };
   return { ok: true, dados };
 }
@@ -87,13 +87,22 @@ function licAtivacao(maq, msg, vencida) {
 }
 
 async function licencaIniciar() {
-  const maq = licMaquina(), salva = licLS(LIC_KEY);
-  if (salva) {
-    const r = await licVerifica(salva, maq);
-    if (r.ok) { LICENCA = r.dados; return true; }
-    return licAtivacao(maq, r.vencida ? '' : 'A licença guardada não vale para este computador.', r.vencida);
+  const maq = licMaquina(), salva = licLS(LIC_KEY), emb = window.LIC_EMBUTIDA || '';
+  let r = salva ? await licVerifica(salva, maq) : null;
+  if (!(r && r.ok) && emb) {   // chave que já vem dentro do instalador (licença da empresa)
+    const re = await licVerifica(emb, maq);
+    if (re.ok) { licLS(LIC_KEY, emb); r = re; }
   }
+  if (r && r.ok) { LICENCA = r.dados; licEmpresaAplica(); return true; }
+  if (salva) return licAtivacao(maq, r.vencida ? '' : 'A licença guardada não vale para este computador.', r.vencida);
   return licAtivacao(maq);
+}
+
+/* Licença da empresa (vale em qualquer computador): o nome da empresa fica preso ao da licença. */
+const licEmpresaFixa = () => !!(LICENCA && LICENCA.q === '*' && LICENCA.e);
+function licEmpresaAplica() {
+  if (!licEmpresaFixa() || typeof DB === 'undefined' || !DB.settings) return;
+  if (DB.settings.empresa !== LICENCA.e) { DB.settings.empresa = LICENCA.e; try { save(); } catch (e) { } }
 }
 
 /* Cartão em Configurações */
@@ -103,7 +112,7 @@ function licencaHTML() {
   const resta = L.x ? Math.round((new Date(L.x + 'T12:00') - new Date(licHoje() + 'T12:00')) / 864e5) : null;
   return `<div class="card"><h3>Licença</h3>
     <p class="auto-status ${resta !== null && resta <= 15 ? 'warn' : 'ok'}">🔐 Sistema ativado${L.e ? ` para <b>${esc(L.e)}</b>` : ''}${L.x ? ` — válido até <b>${fd(L.x)}</b>${resta <= 15 ? ` (faltam ${resta} dia${resta === 1 ? '' : 's'})` : ''}` : ' — sem vencimento'}.</p>
-    <p class="muted" style="margin:0">Código deste computador: <b>${licFmtCod(licMaquina())}</b>${L.m ? ` · ${esc(L.m)}` : ''}${L.d ? ` · emitida em ${fd(L.d)}` : ''}</p>
+    <p class="muted" style="margin:0">${L.q === '*' ? 'Licença da empresa: vale em qualquer computador' : `Código deste computador: <b>${licFmtCod(licMaquina())}</b>`}${L.m ? ` · ${esc(L.m)}` : ''}${L.d ? ` · emitida em ${fd(L.d)}` : ''}</p>
     <div class="form-actions" style="justify-content:flex-start"><button type="button" class="btn ghost sm" id="licTrocar">Colocar outra chave (renovação)</button></div></div>`;
 }
 function wireLicenca() {

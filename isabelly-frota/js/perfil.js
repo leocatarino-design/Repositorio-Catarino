@@ -93,24 +93,100 @@ function perfilFootHTML() {
   return `<button type="button" class="perfil-btn" id="perfilBtn" title="Trocar perfil de uso">${P.i} ${P.t} <span>trocar</span></button>`;
 }
 
+/* ---- Senha do administrador: guardada embaralhada (PBKDF2), nunca legível no backup ----
+   Chave de recuperação: o próprio dono imprime/anota e usa para criar uma senha nova. */
+const REC_ALF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const pinB64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+async function pinHash(txt, sal) {
+  const s = sal || pinB64(crypto.getRandomValues(new Uint8Array(16)));
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(txt)), 'PBKDF2', false, ['deriveBits']);
+  const h = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(atob(s), c => c.charCodeAt(0)), iterations: 150000 }, k, 256);
+  return { s, h: pinB64(h) };
+}
+const pinConfere = async (txt, reg) => !!(reg && reg.s && reg.h) && (await pinHash(txt, reg.s)).h === reg.h;
+const recLimpa = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const temPinAdmin = () => !!(DB.settings.pinHash || String(DB.settings.pinAdmin || '').trim());
+let PIN_MIGRANDO = false;
+function pinMigra() {   // senha antiga, gravada em texto → passa a ficar embaralhada
+  const S = DB.settings, velha = String(S.pinAdmin || '').trim();
+  if (!('pinAdmin' in S) || PIN_MIGRANDO || !window.crypto?.subtle) return;
+  if (!velha) { delete S.pinAdmin; save(); return; }
+  PIN_MIGRANDO = true;
+  pinHash(velha).then(h => { S.pinHash = h; delete S.pinAdmin; save(); }).finally(() => { PIN_MIGRANDO = false; });
+}
+async function pinVerifica(txt) {
+  const S = DB.settings;
+  if (S.pinHash) return pinConfere(String(txt).trim(), S.pinHash);
+  return String(txt).trim() === String(S.pinAdmin || '').trim();
+}
+async function novaChaveRecuperacao() {
+  const r = crypto.getRandomValues(new Uint8Array(16));
+  const cod = Array.from(r, b => REC_ALF[b % 32]).join('');
+  DB.settings.recHash = await pinHash(cod);
+  save();
+  return cod.replace(/(.{4})(?=.)/g, '$1-');
+}
+function mostraChaveRecuperacao(cod) {
+  const emp = esc(DB.settings.empresa || '');
+  showInfo('🔑 Chave de recuperação da senha', `<p style="margin-top:0">Se um dia esquecer a senha do administrador, é com esta chave que você cria uma senha nova, sozinho. <b>Imprima ou anote e guarde num lugar seguro</b>, longe do computador.</p>
+    <div class="lic-cod" style="margin:14px 0"><span>Chave de recuperação</span><b id="recCod" style="margin-bottom:0">${cod}</b></div>
+    <div class="form-actions" style="justify-content:center"><button type="button" class="btn" id="recCopia">Copiar</button><button type="button" class="btn primary" id="recImprime">🖨️ Imprimir</button></div>
+    <p class="muted" style="margin-bottom:0">Ela não aparece de novo. Se perder, entre como administrador e gere outra em <b>Configurações → Acesso e perfis</b>. Quem tiver a chave consegue trocar a senha: não deixe junto do computador.</p>`);
+  $('#recCopia').onclick = () => navigator.clipboard?.writeText(cod).then(() => toast('Chave copiada'), () => toast(cod));
+  $('#recImprime').onclick = () => {
+    const w = window.open('', '_blank'); if (!w) { toast('Anote a chave: ' + cod); return; }
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>Chave de recuperação</title><body style="font-family:Arial,sans-serif;padding:40px;max-width:640px">
+      <h2>Chave de recuperação da senha do administrador</h2><p>${emp} · sistema de gestão da frota · gerada em ${new Date().toLocaleDateString('pt-BR')}</p>
+      <p style="font:bold 28px monospace;letter-spacing:3px;border:2px dashed #999;padding:18px;text-align:center">${cod}</p>
+      <p><b>Esqueceu a senha?</b> No rodapé do menu clique em TROCAR → Administrador → “Esqueci a senha”, digite esta chave e crie uma senha nova.</p>
+      <p>Guarde esta folha em lugar seguro, longe do computador. Quem tiver esta chave consegue trocar a senha.</p>
+      <script>setTimeout(()=>print(),300)<\/script></body>`);
+    w.document.close();
+  };
+}
+function esqueciSenha() {
+  const S = DB.settings;
+  if (!S.recHash) {
+    showInfo('Esqueci a senha', `<p style="margin-top:0">Não há chave de recuperação cadastrada neste sistema, então não é possível trocar a senha por aqui.</p><p class="muted" style="margin-bottom:0">Se tiver um backup feito antes de criar a senha, dá para restaurá-lo (Configurações → Backup) — mas para chegar lá é preciso estar como administrador.</p>`);
+    return;
+  }
+  showInfo('Criar uma senha nova', `<div class="field"><label>Chave de recuperação</label><input id="recIn" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" style="font-family:ui-monospace,Consolas,monospace;text-transform:uppercase"><span class="hint">A chave que você imprimiu ou anotou quando criou a senha.</span></div>
+    <div class="field"><label>Nova senha</label><input type="password" id="recP1" inputmode="numeric" autocomplete="new-password" placeholder="4 a 6 números"></div>
+    <div class="field"><label>Repita a nova senha</label><input type="password" id="recP2" inputmode="numeric" autocomplete="new-password"></div>
+    <div class="form-actions"><button type="button" class="btn primary" id="recOk">Trocar a senha</button></div>`);
+  $('#recIn').focus();
+  $('#recOk').onclick = async () => {
+    const c = recLimpa($('#recIn').value), p1 = $('#recP1').value.trim(), p2 = $('#recP2').value.trim();
+    if (p1.length < 4) return toast('A senha nova precisa de pelo menos 4 caracteres');
+    if (p1 !== p2) return toast('As duas senhas não são iguais');
+    if (!(await pinConfere(c, S.recHash))) { toast('Chave de recuperação incorreta'); $('#recIn').select(); return; }
+    S.pinHash = await pinHash(p1); delete S.pinAdmin; save();
+    UI.perfil = 'admin'; saveUI(); render();
+    const nova = await novaChaveRecuperacao();   // a chave usada deixa de valer
+    toast('Senha trocada ✓');
+    mostraChaveRecuperacao(nova);
+  };
+}
+
 function trocarPerfil() {
-  const temPin = !!String(DB.settings.pinAdmin || '').trim();
+  const temPin = temPinAdmin();
   showInfo('Quem está usando este aparelho?', `<div class="perfis">${Object.entries(PERFIS).map(([k, p]) => `
     <button type="button" class="perfil-opt${k === perfil() ? ' on' : ''}" data-perfil="${k}"><b>${p.i} ${p.t}</b><span>${p.d}</span></button>`).join('')}</div>
     <div class="field" id="pinBox" hidden><label>Senha do administrador</label><input type="password" inputmode="numeric" id="pinIn" autocomplete="off"><span class="hint">Definida em Configurações → Acesso.</span>
-      <button type="button" class="btn primary" id="pinOk" style="margin-top:8px">Entrar como administrador</button></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn primary" id="pinOk">Entrar como administrador</button><a href="#" id="pinEsqueci">Esqueci a senha</a></div></div>
     <p class="muted" style="margin-bottom:0">O perfil vale só para este aparelho. ${temPin ? 'Voltar para Administrador pede a senha.' : 'Dica: crie uma senha de administrador em Configurações para o Escritório e o Operador não entrarem no financeiro.'}</p>`);
   const form = $('#modalForm');
   const aplica = k => { document.body.classList.remove('menu-open'); UI.perfil = k; saveUI(); closeModal(); toast('Perfil: ' + PERFIS[k].t); if (!podeVer(location.hash.slice(1))) location.hash = 'painel'; render(); };
-  form.onclick = e => {
+  form.onclick = async e => {
     const b = e.target.closest('[data-perfil]');
     if (b) {
       const k = b.dataset.perfil;
       if (k === 'admin' && !isAdmin() && temPin) { $('#pinBox').hidden = false; $('#pinIn').focus(); return; }
       aplica(k);
     }
+    if (e.target.id === 'pinEsqueci') { e.preventDefault(); esqueciSenha(); return; }
     if (e.target.id === 'pinOk') {
-      if ($('#pinIn').value.trim() === String(DB.settings.pinAdmin).trim()) aplica('admin');
+      if (await pinVerifica($('#pinIn').value)) aplica('admin');
       else { toast('Senha incorreta'); $('#pinIn').select(); }
     }
   };
@@ -199,15 +275,28 @@ function initBusca() {
 
 /* Cartão de acesso nas Configurações. */
 function acessoHTML() {
-  const S = DB.settings;
+  const S = DB.settings, tem = temPinAdmin();
   return `<div class="card"><h3>Acesso e perfis</h3>
     <p class="muted" style="margin-top:0">Cada aparelho escolhe um perfil no rodapé do menu (<b>${PERFIS[perfil()].i} ${PERFIS[perfil()].t}</b> aqui). Escritório e Operador não veem lucro, relatórios nem estas configurações.</p>
+    ${tem ? `<p class="auto-status ${S.recHash ? 'ok' : 'warn'}">${S.recHash ? '🔒 Senha do administrador criada. Chave de recuperação gerada.' : '⚠️ Senha criada, mas <b>sem chave de recuperação</b>. Gere uma abaixo: sem ela, se esquecer a senha, não há como trocar.'}</p>` : ''}
     <form id="pinForm"><div class="form-grid">
-      <div class="field"><label>Senha do administrador</label><input type="password" name="pinAdmin" inputmode="numeric" autocomplete="new-password" value="${esc(S.pinAdmin || '')}" placeholder="ex.: 4 a 6 números"><span class="hint">Pedida para voltar ao perfil Administrador. É uma trava de uso do dia a dia, não substitui o controle de quem tem o link.</span></div>
-    </div><div class="form-actions"><button class="btn primary">Salvar senha</button><button type="button" class="btn ghost" id="perfilCfg">Trocar perfil deste aparelho</button></div></form></div>`;
+      <div class="field"><label>${tem ? 'Nova senha do administrador' : 'Senha do administrador'}</label><input type="password" name="pin1" inputmode="numeric" autocomplete="new-password" placeholder="ex.: 4 a 6 números"><span class="hint">Pedida para voltar ao perfil Administrador. Fica guardada embaralhada: ninguém consegue ler, nem no backup.</span></div>
+      <div class="field"><label>Repita a senha</label><input type="password" name="pin2" inputmode="numeric" autocomplete="new-password"></div>
+    </div><div class="form-actions"><button class="btn primary">${tem ? 'Trocar senha' : 'Criar senha'}</button>${tem ? '<button type="button" class="btn" id="recNova">🔑 Gerar nova chave de recuperação</button><button type="button" class="btn ghost" id="pinRemove">Remover senha</button>' : ''}<button type="button" class="btn ghost" id="perfilCfg">Trocar perfil deste aparelho</button></div></form></div>`;
 }
 function wireAcesso() {
   const f = $('#pinForm'); if (!f) return;
-  f.onsubmit = e => { e.preventDefault(); DB.settings.pinAdmin = String(new FormData(f).get('pinAdmin') || '').trim(); save(); toast(DB.settings.pinAdmin ? 'Senha do administrador salva' : 'Senha removida'); };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(f), p1 = String(fd.get('pin1') || '').trim(), p2 = String(fd.get('pin2') || '').trim();
+    if (p1.length < 4) return toast('A senha precisa de pelo menos 4 caracteres');
+    if (p1 !== p2) return toast('As duas senhas não são iguais');
+    DB.settings.pinHash = await pinHash(p1); delete DB.settings.pinAdmin;
+    const cod = await novaChaveRecuperacao();
+    render(); toast('Senha do administrador salva');
+    mostraChaveRecuperacao(cod);
+  };
+  $('#recNova')?.addEventListener('click', async () => { const cod = await novaChaveRecuperacao(); render(); mostraChaveRecuperacao(cod); });
+  $('#pinRemove')?.addEventListener('click', () => { if (!confirm('Remover a senha do administrador? Qualquer pessoa poderá entrar como Administrador neste sistema.')) return; delete DB.settings.pinHash; delete DB.settings.pinAdmin; delete DB.settings.recHash; save(); render(); toast('Senha removida'); });
   $('#perfilCfg').onclick = trocarPerfil;
 }

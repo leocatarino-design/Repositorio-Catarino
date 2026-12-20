@@ -40,6 +40,7 @@ const CHAVE = (() => {
   {
     const ctx = await b.newContext({ locale: 'pt-BR', viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5 });
     await ctx.route(/^https?:/, r => r.abort());
+    await ctx.addInitScript(() => Object.defineProperty(window, 'LIC_EMBUTIDA', { value: '', writable: false }));   // ignora licença embutida
     const q = await ctx.newPage(); q.on('pageerror', e => erros.push(e.message));
     await q.goto('file://' + APP + '?maq=WBTBYNBUL8GT'); await q.waitForTimeout(900);
     await q.locator('.lic-box').screenshot({ path: path.join(OUT, 'a31-ativar.jpg'), type: 'jpeg', quality: 82 }); console.log('📸 a31-ativar');
@@ -97,6 +98,22 @@ const CHAVE = (() => {
   const lc = p.locator('.card', { has: p.locator('#licTrocar') });
   await lc.scrollIntoViewIfNeeded(); await lc.screenshot({ path: path.join(OUT, 'a32-licenca.jpg'), type: 'jpeg', quality: 82 }); console.log('📸 a32-licenca');
   await p.evaluate(() => trocarPerfil()); await fotoModal(p, 'a29-perfis'); await fechar(p);
+  /* Senha do administrador e chave de recuperação */
+  await ir(p, 'config');
+  const ac = () => p.locator('.card', { hasText: 'Acesso e perfis' });
+  await ac().scrollIntoViewIfNeeded(); await p.evaluate(() => document.activeElement?.blur());
+  await ac().screenshot({ path: path.join(OUT, 'a33-senha-criar.jpg'), type: 'jpeg', quality: 82 }); console.log('📸 a33-senha-criar');
+  await p.fill('input[name=pin1]', '2580'); await p.fill('input[name=pin2]', '2580');
+  await p.locator('#pinForm .btn.primary').click(); await p.waitForSelector('#recCod'); await fotoModal(p, 'a34-chave-recuperacao');
+  const codRec = (await p.locator('#recCod').innerText()).trim(); await fechar(p);
+  await ac().scrollIntoViewIfNeeded(); await p.evaluate(() => document.activeElement?.blur());
+  await ac().screenshot({ path: path.join(OUT, 'a35-senha-ok.jpg'), type: 'jpeg', quality: 82 }); console.log('📸 a35-senha-ok');
+  await p.evaluate(() => { UI.perfil = 'escritorio'; saveUI(); render(); trocarPerfil(); });
+  await p.locator('[data-perfil=admin]').click(); await fotoModal(p, 'a36-pedir-senha');
+  await p.click('#pinEsqueci'); await p.fill('#recIn', codRec); await p.fill('#recP1', '1470'); await p.fill('#recP2', '1470');
+  await fotoModal(p, 'a37-esqueci');
+  await p.click('#recOk'); await p.waitForSelector('#recCod'); await fechar(p);
+  await p.evaluate(() => { delete DB.settings.pinHash; delete DB.settings.recHash; save(); render(); });
   await p.context().close();
 
   /* ---------- Motorista / operador (celular) ---------- */

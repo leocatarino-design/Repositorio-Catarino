@@ -1160,7 +1160,7 @@ function pgConfig() {
   $('#view').innerHTML = `
   <div class="card"><h3>Dados da empresa</h3>
     <form id="cfgForm"><div class="form-grid">
-      <div class="field full"><label>Nome da empresa</label><input name="empresa" value="${esc(S.empresa)}"></div>
+      <div class="field full"><label>Nome da empresa</label><input name="empresa" value="${esc(S.empresa)}"${typeof licEmpresaFixa === 'function' && licEmpresaFixa() ? ' readonly title="Nome registrado na licença do sistema"' : ''}></div>
       <div class="field"><label>Telefone / WhatsApp</label><input name="telefone" value="${esc(S.telefone)}"></div>
       <div class="field"><label>Cidade</label><input name="cidade" value="${esc(S.cidade)}"></div>
       <div class="field"><label>CNPJ / CPF</label><input name="cnpj" value="${esc(S.cnpj || '')}"></div>
@@ -1383,7 +1383,7 @@ function onboardingHTML() {
       <a class="onb-tile" href="#orcamentos"><b>📝 Primeiro orçamento</b><span>PDF com a sua logo</span></a></div>
       <div class="toolbar" style="margin:14px 0 0"><button class="btn ghost" id="demoBtn">Ver o sistema com dados de exemplo</button></div>`
     : `<form id="onbForm"><div class="form-grid">
-      <div class="field full req"><label>Nome da empresa</label><input name="empresa" value="${esc(S.empresa)}" required></div>
+      <div class="field full req"><label>Nome da empresa</label><input name="empresa" value="${esc(S.empresa)}" required${typeof licEmpresaFixa === 'function' && licEmpresaFixa() ? ' readonly title="Nome registrado na licença do sistema"' : ''}></div>
       <div class="field"><label>CNPJ / CPF</label><input name="cnpj" value="${esc(S.cnpj || '')}"></div>
       <div class="field"><label>Telefone / WhatsApp</label><input name="telefone" value="${esc(S.telefone || '')}"></div>
       <div class="field"><label>Cidade</label><input name="cidade" value="${esc(S.cidade || '')}"></div>
@@ -1407,6 +1407,8 @@ function wireOnboarding() {
 }
 
 function render() {
+  if (typeof licEmpresaAplica === 'function') licEmpresaAplica();
+  if (typeof pinMigra === 'function') pinMigra();
   applyBrand();
   let key = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'painel';
   if (!podeVer(key)) key = 'painel';

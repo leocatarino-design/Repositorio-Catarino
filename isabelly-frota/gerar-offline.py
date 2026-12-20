@@ -56,6 +56,13 @@ def main():
     html = re.sub(r'<script src="(js/[^"]+)"></script>', troca, html)
 
     # Logo do menu: o sistema troca para "assets/logo.png" quando não há logo própria; usa a embutida.
+    # Licença da empresa já embutida (opcional): offline/licenca/licenca-embutida.txt
+    # Use só no kit de um cliente específico; apague o arquivo antes de gerar para outra empresa.
+    emb = RAIZ / 'offline' / 'licenca' / 'licenca-embutida.txt'
+    if emb.exists():
+        chave = re.sub(r'\s+', '', emb.read_text(encoding='utf-8'))
+        html = html.replace('</head>', '<script>window.LIC_EMBUTIDA = "' + chave + '";</script>\n</head>', 1)
+        print('Licença embutida no arquivo.')
     html = html.replace('</head>', '<script>window.DEFAULT_LOGO_SRC = "' + logo + '";</script>\n</head>', 1)
 
     SAIDA.parent.mkdir(exist_ok=True)
