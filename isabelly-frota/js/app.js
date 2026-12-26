@@ -841,8 +841,8 @@ function pgServicos() {
       { l: 'Cobrança', v: s => svcCobranca(s) },
       { l: 'Pedágio + adic.', num: true, v: s => num(s.pedagio) + num(s.adicionais) ? money(num(s.pedagio) + num(s.adicionais)) : '—', sum: s => num(s.pedagio) + num(s.adicionais) },
       { l: 'Total', num: true, v: s => `<b>${money(s.total)}</b>`, sum: 'total' },
-      { l: 'NF', v: s => s.nf === 'com' ? `<span class="tag nf">NF ${esc(s.nfNumero || '')}</span>` : '<span class="tag snf">sem NF</span>' },
       { l: 'Situação', v: s => s.situacao === 'pago' ? '<span class="tag paid">Pago</span>' : (s.vencimento && s.vencimento < today() ? '<span class="tag pend">Vencido</span>' : '<span class="tag warn">Pendente</span>') },
+      { l: 'NF', v: s => s.nf === 'com' ? `<span class="tag nf">NF ${esc(s.nfNumero || '')}</span>` : '<span class="tag snf">sem NF</span>' },
     ],
     actions: s => (s.situacao !== 'pago' ? `<button class="btn sm green" data-act="pay" data-id="${s.id}">Recebi</button>` : '') + `<button class="btn sm ghost" data-act="rec" data-id="${s.id}" title="Recibo / cobrança em PDF">📄</button>` + anexosCount(s),
     onAct: (a, s) => {
@@ -1259,12 +1259,26 @@ function pgConfig() {
   $('#wipe').onclick = () => {
     ask('Apagar TODOS os lançamentos e cadastros? Não dá para desfazer — baixe um backup antes.', 'Apagar tudo').then(ok => {
       if (!ok) return;
-      const st = DB.settings; DB = blank(); DB.settings = { ...DB.settings, ...st }; save(); toast('Dados apagados'); render();
+      const st = DB.settings; DB = blank(); DB.settings = { ...DB.settings, ...st }; delete DB.settings.demo; save(); toast('Dados apagados'); render();
     });
   };
 }
 
 /* ================= Dados de exemplo ================= */
+/* Faixa enquanto os dados de exemplo estiverem carregados, para não misturar com os dados reais. */
+function demoAviso() {
+  const v = $('#view'); if (!v) return;
+  const d = document.createElement('div');
+  d.className = 'demo-aviso';
+  d.innerHTML = `<span>🧪 <b>Dados de exemplo.</b> Clientes, serviços e valores aqui são inventados, só para conhecer o sistema.</span>${isAdmin() ? '<button type="button" class="btn sm primary" id="demoApaga">Apagar exemplos e começar a usar</button>' : ''}`;
+  v.prepend(d);
+  d.querySelector('#demoApaga')?.addEventListener('click', async () => {
+    if (!(await ask('Apagar todos os dados de exemplo e começar com o sistema vazio? Os dados da empresa (nome, logo, Pix, senha) continuam.', 'Apagar exemplos'))) return;
+    const st = DB.settings; DB = blank(); DB.settings = { ...DB.settings, ...st }; delete DB.settings.demo;
+    save(); location.hash = '#painel'; toast('Pronto! Sistema vazio, pode começar.'); render();
+  });
+}
+
 async function loadDemo() {
   const has = COLLS.some(c => DB[c].length);
   if (has && !(await ask('Isso vai SUBSTITUIR os dados atuais por dados de exemplo. Continuar?', 'Substituir'))) return;
@@ -1339,6 +1353,7 @@ async function loadDemo() {
   });
   trucks.forEach((t, i) => { delete t.p; t.km = km[i] - 12000; });
   demoExtras(D, add, rnd);
+  D.settings.demo = true;
   DB = D; save(); toast('Dados de exemplo carregados'); location.hash = '#painel'; render();
 }
 
@@ -1427,6 +1442,7 @@ function render() {
   $('#view').onclick = null;
   if (LOADING && key !== 'painel') $('#view').innerHTML = '<div class="card"><div class="empty">⏳ Carregando os dados da nuvem…</div></div>';
   else P.f();
+  if (DB.settings.demo && !LOADING) demoAviso();
   setStatus();
   document.title = `${P.t} · ${(DB.settings.empresa || 'Frota').split(' ')[0]} Frota`;
 }

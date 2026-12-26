@@ -490,3 +490,32 @@ body.lic-bloq #sidebar, body.lic-bloq #main { display: none !important; }
 .lic-msg { min-height: 20px; font-size: 13px; margin: 8px 0; color: #666; }
 .lic-msg.erro { color: #c0392b; font-weight: 600; }
 .lic-box .btn.primary { width: 100%; justify-content: center; }
+
+/* Telas baixas (notebook 1366x768, janela com barra de título): logo menor para o botão de backup caber sem rolar */
+@media (min-width: 901px) and (max-height: 860px) {
+  .brand { padding: 10px 18px 2px; }
+  .brand img { width: auto; max-width: 100%; max-height: 118px; margin: 0 auto; }
+}
+@media (min-width: 901px) and (max-height: 720px) {
+  .brand img { max-height: 78px; }
+  #nav a, #nav button.nav-sec { padding-top: 7px; padding-bottom: 7px; }
+  .sidebar-foot { padding-top: 8px; padding-bottom: 10px; }
+}
+.demo-aviso { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff6e0; border: 1px solid #f0d38a; border-left: 5px solid #e0a100; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; font-size: 14px; }
+
+/* Tabelas largas: os botões (Recebi, recibo, Editar) ficam sempre visíveis, presos à direita */
+@media (min-width: 901px) {
+  .table-wrap th.actions, .table-wrap td.actions { position: sticky; right: 0; z-index: 1; }
+  .table-wrap td.actions { background: #fff; box-shadow: -10px 0 12px -10px rgba(0,0,0,.18); }
+  .table-wrap th.actions { background: #fafafa; }
+  .table-wrap tr:hover td.actions { background: #fcfcfc; }
+}
+/* Notebooks (até 1600 px): tabelas mais compactas, títulos das colunas podem quebrar linha */
+@media (min-width: 901px) and (max-width: 1600px) {
+  th, td { padding: 8px 7px; }
+  table { font-size: 13.5px; }
+  th { white-space: normal; line-height: 1.25; }
+  td { white-space: normal; }
+  td.num, td.actions, td .plate, td .tag, td .btn { white-space: nowrap; }
+  td.wrap { min-width: 100px; }
+}
